@@ -64,6 +64,14 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .detail-head .tag{color:var(--muted);margin-top:7px;line-height:1.5}
 .dl-btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04121f;font-weight:800;font-size:17px;padding:14px 44px;border-radius:999px;margin-top:18px;box-shadow:0 8px 26px rgba(47,155,255,.35)}
 .dl-note{color:var(--muted);font-size:13px;margin-top:9px}
+.rate-box{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;max-width:560px;text-align:center}
+.rate-stars{display:flex;justify-content:center;gap:6px}
+.rate-star{background:none;border:none;cursor:pointer;font-size:42px;line-height:1;padding:2px 4px;color:#3a465e;transition:transform .12s,color .12s}
+.rate-star.on{color:#ffc531;text-shadow:0 0 14px rgba(255,197,49,.45)}
+.rate-star:active{transform:scale(1.18)}
+.rate-star:disabled{opacity:.55;cursor:wait}
+.rate-text{color:var(--muted);font-size:14px;margin-top:10px}
+.rate-text b{color:var(--text)}
 .shots{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
 .shot{flex:0 0 210px;scroll-snap-align:start;background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:22px;padding:22px 18px;min-height:330px;display:flex;flex-direction:column}
 .shot .emo{font-size:42px}
@@ -342,11 +350,19 @@ function renderDetail(id){
     <div class="app-stats">
       <div><b>${a.size}</b><small>Size</small></div>
       <div><b id="downloadCount">${a.downloadBase || 0}</b><small>Downloads</small></div>
-      <div><b>★ New</b><small>Rating</small></div>
+      <div><b id="ratingValue">★ New</b><small>Rating</small></div>
       <div><b class="app-version">${a.version}</b><small>Version</small></div>
     </div>
     <a class="dl-btn" href="#" onclick="downloadApp(event,'${a.id}')">⬇ Download</a>
     <div class="dl-note">Free Android app (APK). If your phone asks, allow install from your browser.</div>
+
+    <h3 class="section-title" style="margin-top:30px">Rate this app</h3>
+    <div class="rate-box">
+      <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="Rate this app">
+        ${[1,2,3,4,5].map(n => `<button type="button" class="rate-star" data-star="${n}" onclick="rateApp('${a.id}',${n})" aria-label="Rate ${n} star${n>1?'s':''}">★</button>`).join('')}
+      </div>
+      <div class="rate-text" id="rateText">Tap a star to rate</div>
+    </div>
 
     <div class="shots" style="margin-top:30px">
       ${(a.screenshots && a.screenshots.length) ? a.screenshots.map((src,i) => `<div class="phone-shot" onclick="openShot('${a.id}',${i})" role="button" aria-label="Open screenshot ${i+1}"><img src="${src}" alt="${a.name} screenshot"></div>`).join('') : `
@@ -389,6 +405,7 @@ function renderDetail(id){
   document.getElementById('detail').style.display = 'block';
   window.scrollTo({top:0});
   loadDownloadCount(a);
+  loadRating(a);
 }
 
 
@@ -398,8 +415,8 @@ function renderDetail(id){
 // baar download kare tabhi count badhta hai. downloadBase woh
 // devices hain jo is counter se pehle hi download kar chuke hain.
 const COUNTER_NS = 'skil-developer-website-sksahil77668844-crypto';
-function counterUrl(a, action){
-  return 'https://abacus.jasoncameron.dev/' + action + '/' + COUNTER_NS + '/' + a.id + '-devices';
+function counterUrl(a, action, suffix){
+  return 'https://abacus.jasoncameron.dev/' + action + '/' + COUNTER_NS + '/' + a.id + (suffix || '-devices');
 }
 function showDownloadCount(a, extra){
   const el = document.getElementById('downloadCount');
@@ -426,6 +443,88 @@ async function countDownload(a){
     try{ localStorage.setItem(flag, '1'); }catch(e){}
     showDownloadCount(a, Number(data.value) || 0);
   }catch(e){}
+}
+
+// App rating (same free Abacus counter). Teen counter hain:
+// rating-count = kitne logo ne rating di, rating-sum = saare star
+// ka jod, rating-sum-minus = rating kam karne par ghata hua jod.
+// Average = (sum - sum-minus) / count. Ek device se ek hi rating:
+// device par uski rating save rehti hai, dobara star dabane par
+// sirf uski rating badalti hai, count nahi badhta.
+let ratingState = {sum:0, count:0};
+let ratingBusy = false;
+function myRating(a){
+  try{ return Number(localStorage.getItem('skil-rating-' + a.id)) || 0; }catch(e){ return 0; }
+}
+async function getCounter(a, suffix){
+  const r = await fetch(counterUrl(a,'get',suffix), {cache:'no-store'});
+  if(r.status === 404) return 0;
+  if(!r.ok) throw new Error('counter');
+  const data = await r.json();
+  return Number(data.value) || 0;
+}
+async function hitCounter(a, suffix, times){
+  for(let i=0;i<times;i++){
+    const r = await fetch(counterUrl(a,'hit',suffix), {cache:'no-store', keepalive:true});
+    if(!r.ok) throw new Error('counter');
+  }
+}
+function showRating(a){
+  const mine = myRating(a);
+  const avg = ratingState.count ? ratingState.sum / ratingState.count : 0;
+  const box = document.getElementById('ratingValue');
+  if(box) box.textContent = ratingState.count ? '★ ' + avg.toFixed(1) : '★ New';
+  document.querySelectorAll('.rate-star').forEach(btn => {
+    btn.classList.toggle('on', Number(btn.dataset.star) <= mine);
+  });
+  const text = document.getElementById('rateText');
+  if(text){
+    if(ratingState.count){
+      text.innerHTML = '<b>' + avg.toFixed(1) + '</b> average • ' +
+        ratingState.count.toLocaleString('en-IN') + ' rating' + (ratingState.count > 1 ? 's' : '') +
+        (mine ? ' • You rated ' + mine + ' ★' : ' • Tap a star to rate');
+    }else{
+      text.textContent = mine ? 'You rated ' + mine + ' ★' : 'No ratings yet — be the first to rate';
+    }
+  }
+}
+async function loadRating(a){
+  showRating(a);
+  try{
+    const parts = await Promise.all([
+      getCounter(a,'-rating-count'),
+      getCounter(a,'-rating-sum'),
+      getCounter(a,'-rating-sum-minus')
+    ]);
+    ratingState = {count: parts[0], sum: Math.max(0, parts[1] - parts[2])};
+    showRating(a);
+  }catch(e){}
+}
+async function rateApp(id, stars){
+  const a = APPS.find(x => x.id === id);
+  if(!a || ratingBusy) return;
+  const old = myRating(a);
+  if(old === stars){ showRating(a); return; }
+  ratingBusy = true;
+  document.querySelectorAll('.rate-star').forEach(btn => btn.disabled = true);
+  try{
+    if(!old){
+      await hitCounter(a,'-rating-count',1);
+      await hitCounter(a,'-rating-sum',stars);
+    }else if(stars > old){
+      await hitCounter(a,'-rating-sum',stars - old);
+    }else{
+      await hitCounter(a,'-rating-sum-minus',old - stars);
+    }
+    try{ localStorage.setItem('skil-rating-' + a.id, String(stars)); }catch(e){}
+    await loadRating(a);
+  }catch(e){
+    const text = document.getElementById('rateText');
+    if(text) text.textContent = 'Rating save nahi hui — internet check karke phir try karo';
+  }finally{
+    ratingBusy = false;
+    document.querySelectorAll('.rate-star').forEach(btn => btn.disabled = false);
+  }
 }
 
 // Full-screen screenshot viewer: tap a screenshot, swipe for next/previous.
