@@ -69,7 +69,7 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .rate-star{background:none;border:none;cursor:pointer;font-size:42px;line-height:1;padding:2px 4px;color:#3a465e;transition:transform .12s,color .12s}
 .rate-star.on{color:#ffc531;text-shadow:0 0 14px rgba(255,197,49,.45)}
 .rate-star:active{transform:scale(1.18)}
-.rate-star:disabled{opacity:.55;cursor:wait}
+.rate-star:disabled{opacity:1;cursor:default}
 .rate-text{color:var(--muted);font-size:14px;margin-top:10px}
 .rate-text b{color:var(--text)}
 .shots{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
@@ -450,7 +450,7 @@ async function countDownload(a){
 // ka jod, rating-sum-minus = rating kam karne par ghata hua jod.
 // Average = (sum - sum-minus) / count. Ek device se ek hi rating:
 // device par uski rating save rehti hai, dobara star dabane par
-// sirf uski rating badalti hai, count nahi badhta.
+// rating ek hi baar, uske baad star band, badal nahi sakta.
 let ratingState = {sum:0, count:0};
 let ratingBusy = false;
 function myRating(a){
@@ -464,10 +464,10 @@ async function getCounter(a, suffix){
   return Number(data.value) || 0;
 }
 async function hitCounter(a, suffix, times){
-  for(let i=0;i<times;i++){
+  await Promise.all(Array.from({length:times}, async () => {
     const r = await fetch(counterUrl(a,'hit',suffix), {cache:'no-store', keepalive:true});
     if(!r.ok) throw new Error('counter');
-  }
+  }));
 }
 function showRating(a){
   const mine = myRating(a);
@@ -476,6 +476,7 @@ function showRating(a){
   if(box) box.textContent = ratingState.count ? '★ ' + avg.toFixed(1) : '★ New';
   document.querySelectorAll('.rate-star').forEach(btn => {
     btn.classList.toggle('on', Number(btn.dataset.star) <= mine);
+    btn.disabled = mine > 0;
   });
   const text = document.getElementById('rateText');
   if(text){
@@ -500,31 +501,18 @@ async function loadRating(a){
     showRating(a);
   }catch(e){}
 }
-async function rateApp(id, stars){
+function rateApp(id, stars){
   const a = APPS.find(x => x.id === id);
   if(!a || ratingBusy) return;
-  const old = myRating(a);
-  if(old === stars){ showRating(a); return; }
+  if(myRating(a)) return;
   ratingBusy = true;
-  document.querySelectorAll('.rate-star').forEach(btn => btn.disabled = true);
-  try{
-    if(!old){
-      await hitCounter(a,'-rating-count',1);
-      await hitCounter(a,'-rating-sum',stars);
-    }else if(stars > old){
-      await hitCounter(a,'-rating-sum',stars - old);
-    }else{
-      await hitCounter(a,'-rating-sum-minus',old - stars);
-    }
-    try{ localStorage.setItem('skil-rating-' + a.id, String(stars)); }catch(e){}
-    await loadRating(a);
-  }catch(e){
-    const text = document.getElementById('rateText');
-    if(text) text.textContent = 'Rating save nahi hui — internet check karke phir try karo';
-  }finally{
-    ratingBusy = false;
-    document.querySelectorAll('.rate-star').forEach(btn => btn.disabled = false);
-  }
+  try{ localStorage.setItem('skil-rating-' + a.id, String(stars)); }catch(e){}
+  ratingState = {count: ratingState.count + 1, sum: ratingState.sum + stars};
+  showRating(a);
+  Promise.all([hitCounter(a,'-rating-count',1), hitCounter(a,'-rating-sum',stars)])
+    .then(() => loadRating(a))
+    .catch(() => {})
+    .finally(() => { ratingBusy = false; });
 }
 
 // Full-screen screenshot viewer: tap a screenshot, swipe for next/previous.
