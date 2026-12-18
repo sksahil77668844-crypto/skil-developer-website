@@ -238,6 +238,7 @@ function renderApps(query){
       <img class="icon" src="${a.icon}" alt="${a.name} icon">
       <h3>${a.name}</h3>
       <div class="dev">${a.developer}</div>
+      <span class="chip">Editor and Client</span>
       <span class="get-btn">Download</span>
     </button>`).join('');
   noResult.style.display = list.length ? 'none' : 'block';
