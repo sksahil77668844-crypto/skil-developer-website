@@ -51,6 +51,10 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .back{display:inline-flex;align-items:center;gap:7px;color:var(--accent2);font-weight:600;font-size:15px;background:none;border:none;cursor:pointer;padding:6px 0;font-family:inherit}
 .detail-head{display:flex;gap:18px;margin-top:16px;flex-wrap:nowrap;align-items:center}
 .detail-main{min-width:0;flex:1}
+.app-stats{display:flex;gap:10px;margin-top:18px;max-width:560px}
+.app-stats div{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center}
+.app-stats b{display:block;font-size:15px}
+.app-stats small{color:var(--muted);font-size:11px}
 .detail-about{color:#c9d4e4;line-height:1.65;font-size:15.5px;margin-top:18px;max-width:760px}
 .detail-head img{width:118px;height:118px;border-radius:28px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .detail-head h2{font-size:30px}
@@ -173,7 +177,8 @@ const APPS = [
     name: "SKIL Edits",
     developer: "Sahil Developer",
     category: "Video Editor Marketplace",
-    tagline: "Hire video editors with packages, chat and calls. Safe delivery with Payment Receiver — download after payment.",
+    tagline: "Hire editors • Chat & call • Safe payment delivery",
+    size: "0.5 MB",
     icon: LOGO,
     download: "skil-edits.apk.b64",
     version: "4.4",
@@ -261,10 +266,15 @@ function showDetail(id){
       <div class="detail-main">
         <h2>${a.name}</h2>
         <div class="dev">${a.developer}</div>
-        <span class="chip">${a.category}</span>
       </div>
     </div>
     <p class="detail-about">${a.tagline}</p>
+    <div class="app-stats">
+      <div><b>${a.size}</b><small>Size</small></div>
+      <div><b>New</b><small>Downloads</small></div>
+      <div><b>★ New</b><small>Rating</small></div>
+      <div><b>${a.version}</b><small>Version</small></div>
+    </div>
     <a class="dl-btn" href="#" onclick="downloadApp(event,'${a.id}')">⬇ Download</a>
     <div class="dl-note">Free Android app (APK). If your phone asks, allow install from your browser.</div>
 
