@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sksahil77668844-crypto.github.io/skil-developer-website/sitemap.xml
