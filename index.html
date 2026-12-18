@@ -390,12 +390,14 @@ function renderDetail(id){
 }
 
 
-// Real shared download counter (free Abacus counter, no signup).
-// downloadBase is the downloads already completed before this counter
-// started; every successful website download adds one for everyone.
+// Device download counter (free Abacus counter, no signup).
+// Count devices ka hai, downloads ka nahi: ek hi device se kitni
+// bhi baar download ho, count ek hi badhta hai. Naya device pehli
+// baar download kare tabhi count badhta hai. downloadBase woh
+// devices hain jo is counter se pehle hi download kar chuke hain.
 const COUNTER_NS = 'skil-developer-website-sksahil77668844-crypto';
 function counterUrl(a, action){
-  return 'https://abacus.jasoncameron.dev/' + action + '/' + COUNTER_NS + '/' + a.id + '-downloads';
+  return 'https://abacus.jasoncameron.dev/' + action + '/' + COUNTER_NS + '/' + a.id + '-devices';
 }
 function showDownloadCount(a, extra){
   const el = document.getElementById('downloadCount');
@@ -412,10 +414,14 @@ async function loadDownloadCount(a){
   }catch(e){}
 }
 async function countDownload(a){
+  // Is device se pehle download ho chuka hai to count nahi badhega.
+  const flag = 'skil-downloaded-' + a.id;
+  try{ if(localStorage.getItem(flag)) return; }catch(e){}
   try{
     const r = await fetch(counterUrl(a,'hit'), {cache:'no-store', keepalive:true});
     if(!r.ok) return;
     const data = await r.json();
+    try{ localStorage.setItem(flag, '1'); }catch(e){}
     showDownloadCount(a, Number(data.value) || 0);
   }catch(e){}
 }
