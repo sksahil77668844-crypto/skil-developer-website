@@ -341,7 +341,7 @@ function renderDetail(id){
       <div><b>${a.size}</b><small>Size</small></div>
       <div><b id="downloadCount">${a.downloadBase || 0}</b><small>Downloads</small></div>
       <div><b>★ New</b><small>Rating</small></div>
-      <div><b>${a.version}</b><small>Version</small></div>
+      <div><b class="app-version">${a.version}</b><small>Version</small></div>
     </div>
     <a class="dl-btn" href="#" onclick="downloadApp(event,'${a.id}')">⬇ Download</a>
     <div class="dl-note">Free Android app (APK). If your phone asks, allow install from your browser.</div>
@@ -372,7 +372,7 @@ function renderDetail(id){
     <div class="info">
       <div><small>Developer</small><b>${a.developer}</b></div>
       <div><small>Category</small><b>${a.category}</b></div>
-      <div><small>Version</small><b>${a.version}</b></div>
+      <div><small>Version</small><b class="app-version">${a.version}</b></div>
       <div><small>Price</small><b>Free</b></div>
       <div><small>Released</small><b>${a.released}</b></div>
       <div><small>Updated</small><b>${a.updated}</b></div>
@@ -527,6 +527,25 @@ function applyView(state){
 }
 window.addEventListener('popstate', e => applyView(e.state));
 
+
+/* Latest version hamesha app ke version.json se aata hai — naya
+   update aate hi website par apne aap naya version dikhega,
+   yahan haath se badalna nahi padega. Upar wala version sirf
+   fallback hai agar net par version.json na mile. */
+async function loadLatestVersion(){
+  try{
+    const r = await fetch('https://sksahil77668844-crypto.github.io/skil-edits-app/version.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && d.version){
+      const v = String(d.version);
+      const a = APPS.find(x => x.id === 'skil-edits');
+      if(a) a.version = v;
+      document.querySelectorAll('.app-version').forEach(el => el.textContent = v);
+    }
+  }catch(e){}
+}
+
 renderApps('');
 (function initRoute(){
   const m = location.hash.match(/^#app\/(.+)$/);
@@ -545,6 +564,7 @@ renderApps('');
     renderHome();
   }
 })();
+loadLatestVersion();
 </script>
 </body>
 </html>
