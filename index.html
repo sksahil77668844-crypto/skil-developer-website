@@ -18,14 +18,14 @@
 html,body{width:100%;overflow-x:hidden}body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:20;background:rgba(11,15,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.header-in{width:100%;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:none}
+.header-in{width:100%;max-width:100vw;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px;min-width:0;overflow:hidden}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:0 1 auto}.brand span{min-width:0}
 .brand img{width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 0 18px rgba(47,155,255,.45)}
-.brand h1{font-size:19px;letter-spacing:.2px;white-space:nowrap}
+.brand h1{font-size:19px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;color:var(--muted);font-size:12px;font-weight:500}
-.search{flex:0 1 300px;display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:10px 16px;max-width:300px;margin-left:auto}
+.search{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:10px 16px;max-width:300px;margin-left:auto}
 .search svg{flex:none;color:var(--muted)}
-.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;min-width:0}
+.search input{flex:1 1 0;width:100%;background:none;border:none;outline:none;color:var(--text);font-size:15px;min-width:0}
 .search input::placeholder{color:var(--muted)}
 .hero{width:100%;margin:auto;padding:38px 16px 8px;text-align:center}
 .hero img{width:92px;height:92px;border-radius:24px;object-fit:cover;box-shadow:0 0 42px rgba(47,155,255,.5)}
@@ -48,7 +48,7 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .coming b{color:var(--text)}
 /* detail */
 #detail{display:none}
-.back{display:inline-flex;align-items:center;gap:7px;color:var(--accent2);font-weight:600;font-size:15px;background:none;border:none;cursor:pointer;padding:6px 0;font-family:inherit}
+.back{display:inline-flex;align-items:center;gap:9px;color:var(--accent2);font-weight:700;font-size:17px;background:none;border:none;cursor:pointer;padding:10px 0;font-family:inherit}.back svg{flex:none;display:block}
 .detail-head{display:flex;gap:18px;margin-top:16px;flex-wrap:nowrap;align-items:center}
 .detail-main{min-width:0;flex:1}
 .app-stats{display:flex;gap:10px;margin-top:18px;max-width:560px}
@@ -110,8 +110,8 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .shot-prev{left:12px}.shot-next{right:12px}
 #searchPage{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:16px}
 .search-top{width:100%;max-width:100%;margin:auto;display:flex;align-items:center;gap:12px;min-width:0}
-.search-back{flex:none;width:44px;height:44px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:28px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.search-big{flex:1 1 auto;min-width:0;max-width:calc(100% - 56px);display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--accent);border-radius:999px;padding:14px 18px}
+.search-back{flex:none;width:52px;height:52px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.search-back svg{display:block}
+.search-big{flex:1 1 0;min-width:0;max-width:calc(100% - 64px);display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--accent);border-radius:999px;padding:14px 18px}
 .search-big input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:17px;min-width:0}
 .search-wrap{width:100%;max-width:100%;margin:28px auto 0;min-width:0;overflow-x:hidden}
 .search-hint{color:var(--muted);font-size:14px;margin-bottom:16px}
@@ -121,7 +121,7 @@ footer img{width:38px;height:38px;border-radius:10px;object-fit:cover;margin-bot
   .brand small{display:none}.brand h1{font-size:16px}.brand img{width:38px;height:38px}
   .hero h2{font-size:27px}.detail-head img{width:92px;height:92px;border-radius:22px}
   .detail-head h2{font-size:25px}.dl-btn{width:100%;text-align:center}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-card{min-width:0;overflow:hidden}.chip{max-width:100%;white-space:normal;text-align:center}.search{flex-basis:128px;padding:8px 12px}.search input{font-size:13px}.header-in{gap:10px;padding:10px 12px}.app-card{max-width:none}.app-card .tag{min-height:0;font-size:13px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-card{min-width:0;overflow:hidden}.chip{max-width:100%;white-space:normal;text-align:center}.search{flex:1 1 0;min-width:0;padding:8px 12px}.search input{font-size:13px}.header-in{gap:10px;padding:10px 12px}.app-card{max-width:none}.app-card .tag{min-height:0;font-size:13px}
 }
 </style>
 </head>
@@ -158,7 +158,7 @@ footer img{width:38px;height:38px;border-radius:10px;object-fit:cover;margin-bot
 
 <section id="searchPage">
   <div class="search-top">
-    <button class="search-back" onclick="closeSearch()" aria-label="Back">←</button>
+    <button class="search-back" onclick="closeSearch()" aria-label="Back"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 5-7 7 7 7"/></svg></button>
     <label class="search-big">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
       <input id="searchInput" type="search" placeholder="Search apps" oninput="renderSearch(this.value)">
@@ -199,7 +199,7 @@ const APPS = [
     icon: LOGO,
     download: "skil-edits.apk.b64",
     downloadBase: 2,
-    version: "4.4",
+    version: "4.5",
     released: "17 December 2026",
     updated: "18 December 2026",
     about: "SKIL Edits brings video editors and clients together. Clients can discover editors, see their packages and portfolio, chat and call them, and hire them for editing work. Editors can launch packages, show their best work, and receive payment safely through Payment Receiver — the client watches the edited video, and the download unlocks only after payment. Editor ka paisa safe, client ka kaam safe.",
@@ -244,7 +244,21 @@ function renderApps(query){
   noResult.style.display = list.length ? 'none' : 'block';
 }
 
-function openSearch(){
+/* Phone back button: har screen (home / search / app detail / photo)
+   ki apni history entry hai, isliye back dabane par ek step peeche
+   jaata hai, poori website band nahi hoti. */
+let currentView = 'home';
+let currentAppId = null;
+function navPush(view, id, replace){
+  const state = {skilView: view, appId: id || null};
+  const url = (view === 'detail' || view === 'shot') && id
+    ? '#app/' + id : location.pathname + location.search;
+  if(replace) history.replaceState(state, '', url);
+  else history.pushState(state, '', url);
+  currentView = view;
+  if(id) currentAppId = id;
+}
+function renderSearchPage(){
   document.getElementById('searchPage').style.display = 'block';
   document.body.style.overflow = 'hidden';
   const inp = document.getElementById('searchInput');
@@ -252,16 +266,26 @@ function openSearch(){
   renderSearch('');
   setTimeout(() => inp.focus(), 50);
 }
-function closeSearch(){
+function hideSearchPage(){
   document.getElementById('searchPage').style.display = 'none';
   document.body.style.overflow = '';
+}
+function openSearch(){
+  if(currentView === 'search') return;
+  navPush('search', currentAppId);
+  renderSearchPage();
+}
+function closeSearch(){
+  /* Screen par wala back arrow bhi phone back jaisa hi kaam kare. */
+  if(currentView === 'search'){ history.back(); return; }
+  hideSearchPage();
 }
 function renderSearch(query){
   const q = (query || '').trim().toLowerCase();
   const list = APPS.filter(a => !q || a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q) || a.developer.toLowerCase().includes(q));
   document.getElementById('searchHint').textContent = q ? list.length + ' result' + (list.length === 1 ? '' : 's') + ' for "' + query.trim() + '"' : 'Type an app name to search.';
   document.getElementById('searchGrid').innerHTML = list.map(a => `
-    <button class="app-card" onclick="closeSearch();showDetail('${a.id}')">
+    <button class="app-card" onclick="showDetailFromSearch('${a.id}')">
       <img class="icon" src="${a.icon}" alt="${a.name} icon">
       <h3>${a.name}</h3>
       <div class="dev">${a.developer}</div>
@@ -270,19 +294,39 @@ function renderSearch(query){
     </button>`).join('');
   document.getElementById('searchEmpty').style.display = list.length ? 'none' : 'block';
 }
-function showHome(){
-  if(location.hash) history.replaceState(null,'',location.pathname);
+function renderHome(){
+  hideSearchPage();
+  hideShot();
   document.getElementById('detail').style.display = 'none';
   document.getElementById('home').style.display = 'block';
   document.getElementById('hero').style.display = 'block';
   window.scrollTo({top:0});
 }
+function showHome(){
+  if(currentView === 'home') { renderHome(); return; }
+  /* Detail/search/photo se home jaana hai to history mein peeche
+     jao, taaki aage phone back dabane par band na ho. Photo se
+     brand dabaye to pehle detail, phir home — ek-ek step. */
+  history.back();
+}
 
 function showDetail(id){
+  if(currentView === 'detail' && currentAppId === id) return;
+  navPush('detail', id);
+  renderDetail(id);
+}
+function showDetailFromSearch(id){
+  /* Search se app khula: search wali entry ko detail se badal do,
+     taaki back dabane par seedha home aaye jahan app card tha. */
+  hideSearchPage();
+  navPush('detail', id, currentView === 'search');
+  renderDetail(id);
+}
+function renderDetail(id){
   const a = APPS.find(x => x.id === id);
   if(!a) return;
   document.getElementById('detail').innerHTML = `
-    <button class="back" onclick="showHome()">← All apps</button>
+    <button class="back" onclick="showHome()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 5-7 7 7 7"/></svg><span>All apps</span></button>
     <div class="detail-head">
       <img src="${a.icon}" alt="${a.name} icon">
       <div class="detail-main">
@@ -335,7 +379,8 @@ function showDetail(id){
 
     <a class="dl-btn" href="#" onclick="downloadApp(event,'${a.id}')" style="margin-top:34px">⬇ Download ${a.name}</a>`;
 
-  if(location.hash !== '#app/' + id) history.replaceState(null,'','#app/' + id);
+  hideSearchPage();
+  hideShot();
   document.getElementById('home').style.display = 'none';
   document.getElementById('hero').style.display = 'none';
   document.getElementById('detail').style.display = 'block';
@@ -379,6 +424,7 @@ let shotTotal = 0;
 function openShot(id, index){
   const a = APPS.find(x => x.id === id);
   if(!a || !a.screenshots || !a.screenshots.length) return;
+  if(currentView !== 'shot') navPush('shot', id);
   shotTotal = a.screenshots.length;
   const track = document.getElementById('shotTrack');
   track.innerHTML = a.screenshots.map(src =>
@@ -390,9 +436,15 @@ function openShot(id, index){
     updateShotCount();
   });
 }
+function hideShot(){
+  const v = document.getElementById('shotViewer');
+  if(v) v.style.display = 'none';
+  if(document.getElementById('searchPage').style.display !== 'block')
+    document.body.style.overflow = '';
+}
 function closeShot(){
-  document.getElementById('shotViewer').style.display = 'none';
-  document.body.style.overflow = '';
+  if(currentView === 'shot'){ history.back(); return; }
+  hideShot();
 }
 function currentShot(){
   const track = document.getElementById('shotTrack');
@@ -452,14 +504,46 @@ async function downloadApp(ev, id){
     delete btn.dataset.busy;
   }
 }
-function routeFromHash(){
-  const m = location.hash.match(/^#app\/(.+)$/);
-  if(m && APPS.some(a => a.id === m[1])) showDetail(m[1]);
+function applyView(state){
+  const view = state && state.skilView ? state.skilView : 'home';
+  const id = state && state.appId ? state.appId : currentAppId;
+  currentView = view;
+  if(id) currentAppId = id;
+  if(view === 'search'){
+    hideShot();
+    renderSearchPage();
+  } else if(view === 'detail' && id && APPS.some(a => a.id === id)){
+    renderDetail(id);
+  } else if(view === 'shot' && id && APPS.some(a => a.id === id)){
+    /* Photo par wapas aaye (forward) to detail ke upar photo kholo. */
+    if(document.getElementById('detail').style.display !== 'block') renderDetail(id);
+    currentView = 'shot';
+    openShot(id, 0);
+  } else {
+    currentView = 'home';
+    renderHome();
+  }
 }
-window.addEventListener('hashchange', routeFromHash);
+window.addEventListener('popstate', e => applyView(e.state));
 
 renderApps('');
-routeFromHash();
+(function initRoute(){
+  const m = location.hash.match(/^#app\/(.+)$/);
+  if(m && APPS.some(a => a.id === m[1])){
+    /* Seedha app link se aaye (update button): pehle home ki entry,
+       phir detail ki — back dabane par home aayega, website band
+       nahi hogi. */
+    history.replaceState({skilView:'home', appId:null}, '', location.pathname + location.search);
+    currentView = 'home';
+    renderHome();
+    navPush('detail', m[1]);
+    renderDetail(m[1]);
+  } else {
+    history.replaceState({skilView:'home', appId:null}, '', location.pathname + location.search);
+    currentView = 'home';
+    renderHome();
+  }
+})();
 </script>
 </body>
 </html>
