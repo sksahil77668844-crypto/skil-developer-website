@@ -66,7 +66,7 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .dl-note{color:var(--muted);font-size:13px;margin-top:9px}
 .rate-box{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;max-width:560px;text-align:center}
 .rate-stars{display:flex;justify-content:center;gap:6px}
-.rate-star{background:none;border:none;cursor:pointer;font-size:42px;line-height:1;padding:2px 4px;color:#3a465e;transition:transform .12s,color .12s}
+.rate-star{touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:none;border:none;cursor:pointer;font-size:42px;line-height:1;padding:2px 4px;color:#3a465e;transition:transform .12s,color .12s}
 .rate-star.on{color:#ffc531;text-shadow:0 0 14px rgba(255,197,49,.45)}
 .rate-star:active{transform:scale(1.18)}
 .rate-star:disabled{opacity:1;cursor:default}
@@ -359,7 +359,7 @@ function renderDetail(id){
     <h3 class="section-title" style="margin-top:30px">Rate this app</h3>
     <div class="rate-box">
       <div class="rate-stars" id="rateStars" role="radiogroup" aria-label="Rate this app">
-        ${[1,2,3,4,5].map(n => `<button type="button" class="rate-star" data-star="${n}" onclick="rateApp('${a.id}',${n})" aria-label="Rate ${n} star${n>1?'s':''}">★</button>`).join('')}
+        ${[1,2,3,4,5].map(n => `<button type="button" class="rate-star" data-star="${n}" onpointerdown="rateApp('${a.id}',${n})" aria-label="Rate ${n} star${n>1?'s':''}">★</button>`).join('')}
       </div>
       <div class="rate-text" id="rateText">Tap a star to rate</div>
     </div>
