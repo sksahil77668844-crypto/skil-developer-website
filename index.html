@@ -175,8 +175,8 @@ const APPS = [
     category: "Video Editor Marketplace",
     tagline: "Hire video editors with packages, chat and calls. Safe delivery with Payment Receiver — download after payment.",
     icon: LOGO,
-    download: "https://drive.usercontent.google.com/download?id=19AKfB6Cl6-kC4SSzUZXGTCkuhDN3ZkQe&export=download&confirm=t",
-    version: "4.3",
+    download: "skil-edits.apk.b64",
+    version: "4.4",
     released: "17 December 2026",
     updated: "18 December 2026",
     about: "SKIL Edits brings video editors and clients together. Clients can discover editors, see their packages and portfolio, chat and call them, and hire them for editing work. Editors can launch packages, show their best work, and receive payment safely through Payment Receiver — the client watches the edited video, and the download unlocks only after payment. Editor ka paisa safe, client ka kaam safe.",
@@ -244,6 +244,7 @@ function renderSearch(query){
   document.getElementById('searchEmpty').style.display = list.length ? 'none' : 'block';
 }
 function showHome(){
+  if(location.hash) history.replaceState(null,'',location.pathname);
   document.getElementById('detail').style.display = 'none';
   document.getElementById('home').style.display = 'block';
   document.getElementById('hero').style.display = 'block';
@@ -264,7 +265,7 @@ function showDetail(id){
       </div>
     </div>
     <p class="detail-about">${a.tagline}</p>
-    <a class="dl-btn" href="${a.download}">⬇ Download</a>
+    <a class="dl-btn" href="#" onclick="downloadApp(event,'${a.id}')">⬇ Download</a>
     <div class="dl-note">Free Android app (APK). If your phone asks, allow install from your browser.</div>
 
     <div class="shots" style="margin-top:30px">
@@ -299,15 +300,55 @@ function showDetail(id){
       <div><small>Updated</small><b>${a.updated}</b></div>
     </div>
 
-    <a class="dl-btn" href="${a.download}" style="margin-top:34px">⬇ Download ${a.name}</a>`;
+    <a class="dl-btn" href="#" onclick="downloadApp(event,'${a.id}')" style="margin-top:34px">⬇ Download ${a.name}</a>`;
 
+  if(location.hash !== '#app/' + id) history.replaceState(null,'','#app/' + id);
   document.getElementById('home').style.display = 'none';
   document.getElementById('hero').style.display = 'none';
   document.getElementById('detail').style.display = 'block';
   window.scrollTo({top:0});
 }
 
+
+// Direct download: APK repo mein text (base64) file ke roop mein hai,
+// yahan use asli APK bana kar seedha download karte hain. Koi beech
+// wala page nahi aayega.
+async function downloadApp(ev, id){
+  ev.preventDefault();
+  const a = APPS.find(x => x.id === id);
+  if(!a) return;
+  const btn = ev.currentTarget;
+  const old = btn.textContent;
+  btn.textContent = 'Downloading...';
+  try{
+    const r = await fetch(a.download + '?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('download');
+    const b64 = (await r.text()).replace(/\s/g,'');
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], {type:'application/vnd.android.package-archive'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = a.id + '.apk';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    btn.textContent = old;
+  }catch(e){
+    btn.textContent = 'Download failed — tap to retry';
+  }
+}
+function routeFromHash(){
+  const m = location.hash.match(/^#app\/(.+)$/);
+  if(m && APPS.some(a => a.id === m[1])) showDetail(m[1]);
+}
+window.addEventListener('hashchange', routeFromHash);
+
 renderApps('');
+routeFromHash();
 </script>
 </body>
 </html>
