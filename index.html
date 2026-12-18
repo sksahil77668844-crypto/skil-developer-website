@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SKIL Developer — SKIL Edits App Download</title>
 <meta name="description" content="SKIL Developer official website. Download the SKIL Edits app — hire video editors for reels, shorts, wedding and shop videos, with packages, chat, calls and safe Payment Receiver delivery.">
@@ -18,12 +19,12 @@
 html,body{width:100%;overflow-x:hidden}body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:20;background:rgba(11,15,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.header-in{width:100%;max-width:100vw;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px;min-width:0;overflow:hidden}
-.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:0 1 auto}.brand span{min-width:0}
+.header-in{width:100%;max-width:100%;margin:0;padding:10px 12px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:10px;min-width:0;overflow:hidden}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow:hidden}.brand span{min-width:0}
 .brand img{width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 0 18px rgba(47,155,255,.45)}
-.brand h1{font-size:19px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand h1{font-size:16px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;color:var(--muted);font-size:12px;font-weight:500}
-.search{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:10px 16px;max-width:300px;margin-left:auto}
+.search{width:100%;min-width:0;max-width:100%;display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:9px 12px;overflow:hidden}
 .search svg{flex:none;color:var(--muted)}
 .search input{flex:1 1 0;width:100%;background:none;border:none;outline:none;color:var(--text);font-size:15px;min-width:0}
 .search input::placeholder{color:var(--muted)}
@@ -110,7 +111,7 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 .shot-prev{left:12px}.shot-next{right:12px}
 #searchPage{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);width:100%;max-width:100vw;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:16px}
 .search-top{width:100%;max-width:100%;margin:auto;display:flex;align-items:center;gap:12px;min-width:0}
-.search-back{flex:none;width:52px;height:52px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.search-back svg{display:block}
+.search-back{flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0;margin:0;display:grid;place-items:center;cursor:pointer;line-height:0}.search-back svg{display:block;width:34px;height:34px;margin:auto}
 .search-big{flex:1 1 0;min-width:0;max-width:calc(100% - 64px);display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--accent);border-radius:999px;padding:14px 18px}
 .search-big input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:17px;min-width:0}
 .search-wrap{width:100%;max-width:100%;margin:28px auto 0;min-width:0;overflow-x:hidden}
@@ -118,10 +119,10 @@ main{width:100%;margin:auto;padding:26px 16px 60px}
 footer{border-top:1px solid var(--border);padding:26px 16px;text-align:center;color:var(--muted);font-size:14px}
 footer img{width:38px;height:38px;border-radius:10px;object-fit:cover;margin-bottom:9px}
 @media(max-width:560px){
-  .brand small{display:none}.brand h1{font-size:16px}.brand img{width:38px;height:38px}
+  .brand small{display:none}.brand h1{font-size:15px}.brand img{width:36px;height:36px;flex:none}
   .hero h2{font-size:27px}.detail-head img{width:92px;height:92px;border-radius:22px}
   .detail-head h2{font-size:25px}.dl-btn{width:100%;text-align:center}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-card{min-width:0;overflow:hidden}.chip{max-width:100%;white-space:normal;text-align:center}.search{flex:1 1 0;min-width:0;padding:8px 12px}.search input{font-size:13px}.header-in{gap:10px;padding:10px 12px}.app-card{max-width:none}.app-card .tag{min-height:0;font-size:13px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-card{min-width:0;overflow:hidden}.chip{max-width:100%;white-space:normal;text-align:center}.search{padding:8px 10px}.search input{font-size:13px}.header-in{gap:8px;padding:10px}.app-card{max-width:none}.app-card .tag{min-height:0;font-size:13px}
 }
 </style>
 </head>
@@ -158,7 +159,7 @@ footer img{width:38px;height:38px;border-radius:10px;object-fit:cover;margin-bot
 
 <section id="searchPage">
   <div class="search-top">
-    <button class="search-back" onclick="closeSearch()" aria-label="Back"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 5-7 7 7 7"/></svg></button>
+    <button class="search-back" onclick="closeSearch()" aria-label="Back"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 5-7 7 7 7"/></svg></button>
     <label class="search-big">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
       <input id="searchInput" type="search" placeholder="Search apps" oninput="renderSearch(this.value)">
