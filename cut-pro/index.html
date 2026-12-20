@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Cut Pro — Video Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@700;900&family=Poppins:wght@700;900&family=Roboto+Condensed:wght@700&family=Oswald:wght@700&family=Lobster&family=Pacifico&family=Dancing+Script:wght@700&family=Playfair+Display:wght@800&family=Cinzel:wght@700&family=Righteous&family=Fredoka:wght@600&family=Permanent+Marker&family=Rubik:wght@800&family=Hind:wght@700&family=Noto+Sans+Devanagari:wght@700&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
 <meta name="description" content="Cut Pro free video editor: timeline, split, speed, text, templates, music, filters and export.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -65,6 +66,7 @@ video{display:none}
 <div class="track"><div class="tlabel">TEXT</div><div class="lane" id="laneT"></div></div>
 <div class="track"><div class="tlabel">MUSIC</div><div class="lane" id="laneM"></div></div>
 <div class="track"><div class="tlabel">CAPTION</div><div class="lane" id="laneC"></div></div>
+<div class="track"><div class="tlabel">SOUND FX</div><div class="lane" id="laneS"></div></div>
 </div>
 
 <div class="tabs" id="tabs"></div>
@@ -74,7 +76,7 @@ video{display:none}
 <label class="btn">+ Overlay Photo/Video<input type="file" id="fileOverlay" accept="video/*,image/*" hidden></label>
 <label class="btn">+ Music<input type="file" id="fileMusic" accept="audio/*" hidden></label></div>
 <div class="row"><label>Canvas size</label><select id="aspect" onchange="setAspect()"><option value="9:16">9:16 Reel</option><option value="16:9">16:9 YouTube</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Post</option></select>
-<label><input type="checkbox" id="proxy" onchange="setAspect()"> Proxy preview (fast, low quality)</label></div>
+<label><input type="checkbox" id="proxy" checked onchange="setAspect()"> Proxy preview (fast, lag kam)</label></div>
 <p class="small">Pehle video add karo, phir template ya edit lagao. Sab kaam phone/browser ke andar hota hai, video kahin upload nahi hota.</p></div>
 
 <div class="panel" id="p-templates"><h3>Templates</h3>
@@ -91,9 +93,12 @@ video{display:none}
 <div class="row"><label>Crop zoom</label><input type="range" id="cropZ" min="100" max="300" value="100" oninput="cropChange()">
 <label>Left-Right</label><input type="range" id="cropX" min="-100" max="100" value="0" oninput="cropChange()">
 <label>Up-Down</label><input type="range" id="cropY" min="-100" max="100" value="0" oninput="cropChange()"></div>
-<div class="row"><label>Transition (clip start)</label><select id="trans" onchange="transChange()"><option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="zoom">Zoom</option></select>
+<div class="row"><label>Transition (clip start)</label><select id="trans" onchange="transChange()"><option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide Left</option><option value="slider">Slide Right</option><option value="slideup">Slide Up</option><option value="zoom">Zoom In</option><option value="zoomout">Zoom Out</option><option value="spin">Spin</option><option value="blur">Blur In</option><option value="flash">Flash White</option><option value="wipe">Wipe</option><option value="circle">Circle Open</option></select>
 <label>Time</label><input type="range" id="transDur" min="2" max="20" value="6" onchange="transChange()"></div>
-<div class="row"><label>VFX</label><select id="vfx" onchange="vfxChange()"><option value="none">None</option><option value="shake">Shake</option><option value="pulse">Zoom Pulse</option><option value="glitch">Glitch</option><option value="vignette">Vignette</option><option value="grain">Film Grain</option></select></div>
+<div class="row"><label><input type="checkbox" id="mainChroma" onchange="chromaMainChange()"> Green Screen (main video)</label>
+<label>Background color</label><input type="color" id="chromaBg" value="#101828" onchange="draw()">
+<span class="small">Hara background hat jayega, peeche ye color aayega. Overlay green screen Overlay tab mein hai.</span></div>
+<div class="row"><label>VFX</label><select id="vfx" onchange="vfxChange()"><option value="none">None</option><option value="shake">Shake</option><option value="pulse">Zoom Pulse</option><option value="glitch">Glitch</option><option value="vignette">Vignette</option><option value="grain">Film Grain</option><option value="kenburns">Slow Zoom</option><option value="mirror">Mirror</option><option value="rgb">RGB Split</option><option value="neon">Neon Color</option><option value="invert">Invert</option><option value="bw">Black & White</option><option value="oldfilm">Old Film</option><option value="flashbeat">Flash Beat</option><option value="blurbg">Soft Blur</option><option value="rotate">Slow Rotate</option></select></div>
 </div>
 
 <div class="panel" id="p-speed"><h3>Speed</h3>
@@ -119,7 +124,7 @@ video{display:none}
 <button class="btn primary" onclick="addText()">+ Text Add</button></div>
 <div class="row"><label>Size</label><input type="range" id="txtSize" min="20" max="120" value="56">
 <label>Color</label><input type="color" id="txtColor" value="#ffcf3f">
-<label>Font</label><select id="txtFont"><option>Arial Black</option><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Verdana</option></select>
+<label>Font</label><select id="txtFont"><option>Arial Black</option><option>Anton</option><option>Bebas Neue</option><option>Montserrat</option><option>Poppins</option><option>Oswald</option><option>Roboto Condensed</option><option>Righteous</option><option>Fredoka</option><option>Rubik</option><option>Lobster</option><option>Pacifico</option><option>Dancing Script</option><option>Permanent Marker</option><option>Playfair Display</option><option>Cinzel</option><option>Hind</option><option>Noto Sans Devanagari</option><option>Noto Nastaliq Urdu</option><option>Georgia</option><option>Impact</option><option>Courier New</option></select>
 <label class="btn">Custom Font<input type="file" id="fileFont" accept=".ttf,.otf,.woff,.woff2" hidden></label></div>
 <div class="row"><label>Animation</label><select id="txtAnim"><option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide Up</option><option value="pop">Pop</option><option value="type">Typewriter</option></select>
 <label>Time (sec)</label><input type="number" id="txtDur" value="3" min="0.5" step="0.5">
@@ -130,7 +135,10 @@ video{display:none}
 <div class="row"><input type="text" id="capIn" placeholder="Caption line likho" style="flex:1;min-width:160px">
 <button class="btn" onclick="addCaption()">+ Caption (abhi ke time se 3 sec)</button></div>
 <div class="list" id="capList"></div>
-<p class="small">Auto captions (awaaz sunkar khud likhna) is version mein nahi hai — caption khud likhna padega.</p></div>
+<hr style="border-color:#333"><h4>Auto Captions (AI)</h4>
+<div class="row"><label>Language</label><select id="capLang"><option value="english">English</option><option value="hindi">Hindi</option><option value="urdu">Urdu</option></select>
+<button class="btn primary" id="autoCapBtn" onclick="autoCaptions()">Auto Caption Banao</button></div>
+<p class="small" id="capStatus">Pehli baar AI model download hoga (internet chahiye, kuch minute lag sakte hain). Chhote video par best chalega. Galti ho to caption khud theek kar sakte ho.</p></div>
 
 <div class="panel" id="p-overlay"><h3>Overlay</h3><div id="ovInfo" class="small">Overlay add karne ke liye Media tab se Overlay Photo/Video chuno.</div>
 <div class="row"><label>Size</label><input type="range" id="ovSize" min="10" max="100" value="40" oninput="ovChange()">
@@ -152,8 +160,13 @@ video{display:none}
 <div class="row"><label>Warm (Sepia)</label><input type="range" id="cSep" min="0" max="100" value="0" oninput="colorChange()"></div>
 <p class="small">.cube LUT import is version mein nahi hai. Upar wale presets aur sliders se color grade hoga.</p></div>
 
+<div class="panel" id="p-sfx"><h3>Sound Effects</h3>
+<p class="small">Playhead sahi jagah rakho, effect tap karo — wahan lag jayega. Export mein bhi aayega.</p>
+<div class="row" id="sfxRow"></div>
+<div class="list" id="sfxList"></div></div>
+
 <div class="panel" id="p-export"><h3>Export</h3>
-<div class="row"><label>Quality</label><select id="expRes"><option value="480">480p</option><option value="720" selected>720p HD</option><option value="1080">1080p Full HD</option><option value="2160">4K (slow, phone garam ho sakta hai)</option></select>
+<div class="row"><label>Quality</label><select id="expRes"><option value="480">480p</option><option value="720" selected>720p HD</option><option value="1080">1080p Full HD</option><option value="2160">4K (slow)</option><option value="4320">8K (bahut slow, phone ruk sakta hai)</option></select>
 <label>FPS</label><select id="expFps"><option>24</option><option selected>30</option><option>60</option></select>
 <label>Bitrate</label><select id="expBit"><option value="4000000">Normal</option><option value="8000000" selected>High</option><option value="16000000">Very High</option></select></div>
 <div class="row"><label><input type="checkbox" id="wmOn"> Watermark lagao</label><input type="text" id="wmText" value="Cut Pro">
@@ -163,8 +176,8 @@ video{display:none}
 <div class="row" id="expOut"></div>
 <p class="small">Export mein utna hi time lagega jitna video lamba hai (real-time). Export ke time tab band mat karo. Format phone/browser par nirbhar hai — MP4 mile to MP4, warna WebM (Instagram/YouTube dono le lete hain).</p>
 <hr style="border-color:#333"><h4>Sach baat — kya hai, kya nahi</h4>
-<p class="small">Hai: multi-track timeline, split, trim, crop, freeze, speed + curve, music + fade + beat, keyframe, overlay blend/mask/green-screen, color presets, text animation, custom font, manual caption, transition, VFX, templates, 480p–4K export, watermark on/off, proxy preview.<br>
-Abhi nahi: reverse video, auto captions, .cube LUT, noise reduction ka pro wala system, background mein fast export. Ye sab jhootha button bana kar nahi diya gaya.</p></div>
+<p class="small">Hai: multi-track timeline, split, trim, crop, freeze, speed + curve, music + fade + beat, keyframe, overlay blend/mask/green-screen, color presets, text animation, custom font, manual caption, transition, VFX, templates, 480p–8K export, watermark on/off, proxy preview.<br>
+Abhi nahi: reverse video, .cube LUT, noise reduction ka pro wala system, background mein fast export. Ye sab jhootha button bana kar nahi diya gaya.</p></div>
 </div>
 <div class="toast" id="toast"></div>
 <video id="vid" playsinline crossorigin="anonymous"></video>
@@ -174,7 +187,7 @@ Abhi nahi: reverse video, auto captions, .cube LUT, noise reduction ka pro wala 
 "use strict";
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),ovVid=$('ovVid'),mus=$('mus');
-let clips=[],texts=[],overlays=[],captions=[],beats=[];
+let clips=[],texts=[],overlays=[],captions=[],beats=[],sfxs=[];let lastSfxT=0;
 let sel=-1,selText=-1,selOv=-1,curT=0,playing=false,lastTs=0,curClipIdx=-1,snap=null,snapFor=-1;
 let musicName='',exporting=false,uid=1;
 const color={bri:100,con:100,sat:100,hue:0,sep:0};
@@ -184,7 +197,7 @@ function total(){return clips.reduce((s,c)=>s+clipDur(c),0)}
 function clipAt(t){let a=0;for(let i=0;i<clips.length;i++){const d=clipDur(clips[i]);if(t<a+d||i===clips.length-1)return{i,c:clips[i],local:Math.max(0,t-a),start:a};a+=d}return null}
 function fmt(s){return s.toFixed(1)+'s'}
 /* tabs */
-const TABS=[['media','Media'],['templates','Templates'],['edit','Edit'],['speed','Speed'],['audio','Audio'],['text','Text'],['overlay','Overlay'],['color','Color'],['export','Export']];
+const TABS=[['media','Media'],['templates','Templates'],['edit','Edit'],['speed','Speed'],['audio','Audio'],['text','Text'],['overlay','Overlay'],['color','Filters'],['sfx','Sound FX'],['export','Export']];
 $('tabs').innerHTML=TABS.map(t=>`<div class="tab" data-t="${t[0]}" onclick="showTab('${t[0]}')">${t[1]}</div>`).join('');
 function showTab(n){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===n));
 document.querySelectorAll('.panel').forEach(e=>e.classList.toggle('on',e.id==='p-'+n))}
@@ -223,6 +236,7 @@ lane($('laneV'),vs,'','selClip');
 lane($('laneT'),texts.map((t,i)=>({_s:t.start,_d:t.dur,_n:t.text,_sel:i===selText})),'txt','selTxt');
 lane($('laneM'),musicName?[{_s:0,_d:T,_n:'♪ '+musicName}]:[],'mus','noop');
 lane($('laneC'),captions.map(c=>({_s:c.start,_d:c.end-c.start,_n:c.text})),'cap','noop');
+lane($('laneS'),sfxs.map(x=>({_s:x.t,_d:.6,_n:'♪ '+x.name})),'mus','noop');
 $('ruler').innerHTML=beats.map(b=>`<div class="beat" style="left:${b/T*100}%"></div>`).join('')
 +`<div class="playhead" style="left:${curT/T*100}%"></div><span style="position:absolute;left:4px">0s</span><span style="position:absolute;right:4px">${fmt(T)}</span>`;
 $('timeLbl').textContent=fmt(curT)+' / '+fmt(total());
@@ -232,7 +246,8 @@ function rulerSeek(e){const r=$('ruler').getBoundingClientRect();seekTo((e.clien
 function seekBar(v){seekTo(v/1000*total())}
 function selClip(i){sel=i;const at=clipAt(curT);let a=0;for(let k=0;k<i;k++)a+=clipDur(clips[k]);seekTo(a+0.01);syncSelUI();renderTL()}
 function selTxt(i){selText=i;const t=texts[i];$('txtIn').value=t.text;$('txtSize').value=t.size;$('txtColor').value=t.color;$('txtY').value=t.y;$('txtDur').value=t.dur;seekTo(t.start+0.01);renderTL()}
-function syncSelUI(){const c=clips[sel];
+function chromaMainChange(){const c=needClip();if(!c)return;c.chroma=$('mainChroma').checked;draw()}
+function syncSelUI(){const c=clips[sel];if(c)$('mainChroma').checked=!!c.chroma;
 $('selInfo').textContent=c?('Selected: '+c.name+' • '+fmt(clipDur(c))+(c.type==='video'?' • trim '+fmt(c.in)+'–'+fmt(c.out):'')):'Koi clip select nahi hai. Timeline par clip tap karo.';
 if(c){$('speed').value=c.speed*100;$('speedV').textContent=c.speed.toFixed(2)+'x';
 $('cropZ').value=c.cropZ*100;$('cropX').value=c.cropX;$('cropY').value=c.cropY;
@@ -268,7 +283,10 @@ function curveMul(c,p){if(c.curve==='slowin')return 1.6-1.1*p;if(c.curve==='fast
 if(c.curve==='pulse')return 1+0.7*Math.sin(p*Math.PI*4);return 1}
 /* color */
 const PRESETS={Normal:[100,100,100,0,0],Vivid:[105,115,160,0,0],Warm:[105,105,120,0,35],Cool:[100,105,110,-15,0],
-Mono:[100,115,0,0,0],Fade:[112,82,75,0,10],Dark:[82,120,110,0,0],Golden:[108,110,135,8,45]};
+Mono:[100,115,0,0,0],Fade:[112,82,75,0,10],Dark:[82,120,110,0,0],Golden:[108,110,135,8,45],
+Sunset:[106,108,145,12,30],Ocean:[98,108,125,-22,0],Rose:[108,102,120,18,15],Forest:[100,110,130,-35,5],
+Retro:[104,92,85,0,55],Neon:[105,125,190,35,0],Soft:[112,88,90,0,8],Drama:[90,135,95,0,0],
+Peach:[110,100,115,10,22],Ice:[104,106,80,-18,0],Candy:[110,105,175,8,0],Moody:[88,118,70,-8,10]};
 $('presetRow').innerHTML=Object.keys(PRESETS).map(n=>`<button class="btn" onclick="preset('${n}')">${n}</button>`).join('');
 function preset(n){const p=PRESETS[n];[color.bri,color.con,color.sat,color.hue,color.sep]=p;
 $('cBri').value=p[0];$('cCon').value=p[1];$('cSat').value=p[2];$('cHue').value=p[3];$('cSep').value=p[4];draw()}
@@ -348,9 +366,10 @@ if(playing){curT+=dt;
 if(curT>=total()){curT=total();playing=false;$('playBtn').textContent='▶ Play';vid.pause();mus.pause();
 if(exporting)finishExport()}
 syncMedia(false);
+sfxs.forEach(x=>{if(lastSfxT<x.t&&curT>=x.t)playSfx(x.kind)});lastSfxT=curT;
 if(AC&&musGain){const fi=+$('fadeIn').value||0,fo=+$('fadeOut').value||0,T=total();
 let g=$('volM').value/100;if(fi&&curT<fi)g*=curT/fi;if(fo&&T-curT<fo)g*=Math.max(0,(T-curT)/fo);musGain.gain.value=g}
-renderTL()}
+if(!loop._lt||ts-loop._lt>120){loop._lt=ts;renderTL()}}
 draw()}
 requestAnimationFrame(loop);
 /* draw */
@@ -378,15 +397,41 @@ function draw(){const W=cv.width,H=cv.height;ctx.save();ctx.filter='none';ctx.gl
 ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
 const at=clipAt(curT);
 if(at){const c=at.c;ctx.filter=filterStr();
-let dx=0,zoom=1;
+let dx=0,dy=0,zoom=1,rot=0;const tp=c.transDur?Math.min(1,at.local/c.transDur):1;
 if(c.vfx==='shake')dx=Math.sin(curT*40)*W*0.008;
 if(c.vfx==='pulse')zoom=1+0.06*Math.abs(Math.sin(curT*3));
-if(c.trans==='zoom'&&at.local<c.transDur)zoom*=0.85+0.15*(at.local/c.transDur);
-if(c.trans==='slide'&&at.local<c.transDur)dx+=(1-at.local/c.transDur)*W*0.25;
-ctx.translate(dx,0);
-if(c.type==='image'&&c.img)drawCover(c.img,c.img.naturalWidth,c.img.naturalHeight,c,zoom);
-else if(vid.videoWidth)drawCover(vid,vid.videoWidth,vid.videoHeight,c,zoom);
-ctx.translate(-dx,0);ctx.filter='none';
+if(c.vfx==='kenburns')zoom=1+0.18*(at.local/Math.max(clipDur(c),.01));
+if(c.vfx==='rotate')rot=Math.sin(curT*.6)*0.03;
+if(c.vfx==='neon')ctx.filter=filterStr()+` hue-rotate(${Math.sin(curT*2)*60}deg) saturate(180%)`;
+if(c.vfx==='invert')ctx.filter=filterStr()+' invert(100%)';
+if(c.vfx==='bw')ctx.filter='grayscale(100%) contrast(115%)';
+if(c.vfx==='oldfilm')ctx.filter='sepia(70%) contrast(90%) brightness(105%)';
+if(c.vfx==='blurbg')ctx.filter=filterStr()+' blur(2px)';
+if(tp<1){if(c.trans==='zoom')zoom*=0.8+0.2*tp;
+if(c.trans==='zoomout')zoom*=1.25-0.25*tp;
+if(c.trans==='slide')dx+=(1-tp)*W*0.3;
+if(c.trans==='slider')dx-=(1-tp)*W*0.3;
+if(c.trans==='slideup')dy+=(1-tp)*H*0.25;
+if(c.trans==='spin')rot+=(1-tp)*0.5;
+if(c.trans==='blur')ctx.filter=filterStr()+` blur(${(1-tp)*14}px)`;
+if(c.trans==='wipe'){ctx.beginPath();ctx.rect(0,0,W*tp,H);ctx.clip()}
+if(c.trans==='circle'){ctx.beginPath();ctx.arc(W/2,H/2,Math.max(W,H)*0.75*tp,0,7);ctx.clip()}}
+ctx.translate(W/2+dx,H/2+dy);ctx.rotate(rot);ctx.translate(-W/2,-H/2);
+if(c.vfx==='mirror'){ctx.translate(W,0);ctx.scale(-1,1)}
+const srcEl=c.type==='image'?c.img:vid;
+const sw2=srcEl?(srcEl.videoWidth||srcEl.naturalWidth):0,sh2=srcEl?(srcEl.videoHeight||srcEl.naturalHeight):0;
+if(c.chroma&&sw2){ctx.fillStyle=$('chromaBg').value;ctx.fillRect(-W,-H,W*3,H*3);
+const cw=360,ch=Math.round(360*sh2/sw2);chromaCv.width=cw;chromaCv.height=ch;
+const g=chromaCv.getContext('2d',{willReadFrequently:true});g.drawImage(srcEl,0,0,cw,ch);
+try{const d=g.getImageData(0,0,cw,ch),px=d.data;
+for(let i=0;i<px.length;i+=4){if(px[i+1]>80&&px[i+1]>px[i]*1.3&&px[i+1]>px[i+2]*1.3)px[i+3]=0}
+g.putImageData(d,0,0);drawCover(chromaCv,cw,ch,c,zoom)}catch(e){drawCover(srcEl,sw2,sh2,c,zoom)}}
+else if(sw2)drawCover(srcEl,sw2,sh2,c,zoom);
+ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';
+if(c.vfx==='rgb'){ctx.globalAlpha=.35;ctx.globalCompositeOperation='screen';
+ctx.drawImage(cv,5,0);ctx.drawImage(cv,-5,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+if(c.vfx==='flashbeat'&&Math.sin(curT*6)>0.92){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(0,0,W,H)}
+if(c.trans==='flash'&&tp<1){ctx.fillStyle=`rgba(255,255,255,${1-tp})`;ctx.fillRect(0,0,W,H)}
 if(c.vfx==='glitch'&&Math.random()<0.35){ctx.globalAlpha=.5;
 ctx.drawImage(cv,Math.random()*14-7,0);ctx.globalAlpha=1}
 if(c.trans==='fade'&&at.local<c.transDur&&snap&&snapFor===at.i){
@@ -421,6 +466,67 @@ if(!clips.length){ctx.fillStyle='#888';ctx.font=`700 ${W*0.05}px Arial`;ctx.text
 ctx.fillText('Cut Pro',W/2,H/2-20);ctx.font=`${W*0.032}px Arial`;
 ctx.fillText('Media tab se video add karo',W/2,H/2+24)}
 ctx.restore()}
+/* sound effects (synth, no file needed) */
+const SFX=[['whoosh','Whoosh 💨'],['pop','Pop'],['ding','Ding 🔔'],['boom','Boom 💥'],['riser','Riser ⬆'],['click','Click'],['shutter','Camera 📸'],['bell','Bell'],['heartbeat','Heartbeat ❤'],['swoosh','Swoosh'],['success','Success ✨'],['error','Error']];
+$('sfxRow').innerHTML=SFX.map(x=>`<button class="btn" onclick="addSfx('${x[0]}','${x[1]}')">${x[1]}</button>`).join('');
+function addSfx(kind,name){ensureAudio();playSfx(kind);sfxs.push({kind,name,t:+curT.toFixed(2)});
+sfxs.sort((a,b)=>a.t-b.t);renderSfx();renderTL();toast(name+' lag gaya '+fmt(curT)+' par')}
+function renderSfx(){$('sfxList').innerHTML=sfxs.map((x,i)=>`<div><span style="flex:1">${fmt(x.t)} ${x.name}</span><button class="btn danger" onclick="sfxs.splice(${i},1);renderSfx();renderTL()">✕</button></div>`).join('')}
+function playSfx(kind){ensureAudio();if(!AC)return;if(AC.state==='suspended')AC.resume();
+const t0=AC.currentTime,out=AC.createGain();out.gain.value=.8;out.connect(AC.destination);
+if(audioDest)out.connect(audioDest);
+const tone=(f0,f1,dur,type,vol,delay)=>{const o=AC.createOscillator(),g=AC.createGain();
+o.type=type||'sine';o.frequency.setValueAtTime(f0,t0+(delay||0));
+o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+(delay||0)+dur);
+g.gain.setValueAtTime(vol||.5,t0+(delay||0));g.gain.exponentialRampToValueAtTime(.001,t0+(delay||0)+dur);
+o.connect(g);g.connect(out);o.start(t0+(delay||0));o.stop(t0+(delay||0)+dur+.05)};
+const noise=(dur,f0,f1,vol)=>{const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+const g=AC.createGain();g.gain.setValueAtTime(vol||.6,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+src.connect(f);f.connect(g);g.connect(out);src.start();src.stop(t0+dur)};
+if(kind==='whoosh')noise(.5,300,2400,.7);
+else if(kind==='swoosh')noise(.35,1800,300,.6);
+else if(kind==='pop')tone(500,120,.15,'sine',.7);
+else if(kind==='ding'){tone(1568,1568,.7,'sine',.5);tone(2093,2093,.5,'sine',.25)}
+else if(kind==='boom'){tone(120,35,.8,'sine',.95);noise(.6,200,60,.5)}
+else if(kind==='riser')tone(200,1600,.9,'sawtooth',.22);
+else if(kind==='click')tone(1200,800,.05,'square',.3);
+else if(kind==='shutter'){noise(.06,3000,2000,.6);setTimeout(()=>noise(.06,2500,1500,.5),110)}
+else if(kind==='bell'){tone(880,880,1,'sine',.45);tone(1320,1320,.8,'sine',.2)}
+else if(kind==='heartbeat'){tone(65,45,.18,'sine',.9);tone(60,42,.16,'sine',.7,.28)}
+else if(kind==='success'){tone(523,523,.18,'sine',.45);tone(659,659,.18,'sine',.45,.14);tone(784,784,.35,'sine',.5,.28)}
+else if(kind==='error')tone(220,160,.4,'square',.3)}
+/* auto captions AI (Whisper in browser) */
+async function autoCaptions(){const c=clips.find(x=>x.type==='video');
+if(!c){toast('Pehle video add karo');return}
+const btn=$('autoCapBtn'),st=$('capStatus');btn.disabled=true;
+try{st.textContent='AI model download ho raha hai… pehli baar time lagega, internet rakho.';
+const mod=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+mod.env.allowLocalModels=false;
+const asr=await mod.pipeline('automatic-speech-recognition','Xenova/whisper-tiny');
+st.textContent='Video ki awaaz padh raha hai…';
+const buf=await (await fetch(c.url)).arrayBuffer();
+const actx=new(window.AudioContext||window.webkitAudioContext)();
+const audio=await actx.decodeAudioData(buf);
+const off=new OfflineAudioContext(1,Math.ceil(audio.duration*16000),16000);
+const src=off.createBufferSource();src.buffer=audio;src.connect(off.destination);src.start();
+const rendered=await off.startRendering();
+const data=rendered.getChannelData(0);
+st.textContent='Caption ban raha hai…';
+const out=await asr(data,{language:$('capLang').value,task:'transcribe',return_timestamps:true,chunk_length_s:30});
+const chunks=out.chunks&&out.chunks.length?out.chunks:[{text:out.text,timestamp:[0,Math.min(5,audio.duration)]}];
+let added=0;
+chunks.forEach(ch=>{const txt=(ch.text||'').trim();if(!txt)return;
+const a=ch.timestamp[0]||0,b=ch.timestamp[1]||a+3;
+captions.push({text:txt,start:a,end:Math.max(b,a+1)});added++});
+captions.sort((a,b)=>a.start-b.start);renderCaps();renderTL();
+st.textContent=added+' caption line ban gayi. Galti ho to neeche list se hata kar khud likh sakte ho.';
+toast('Auto caption ban gaya')}catch(e){console.error(e);
+st.textContent='Auto caption nahi chala (internet/model/phone memory). Caption khud likh sakte ho, woh hamesha chalega.';
+toast('Auto caption fail, manual try karo')}
+btn.disabled=false}
 /* export */
 let recorder,chunks=[],expMime='';
 function pickMime(){const list=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
