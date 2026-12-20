@@ -22,6 +22,10 @@ input{width:100%;background:#0b0f14;border:1px solid #2b3b4f;color:#fff;border-r
 .realmap{width:calc(100% - 32px);height:420px;margin:0 16px;background:#dbe7ef;border:1px solid #243243;border-radius:18px;display:block;overflow:hidden;z-index:1}
 .leaflet-container{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .leaflet-control-attribution{font-size:9px!important}
+.leaflet-control-layers label{color:#111;font-weight:800;font-size:15px;margin:7px 4px}
+.rank.tap{cursor:pointer}.rank.tap:active{background:#1b2838}
+.mini-btn{border:0;border-radius:11px;padding:9px 12px;background:#223044;color:#fff;font-weight:900;cursor:pointer}
+.record-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #223044}.record-line:last-child{border:0}
 .area-label{transform:translate(-50%,-50%);background:rgba(5,12,20,.78);color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:4px 9px;font-size:13px;font-weight:900;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .area-label small{display:block;font-size:11px;font-weight:800}
 .map-pin-label{background:#fff;color:#111;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 2px 7px rgba(0,0,0,.3)}
@@ -37,7 +41,7 @@ nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-si
 #msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
 h2{font-size:19px;margin-bottom:6px}
 </style></head><body>
-<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.3 Website</span></header>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.4 Website</span></header>
 <p class="sub">Start your run from home, go around in a circle and come back to the same spot — the area inside is yours! Your name will show on the map. Run around someone else's area and that area becomes yours.</p>
 
 <section id="s-home" class="screen on">
@@ -97,7 +101,8 @@ h2{font-size:19px;margin-bottom:6px}
 </section>
 
 <section id="s-rank" class="screen">
- <div class="card"><h2>🏆 Leaderboard — Who Captured How Much Area</h2><div id="rankList"></div></div>
+ <div class="card"><h2>🏆 Leaderboard — Who Captured How Much Area</h2><p class="muted" style="margin-bottom:8px">Tap any player to see their captured areas, time, speed and records.</p><div id="rankList"></div></div>
+ <div id="playerDetail"></div>
  <div class="card"><p class="note">Please note: the leaderboard is saved on this phone only for now. To show it live on other phones, a server (Firebase) has to be connected — that is the next step, and no fake multiplayer is shown. You can test on this phone using different names.</p></div>
 </section>
 
@@ -120,7 +125,7 @@ let DB=JSON.parse(localStorage.getItem(K)||'{"name":"","areaName":"","territorie
 let track=[],running=false,demo=false,watchId=null,startT=null,timer=null,demoTimer=null,demoAngle=0,demoCenter=null;
 const COLORS=['#22e584','#ff4757','#54a0ff','#ffd32a','#c56cf0','#ff9f43','#1dd1a1','#f368e0','#00d2d3','#ff6b81','#7bed9f','#eccc68'];
 let liveLoc=DB.liveLoc||null;
-let maps={},mapLayers={};
+let maps={},mapLayers={},currentRanks=[],selectedPlayer=null;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function save(){localStorage.setItem(K,JSON.stringify(DB))}
@@ -185,8 +190,9 @@ function finishRun(manual){if(!running){if(manual)msg('Start a run first.');retu
  if(track.length<4||d<40||area<50){msg('⚠️ Area not captured — the circle was too small ('+Math.round(d)+' m). Make a bigger circle and come back to the start.');track=[];updateStats();drawAllMaps(true);return}
  const name=DB.name;let stolen=[];
  DB.territories=DB.territories.filter(t=>{if(t.owner!==name&&inPoly(centroid(t.pts),track)){stolen.push(t.owner);return false}return true});
- DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),demo:wasDemo,color:COLORS[DB.territories.length%COLORS.length],date:new Date().toISOString()});
- DB.runs.push({name,dist:Math.round(d),area:Math.round(area),secs,demo:wasDemo,date:new Date().toISOString()});
+ const capturedAt=new Date().toISOString(),speedKmh=secs>0?+(d/secs*3.6).toFixed(1):0;
+ DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),dist:Math.round(d),secs,speedKmh,paceSecPerKm:d>0?Math.round(secs/(d/1000)):0,demo:wasDemo,color:COLORS[DB.territories.length%COLORS.length],date:capturedAt});
+ DB.runs.push({name,dist:Math.round(d),area:Math.round(area),secs,speedKmh,paceSecPerKm:d>0?Math.round(secs/(d/1000)):0,demo:wasDemo,date:capturedAt});
  save();track=[];
  msg('🏆 Well done '+name+'! You captured '+fmtArea(area)+' of area'+(wasDemo?' (Demo)':'')+(stolen.length?' — you took the area of '+stolen.join(', ')+'!':'')+' Check the Rank tab.');
  updateStats();render()}
@@ -205,10 +211,14 @@ function initMaps(){
  }
  [['run','map'],['map','map2']].forEach(([key,id])=>{
   if(maps[key])return;
-  const streets=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
-  const satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'});
+  const streets=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'});
+  const satellite=L.layerGroup([
+   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,maxNativeZoom:17,attribution:'Esri, Maxar, Earthstar Geographics'}),
+   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,maxNativeZoom:18,attribution:'Esri'}),
+   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,maxNativeZoom:18,attribution:'Esri'})
+  ]);
   const center=liveLoc?[liveLoc.lat,liveLoc.lng]:[20.5937,78.9629];
-  const m=L.map(id,{zoomControl:true,attributionControl:true}).setView(center,liveLoc?17:5);
+  const m=L.map(id,{zoomControl:true,attributionControl:true,minZoom:3,maxZoom:18}).setView(center,liveLoc?16:5);
   streets.addTo(m);
   L.control.layers({'Streets':streets,'Satellite':satellite},null,{position:'topright',collapsed:true}).addTo(m);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
@@ -242,10 +252,59 @@ function drawMap(key,fit=false){
  if(fit){
   const pts=allPts();
   if(pts.length===1)m.setView([pts[0].lat,pts[0].lng],17);
-  else if(pts.length>1)m.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:18});
+  else if(pts.length>1)m.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:17});
  }
 }
 function drawAllMaps(fit=false){drawMap('run',fit);drawMap('map',fit)}
+
+function fmtDuration(secs){if(!secs&&secs!==0)return'Not recorded';secs=Math.round(secs);const h=Math.floor(secs/3600),m=Math.floor(secs%3600/60),x=secs%60;return h?h+'h '+m+'m '+x+'s':m+'m '+x+'s'}
+function fmtDateTime(iso){const d=new Date(iso);return isNaN(d)?'Time not recorded':d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})}
+function speedOf(x){if(!x)return 0;if(x.speedKmh)return +x.speedKmh;return x.secs>0&&x.dist?+(x.dist/x.secs*3.6).toFixed(1):0}
+function paceOf(x){if(!x||!x.dist||!x.secs)return'--';const p=x.paceSecPerKm||Math.round(x.secs/(x.dist/1000));return Math.floor(p/60)+':'+String(p%60).padStart(2,'0')+' /km'}
+function territoryRun(t){
+ if(t.secs!==undefined||t.dist!==undefined)return t;
+ const td=new Date(t.date).getTime();
+ return DB.runs.find(r=>r.name===t.owner&&Math.abs((r.area||0)-(t.area||0))<=2&&Math.abs(new Date(r.date).getTime()-td)<180000)||null;
+}
+function openPlayer(i){selectedPlayer=currentRanks[i]?currentRanks[i][0]:null;renderPlayerDetail();
+ const e=$('playerDetail');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function closePlayer(){selectedPlayer=null;renderPlayerDetail()}
+function viewTerritory(i){const t=DB.territories[i];if(!t||!t.pts||!t.pts.length)return;go('map');
+ setTimeout(()=>{initMaps();if(maps.map){maps.map.invalidateSize();maps.map.fitBounds(L.latLngBounds(t.pts.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:17})}},180)}
+function renderPlayerDetail(){
+ const box=$('playerDetail');if(!box)return;
+ if(!selectedPlayer){box.innerHTML='';return}
+ const terr=DB.territories.map((t,i)=>({t,i,r:territoryRun(t)})).filter(x=>x.t.owner===selectedPlayer);
+ const runs=DB.runs.filter(r=>r.name===selectedPlayer);
+ if(!terr.length&&!runs.length){box.innerHTML='';return}
+ const totalArea=terr.reduce((s,x)=>s+(x.t.area||0),0);
+ const totalDist=runs.reduce((s,r)=>s+(r.dist||0),0);
+ const totalSecs=runs.reduce((s,r)=>s+(r.secs||0),0);
+ const bestSpeed=Math.max(0,...runs.map(speedOf),...terr.map(x=>speedOf(x.r)));
+ const biggest=Math.max(0,...terr.map(x=>x.t.area||0));
+ const longest=Math.max(0,...runs.map(r=>r.dist||0));
+ const areaRows=terr.slice().reverse().map(x=>{
+  const t=x.t,r=x.r,col=t.color||COLORS[x.i%COLORS.length];
+  return '<div class="rank"><span style="width:18px;height:18px;border-radius:50%;background:'+col+';flex:none"></span><div class="grow"><b>'+fmtArea(t.area)+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+
+  '<div class="muted">Captured: '+fmtDateTime(t.date)+'</div>'+
+  '<div class="muted">Time taken: '+(r?fmtDuration(r.secs):'Not recorded')+' • Speed: '+(r&&speedOf(r)?speedOf(r)+' km/h':'Not recorded')+'</div>'+
+  '<div class="muted">Distance: '+(r&&r.dist?(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m'):'Not recorded')+' • Pace: '+paceOf(r)+'</div>'+
+  (t.areaName?'<div class="muted">'+esc(t.areaName)+'</div>':'')+'</div><button class="mini-btn" onclick="viewTerritory('+x.i+')">View Map</button></div>';
+ }).join('');
+ const runRows=runs.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+
+  '<div class="muted">'+fmtDateTime(r.date)+'</div><div class="muted">Time: '+fmtDuration(r.secs)+' • Speed: '+speedOf(r)+' km/h • Pace: '+paceOf(r)+'</div></div><b>'+fmtArea(r.area)+'</b></div>').join('');
+ box.innerHTML='<div class="card"><button class="mini-btn" onclick="closePlayer()">← All Players</button>'+
+ '<h2 style="margin-top:14px">👑 '+esc(selectedPlayer)+(selectedPlayer===DB.name?' <span class="badge">You</span>':'')+'</h2>'+
+ '<div class="stats" style="margin:12px 0"><div class="stat"><b>'+fmtArea(totalArea)+'</b><small>Total area</small></div><div class="stat"><b>'+terr.length+'</b><small>Areas</small></div><div class="stat"><b>'+(bestSpeed?bestSpeed+' km/h':'--')+'</b><small>Best speed</small></div></div>'+
+ '<h2>🏅 Records to Beat</h2>'+
+ '<div class="record-line"><span>Biggest area</span><b>'+fmtArea(biggest)+'</b></div>'+
+ '<div class="record-line"><span>Longest run</span><b>'+(longest>=1000?(longest/1000).toFixed(2)+' km':longest+' m')+'</b></div>'+
+ '<div class="record-line"><span>Fastest speed</span><b>'+(bestSpeed?bestSpeed+' km/h':'Not recorded')+'</b></div>'+
+ '<div class="record-line"><span>Total distance</span><b>'+(totalDist/1000).toFixed(2)+' km</b></div>'+
+ '<div class="record-line"><span>Total running time</span><b>'+fmtDuration(totalSecs)+'</b></div></div>'+
+ '<div class="card"><h2>🗺️ Captured Areas</h2>'+(areaRows||'<p class="muted">No captured areas.</p>')+'</div>'+
+ '<div class="card"><h2>🏃 Run Records</h2>'+(runRows||'<p class="muted">No runs recorded.</p>')+'</div>';
+}
 function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  const mine=DB.territories.filter(t=>t.owner===DB.name);
  $('myArea').textContent=Math.round(mine.reduce((s,t)=>s+t.area,0)).toLocaleString('en-IN');
@@ -254,9 +313,10 @@ function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  const by={};DB.territories.forEach(t=>{by[t.owner]=(by[t.owner]||0)+t.area});
  const ranks=Object.entries(by).sort((a,b)=>b[1]-a[1]);
  $('topBox').innerHTML=ranks.length?'👑 <b style="color:#fff">'+ranks[0][0]+'</b> — '+fmtArea(ranks[0][1])+' area':'No area captured yet. Capture the first area yourself!';
- $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+r[0]+'</b>'+(r[0]===DB.name?' <span class="badge">You</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' areas captured</div></div><b>'+fmtArea(r[1])+'</b></div>').join(''):'<p class="muted">No players yet. Capture the first area!</p>';
+ currentRanks=ranks;
+ $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank tap" onclick="openPlayer('+i+')"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+esc(r[0])+'</b>'+(r[0]===DB.name?' <span class="badge">You</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' areas captured • Tap to see records</div></div><b>'+fmtArea(r[1])+' ›</b></div>').join(''):'<p class="muted">No players yet. Capture the first area!</p>';
  $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map((t,ri)=>{const ti=DB.territories.length-1-ri;return '<div class="rank"><span style="width:18px;height:18px;border-radius:50%;background:'+(t.color||COLORS[ti%COLORS.length])+';flex:none"></span><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>'}).join(''):'No areas yet.';
  $('histList').innerHTML=myRuns.length?myRuns.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+new Date(r.date).toLocaleString('en-IN')+' • '+Math.floor(r.secs/60)+' min</div></div><b>'+fmtArea(r.area)+'</b></div>').join(''):'No runs yet.';
- drawAllMaps(false);updateStats()}
+ drawAllMaps(false);updateStats();renderPlayerDetail()}
 render();
 </script></body></html>
