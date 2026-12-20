@@ -134,7 +134,7 @@ body{padding-bottom:76px}
 <div class="grid" id="tplGrid"></div></div>
 
 <div class="panel" id="p-edit"><h3>Clip Edit</h3><div id="selInfo" class="small">Koi clip select nahi hai. Timeline par clip tap karo.</div>
-<div class="row"><button class="btn" onclick="splitClip()">✂ Split</button><button class="btn" onclick="freezeFrame()">Freeze Frame</button>
+<div class="row"><button class="btn" onclick="splitClip()">✂ Split</button><button class="btn" onclick="freezeFrame()">Freeze Frame</button><button class="btn" id="revBtn" onclick="toggleReverse()">◀ Reverse</button>
 <button class="btn" onclick="dupClip()">Duplicate</button><button class="btn" onclick="moveClip(-1)">◀ Move</button><button class="btn" onclick="moveClip(1)">Move ▶</button>
 <button class="btn danger" onclick="delClip()">Delete</button></div>
 <div class="row"><label>Trim start <span id="trimInV"></span></label><input type="range" id="trimIn" min="0" max="100" value="0" oninput="trimChange()"></div>
@@ -208,6 +208,10 @@ body{padding-bottom:76px}
 <div class="row"><label>Saturation</label><input type="range" id="cSat" min="0" max="200" value="100" oninput="colorChange()"></div>
 <div class="row"><label>Hue</label><input type="range" id="cHue" min="-90" max="90" value="0" oninput="colorChange()"></div>
 <div class="row"><label>Warm (Sepia)</label><input type="range" id="cSep" min="0" max="100" value="0" oninput="colorChange()"></div>
+<div class="row"><label>Temperature</label><input type="range" id="cTemp" min="-50" max="50" value="0" oninput="colorChange()">
+<label>Tint</label><input type="range" id="cTint" min="-50" max="50" value="0" oninput="colorChange()"></div>
+<div class="row"><label><input type="checkbox" id="colorLock"> 🔒 Colour Lock (template/preset se colour nahi badlega)</label>
+<button class="btn" onclick="resetColor()">Colour Reset</button></div>
 <p class="small">.cube LUT import is version mein nahi hai. Upar wale presets aur sliders se color grade hoga.</p></div>
 
 <div class="panel" id="p-sfx"><h3>Sound Effects</h3>
@@ -221,7 +225,12 @@ body{padding-bottom:76px}
 <label>Bitrate</label><select id="expBit"><option value="4000000">Normal</option><option value="8000000" selected>High</option><option value="16000000">Very High</option></select></div>
 <div class="row"><label><input type="checkbox" id="wmOn"> Watermark lagao</label><input type="text" id="wmText" value="Cut Pro">
 <span class="small">Watermark band kar sakte ho, koi zabardasti nahi.</span></div>
-<div class="row"><button class="btn primary" id="expBtn" onclick="exportVideo()">⬇ Export Video</button></div>
+<div class="row"><button class="btn" onclick="expPreset(720,30,8000000)">720p Fast</button>
+<button class="btn" onclick="expPreset(1080,30,12000000)">1080p Smooth</button>
+<button class="btn primary" onclick="expPreset(2160,24,16000000)">4K Smooth Export</button></div>
+<div class="row"><button class="btn primary" id="expBtn" onclick="exportVideo()">⬇ Export Video</button>
+<button class="btn danger" id="expCancel" onclick="cancelExport()" style="display:none">Export Cancel</button></div>
+<div class="small" id="expStatus"></div>
 <progress id="expProg" value="0" max="100" style="display:none"></progress>
 <div class="row" id="expOut"></div>
 <p class="small">Export mein utna hi time lagega jitna video lamba hai (real-time). Export ke time tab band mat karo. Format phone/browser par nirbhar hai — MP4 mile to MP4, warna WebM (Instagram/YouTube dono le lete hain).</p>
@@ -245,7 +254,7 @@ const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),ovVid=$('ovVid'),mus=$('mu
 let clips=[],texts=[],overlays=[],captions=[],beats=[],sfxs=[];let lastSfxT=0;
 let sel=-1,selText=-1,selOv=-1,curT=0,playing=false,lastTs=0,curClipIdx=-1,snap=null,snapFor=-1;
 let musicName='',exporting=false,uid=1;
-const color={bri:100,con:100,sat:100,hue:0,sep:0};
+const color={bri:100,con:100,sat:100,hue:0,sep:0,temp:0,tint:0};
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function clipDur(c){return c.type==='image'?c.imgDur:(c.out-c.in)/c.speed}
 function total(){return clips.reduce((s,c)=>s+clipDur(c),0)}
@@ -306,7 +315,7 @@ function syncSelUI(){const c=clips[sel];if(c)$('mainChroma').checked=!!c.chroma;
 $('selInfo').textContent=c?('Selected: '+c.name+' • '+fmt(clipDur(c))+(c.type==='video'?' • trim '+fmt(c.in)+'–'+fmt(c.out):'')):'Koi clip select nahi hai. Timeline par clip tap karo.';
 if(c){$('speed').value=c.speed*100;$('speedV').textContent=c.speed.toFixed(2)+'x';
 $('cropZ').value=c.cropZ*100;$('cropX').value=c.cropX;$('cropY').value=c.cropY;
-$('trans').value=c.trans;$('vfx').value=c.vfx;$('imgDur').value=c.imgDur||3;
+$('trans').value=c.trans;$('vfx').value=c.vfx;$('revBtn').textContent=c.reverse?'▶ Reverse OFF':'◀ Reverse';$('imgDur').value=c.imgDur||3;
 if(c.type==='video'){$('trimIn').value=c.in/c.dur*100;$('trimOut').value=c.out/c.dur*100;
 $('trimInV').textContent=fmt(c.in);$('trimOutV').textContent=fmt(c.out)}}}
 /* edit ops */
@@ -333,6 +342,9 @@ function cropChange(){const c=needClip();if(!c)return;c.cropZ=$('cropZ').value/1
 function transChange(){const c=needClip();if(!c)return;c.trans=$('trans').value;c.transDur=$('transDur').value/10;draw()}
 function vfxChange(){const c=needClip();if(!c)return;c.vfx=$('vfx').value;draw()}
 function speedChange(){const c=needClip();if(!c)return;c.speed=$('speed').value/100;$('speedV').textContent=c.speed.toFixed(2)+'x';renderTL()}
+function toggleReverse(){const c=needClip();if(!c||c.type!=='video'){toast('Video clip select karo');return}
+c.reverse=!c.reverse;curClipIdx=-1;syncSelUI();seekTo(curT);
+toast(c.reverse?'Reverse ON ◀ (ulta chalega)':'Reverse OFF')}
 function setCurve(v){const c=needClip();if(!c)return;c.curve=v;toast('Speed curve: '+v)}
 function curveMul(c,p){if(c.curve==='slowin')return 1.6-1.1*p;if(c.curve==='fastin')return 0.5+1.3*p;
 if(c.curve==='pulse')return 1+0.7*Math.sin(p*Math.PI*4);return 1}
@@ -343,10 +355,11 @@ Sunset:[106,108,145,12,30],Ocean:[98,108,125,-22,0],Rose:[108,102,120,18,15],For
 Retro:[104,92,85,0,55],Neon:[105,125,190,35,0],Soft:[112,88,90,0,8],Drama:[90,135,95,0,0],
 Peach:[110,100,115,10,22],Ice:[104,106,80,-18,0],Candy:[110,105,175,8,0],Moody:[88,118,70,-8,10]};
 $('presetRow').innerHTML=Object.keys(PRESETS).map(n=>`<button class="btn" onclick="preset('${n}')">${n}</button>`).join('');
-function preset(n){const p=PRESETS[n];[color.bri,color.con,color.sat,color.hue,color.sep]=p;
+function preset(n){if($('colorLock')&&$('colorLock').checked){toast('Colour lock hai, pehle unlock karo');return}const p=PRESETS[n];[color.bri,color.con,color.sat,color.hue,color.sep]=p;
 $('cBri').value=p[0];$('cCon').value=p[1];$('cSat').value=p[2];$('cHue').value=p[3];$('cSep').value=p[4];draw()}
-function colorChange(){color.bri=+$('cBri').value;color.con=+$('cCon').value;color.sat=+$('cSat').value;color.hue=+$('cHue').value;color.sep=+$('cSep').value;draw()}
-function filterStr(){return `brightness(${color.bri}%) contrast(${color.con}%) saturate(${color.sat}%) hue-rotate(${color.hue}deg) sepia(${color.sep}%)`}
+function colorChange(){color.bri=+$('cBri').value;color.con=+$('cCon').value;color.sat=+$('cSat').value;color.hue=+$('cHue').value;color.sep=+$('cSep').value;color.temp=+$('cTemp').value;color.tint=+$('cTint').value;draw()}
+function resetColor(){if($('colorLock').checked){toast('Colour lock hai');return}preset('Normal');color.temp=0;color.tint=0;$('cTemp').value=0;$('cTint').value=0;draw()}
+function filterStr(){const t=color.temp||0,ti=color.tint||0;return `brightness(${color.bri}%) contrast(${color.con}%) saturate(${color.sat}%) hue-rotate(${color.hue+ti*0.4}deg) sepia(${color.sep+Math.max(0,t)*0.6}%)`}
 /* text / caption / overlay */
 function addText(txt,opt){const t=Object.assign({id:uid++,text:txt||$('txtIn').value.trim()||'Text',start:curT,
 dur:+$('txtDur').value||3,size:+$('txtSize').value,color:$('txtColor').value,font:$('txtFont').value,
@@ -402,10 +415,13 @@ function seekTo(t){curT=Math.min(Math.max(0,t),total()||0);syncMedia(true);draw(
 function syncMedia(force){const at=clipAt(curT);if(!at)return;
 if(at.i!==curClipIdx||force){const changed=at.i!==curClipIdx;curClipIdx=at.i;
 if(at.c.type==='video'){if(vid.dataset.cid!=at.c.id){vid.src=at.c.url;vid.dataset.cid=at.c.id}
-const target=at.c.in+at.local*at.c.speed;
-if(Math.abs(vid.currentTime-target)>0.35||force)try{vid.currentTime=target}catch(e){}
+const target=at.c.reverse?Math.max(at.c.in,at.c.out-at.local*at.c.speed):at.c.in+at.local*at.c.speed;
+if(at.c.reverse){vid.pause();
+if(!syncMedia._rt||performance.now()-syncMedia._rt>70||force){syncMedia._rt=performance.now();
+if(Math.abs(vid.currentTime-target)>0.03)try{vid.currentTime=target}catch(e){}}}
+else{if(Math.abs(vid.currentTime-target)>0.35||force)try{vid.currentTime=target}catch(e){}
 vid.playbackRate=at.c.speed*curveMul(at.c,at.local/Math.max(clipDur(at.c),.01));
-if(playing)vid.play().catch(()=>{})}else vid.pause()}
+if(playing)vid.play().catch(()=>{})}}else vid.pause()}
 if(musicName){if(Math.abs(mus.currentTime-curT)>0.4)try{mus.currentTime=curT% (mus.duration||curT+1)}catch(e){}
 if(playing)mus.play().catch(()=>{});else mus.pause()}
 const ov=overlays.find(o=>o.type==='video'&&curT>=o.start&&curT<o.start+o.dur);
@@ -425,7 +441,8 @@ sfxs.forEach(x=>{if(lastSfxT<x.t&&curT>=x.t)playSfx(x.kind)});lastSfxT=curT;
 if(AC&&musGain){const fi=+$('fadeIn').value||0,fo=+$('fadeOut').value||0,T=total();
 let g=$('volM').value/100;if(fi&&curT<fi)g*=curT/fi;if(fo&&T-curT<fo)g*=Math.max(0,(T-curT)/fo);musGain.gain.value=g}
 if(!loop._lt||ts-loop._lt>120){loop._lt=ts;renderTL()}}
-draw()}
+draw();
+if(exporting&&expTrack&&expTrack.requestFrame){if(!loop._ef||ts-loop._ef>=1000/expFpsVal){loop._ef=ts;expTrack.requestFrame()}}}
 requestAnimationFrame(loop);
 /* draw */
 function drawCover(src,sw,sh,c,extra){const W=cv.width,H=cv.height;
@@ -583,7 +600,9 @@ st.textContent='Auto caption nahi chala (internet/model/phone memory). Caption k
 toast('Auto caption fail, manual try karo')}
 btn.disabled=false}
 /* export */
-let recorder,chunks=[],expMime='';
+let recorder,chunks=[],expMime='',wakeLock=null,expTrack=null,expFpsVal=30,expCancelled=false;
+function expPreset(r,f,b){$('expRes').value=r;$('expFps').value=f;$('expBit').value=b;toast(r>=2160?'4K Smooth set: 24 FPS, high bitrate':'Export preset set')}
+function cancelExport(){expCancelled=true;playing=false;vid.pause();mus.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();toast('Export cancel ho gaya')}
 function pickMime(){const list=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 return list.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
 function setExportSize(){const r=+$('expRes').value,a=$('aspect').value;
@@ -593,21 +612,27 @@ else if(a==='1:1'){cv.width=cv.height=r}else{cv.width=r;cv.height=Math.round(r*5
 async function exportVideo(){if(!clips.length){toast('Pehle video add karo');return}
 if(!window.MediaRecorder){toast('Is browser mein export nahi chalega, Chrome try karo');return}
 ensureAudio();if(AC&&AC.state==='suspended')await AC.resume();
-expMime=pickMime();setExportSize();seekTo(0);
-const fps=+$('expFps').value;
-const stream=cv.captureStream(fps);
+expMime=pickMime();expCancelled=false;setExportSize();seekTo(0);
+const fps=+$('expFps').value;expFpsVal=fps;
+try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+const stream=cv.captureStream(0);expTrack=stream.getVideoTracks()[0];
 if(AC&&audioDest)audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
 chunks=[];recorder=new MediaRecorder(stream,{mimeType:expMime||undefined,videoBitsPerSecond:+$('expBit').value});
 recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 recorder.onstop=saveExport;
-exporting=true;$('expBtn').disabled=true;$('expProg').style.display='block';$('expOut').innerHTML='';
-const iv=setInterval(()=>{$('expProg').value=total()?curT/total()*100:0;
+exporting=true;$('expBtn').disabled=true;$('expCancel').style.display='inline-block';$('expProg').style.display='block';$('expOut').innerHTML='';
+const t0=Date.now();
+const iv=setInterval(()=>{const pc=total()?curT/total()*100:0;$('expProg').value=pc;
+const left=Math.max(0,total()-curT);
+$('expStatus').textContent='Export '+pc.toFixed(0)+'% • lagbhag '+left.toFixed(0)+' sec bache • tab band mat karo, screen on rakho';
 if(!exporting)clearInterval(iv)},300);
 recorder.start(500);
 playing=true;$('playBtn').textContent='⏸ Pause';syncMedia(true);lastTs=performance.now();
 toast('Export chal raha hai, tab band mat karo')}
 function finishExport(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
-function saveExport(){exporting=false;$('expBtn').disabled=false;$('expProg').value=100;
+function saveExport(){exporting=false;$('expBtn').disabled=false;$('expCancel').style.display='none';
+if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}
+if(expCancelled){$('expStatus').textContent='Export cancel ho gaya.';setAspect();return}$('expProg').value=100;
 const ext=expMime.includes('mp4')?'mp4':'webm';
 const blob=new Blob(chunks,{type:expMime||'video/webm'});
 const url=URL.createObjectURL(blob);
