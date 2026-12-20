@@ -30,28 +30,28 @@ nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-si
 #msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
 h2{font-size:19px;margin-bottom:6px}
 </style></head><body>
-<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.0 Website</span></header>
-<p class="sub">Ghar se run start karo, gol ghoom kar wapas wahi aao — beech wala area tumhara! Naam map par dikhega. Dusre ke area ke upar ghoomoge to area tumhara ho jayega.</p>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.1 Website</span></header>
+<p class="sub">Start your run from home, go around in a circle and come back to the same spot — the area inside is yours! Your name will show on the map. Run around someone else's area and that area becomes yours.</p>
 
 <section id="s-home" class="screen on">
- <div class="card"><h2>👤 Tumhara naam</h2>
-  <label>Player name (map par yahi dikhega)</label><input id="name" placeholder="Sahil">
-  <label>Area / Gaon ka naam</label><input id="areaName" placeholder="Kasba">
-  <button class="btn" onclick="saveProfile()">Save Karo</button>
+ <div class="card"><h2>👤 Your Name</h2>
+  <label>Player name (this will show on the map)</label><input id="name" placeholder="Enter your name">
+  <label>Location</label><input id="areaName" placeholder="Location">
+  <button class="btn" onclick="saveProfile()">Save</button>
  </div>
  <div class="stats">
-  <div class="stat"><b id="myArea">0</b><small>Mera area m²</small></div>
+  <div class="stat"><b id="myArea">0</b><small>My area m²</small></div>
   <div class="stat"><b id="myRuns">0</b><small>Total runs</small></div>
   <div class="stat"><b id="myKm">0</b><small>Total km</small></div>
  </div>
- <div class="card"><h2>🏆 Top Player</h2><div id="topBox" class="muted">Abhi koi area capture nahi hua. Pehla area tum capture karo!</div>
- <button class="btn" onclick="go('run')">▶ Run Start Karne Jao</button></div>
- <div class="card"><h2>Kaise khelna hai?</h2><p class="muted" style="line-height:1.7">
- 1. Run tab par <b>GPS Start</b> dabao, location allow karo.<br>
- 2. Ghar se gol chakkar laga kar wapas start wali jagah aao.<br>
- 3. Start ke paas (25 meter) aate hi area auto capture hoga.<br>
- 4. Jitna bada gol, utna bada area. Dusre ke area ko apne gol mein le lo to woh area tumhara!<br>
- 5. Ghar baithe test karna hai to <b>Demo Walk</b> chalao — bina bahar gaye circle banega.</p></div>
+ <div class="card"><h2>🏆 Top Player</h2><div id="topBox" class="muted">No area captured yet. Capture the first area yourself!</div>
+ <button class="btn" onclick="go('run')">▶ Start a Run</button></div>
+ <div class="card"><h2>How to play?</h2><p class="muted" style="line-height:1.7">
+ 1. On the Run tab, tap <b>GPS Start</b> and allow location.<br>
+ 2. Run in a circle from home and come back to your start point.<br>
+ 3. When you come within 25 metres of the start, the area is captured automatically.<br>
+ 4. The bigger the circle, the bigger the area. Cover someone else's area in your circle and it becomes yours!<br>
+ 5. To test from home, run <b>Demo Walk</b> — a circle will be made without going outside.</p></div>
 </section>
 
 <section id="s-run" class="screen">
@@ -60,12 +60,12 @@ h2{font-size:19px;margin-bottom:6px}
  <div class="stats">
   <div class="stat"><b id="dDist">0 m</b><small>Distance</small></div>
   <div class="stat"><b id="dTime">0:00</b><small>Time</small></div>
-  <div class="stat"><b id="dArea">0 m²</b><small>Area banega</small></div>
+  <div class="stat"><b id="dArea">0 m²</b><small>Area to capture</small></div>
  </div>
  <div class="stats">
   <div class="stat"><b id="dSpeed">0</b><small>Speed km/h</small></div>
   <div class="stat"><b id="dPace">--</b><small>Pace /km</small></div>
-  <div class="stat"><b id="dHome">--</b><small>Start se door</small></div>
+  <div class="stat"><b id="dHome">--</b><small>From start</small></div>
  </div>
  <div style="margin:0 16px">
   <button class="btn" id="gpsBtn" onclick="toggleGPS()">📍 GPS Run Start</button>
@@ -73,24 +73,24 @@ h2{font-size:19px;margin-bottom:6px}
    <button class="btn ghost" id="demoBtn" onclick="toggleDemo()">🧪 Demo Walk (test)</button>
    <button class="btn ghost" onclick="finishRun(true)">🏁 Finish / Capture</button>
   </div>
-  <button class="btn red" onclick="cancelRun()">✕ Run Cancel</button>
+  <button class="btn red" onclick="cancelRun()">✕ Cancel Run</button>
  </div>
- <div class="card"><p class="note">Sach baat: ye website version hai. Map abhi canvas wala hai — sadak/ghar wala asli map nahi dikhega, lekin tumhara GPS track, gol area aur naam sahi dikhega. Phone band/lock karne par GPS ruk sakta hai, isliye run ke time screen on rakho.</p></div>
+ <div class="card"><p class="note">Please note: this is the website version. The map is a simple canvas map for now — roads and houses will not show, but your GPS track, circle area and name will show correctly. GPS may stop if the phone is locked, so keep the screen on while running.</p></div>
 </section>
 
 <section id="s-map" class="screen">
  <canvas id="map2" width="900" height="760"></canvas>
- <div class="card"><h2>🗺️ Capture hue area</h2><div id="terrList" class="muted">Abhi koi area nahi.</div></div>
+ <div class="card"><h2>🗺️ Captured Areas</h2><div id="terrList" class="muted">No areas yet.</div></div>
 </section>
 
 <section id="s-rank" class="screen">
- <div class="card"><h2>🏆 Leaderboard — kisne kitna area capture kiya</h2><div id="rankList"></div></div>
- <div class="card"><p class="note">Sach baat: abhi leaderboard isi phone par save hota hai. Dusre ke phone par live dikhne ke liye server (Firebase) jodna padega — woh agla step hai, abhi jhootha multiplayer nahi dikhaya gaya. Ek hi phone par alag-alag naam se khel kar test kar sakte ho.</p></div>
+ <div class="card"><h2>🏆 Leaderboard — Who Captured How Much Area</h2><div id="rankList"></div></div>
+ <div class="card"><p class="note">Please note: the leaderboard is saved on this phone only for now. To show it live on other phones, a server (Firebase) has to be connected — that is the next step, and no fake multiplayer is shown. You can test on this phone using different names.</p></div>
 </section>
 
 <section id="s-me" class="screen">
- <div class="card"><h2>👤 Meri history</h2><div id="histList" class="muted">Abhi koi run nahi.</div></div>
- <div class="card"><button class="btn red" onclick="if(confirm('Saara data delete kar dein?')){localStorage.removeItem(K);location.reload()}">🗑️ Saara data delete</button></div>
+ <div class="card"><h2>👤 My History</h2><div id="histList" class="muted">No runs yet.</div></div>
+ <div class="card"><button class="btn red" onclick="if(confirm('Delete all data?')){localStorage.removeItem(K);location.reload()}">🗑️ Delete All Data</button></div>
 </section>
 
 <nav>
@@ -111,7 +111,7 @@ function save(){localStorage.setItem(K,JSON.stringify(DB))}
 function msg(t){$('msg').textContent=t}
 function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render()}
-function saveProfile(){DB.name=$('name').value.trim()||'Player';DB.areaName=$('areaName').value.trim();save();msg('');alert('Save ho gaya, '+DB.name+'! Ab Run tab par jao.');render()}
+function saveProfile(){DB.name=$('name').value.trim()||'Player';DB.areaName=$('areaName').value.trim();save();msg('');alert('Saved, '+DB.name+'! Now go to the Run tab.');render()}
 function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
  return 2*R*Math.asin(Math.sqrt(x))}
@@ -125,15 +125,15 @@ function inPoly(pt,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length
  if(((yi>pt.lat)!==(yj>pt.lat))&&(pt.lng<(xj-xi)*(pt.lat-yi)/(yj-yi)+xi))inside=!inside}return inside}
 function fmtArea(a){return a>=10000?(a/10000).toFixed(2)+' ha':Math.round(a)+' m²'}
 function addPoint(p){if(track.length&&hav(track[track.length-1],p)<3)return;track.push(p);updateStats();draw($('map'));
- if(track.length>5&&dist()>100&&hav(track[0],p)<=25){msg('🎉 Start par wapas aa gaye! Area capture ho raha hai...');finishRun(false)}}
-function startCommon(isDemo){if(!DB.name){alert('Pehle Home par apna naam save karo.');go('home');return false}
+ if(track.length>5&&dist()>100&&hav(track[0],p)<=25){msg('🎉 You are back at the start! Capturing your area...');finishRun(false)}}
+function startCommon(isDemo){if(!DB.name){alert('First save your name on the Home tab.');go('home');return false}
  track=[];running=true;demo=isDemo;startT=Date.now();clearInterval(timer);
- timer=setInterval(updateStats,1000);msg(isDemo?'🧪 Demo walk chal raha hai — gol circle ban raha hai...':'📍 GPS chal raha hai. Gol ghoom kar wapas start par aao!');return true}
+ timer=setInterval(updateStats,1000);msg(isDemo?'🧪 Demo walk is running — making a circle...':'📍 GPS is running. Go around in a circle and come back to the start!');return true}
 function toggleGPS(){if(running&&!demo){finishRun(true);return}
- if(!navigator.geolocation){alert('Is phone/browser mein GPS nahi mila.');return}
+ if(!navigator.geolocation){alert('GPS was not found on this phone/browser.');return}
  if(!startCommon(false))return;$('gpsBtn').textContent='⏹️ GPS Run Stop / Capture';
  watchId=navigator.geolocation.watchPosition(pos=>addPoint({lat:pos.coords.latitude,lng:pos.coords.longitude}),
-  e=>msg('⚠️ Location nahi mili: '+e.message+' — location allow karo aur bahar khuli jagah try karo.'),
+  e=>msg('⚠️ Location not found: '+e.message+' — allow location and try again in an open place outside.'),
   {enableHighAccuracy:true,maximumAge:1000,timeout:15000})}
 function toggleDemo(){if(running&&demo){finishRun(true);return}if(!startCommon(true))return;
  $('demoBtn').textContent='⏹️ Demo Stop';
@@ -144,17 +144,17 @@ function toggleDemo(){if(running&&demo){finishRun(true);return}if(!startCommon(t
 function stopAll(){running=false;clearInterval(timer);clearInterval(demoTimer);
  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;
  $('gpsBtn').textContent='📍 GPS Run Start';$('demoBtn').textContent='🧪 Demo Walk (test)'}
-function cancelRun(){stopAll();track=[];msg('Run cancel ho gaya.');updateStats();draw($('map'))}
-function finishRun(manual){if(!running){if(manual)msg('Pehle run start karo.');return}
+function cancelRun(){stopAll();track=[];msg('Run cancelled.');updateStats();draw($('map'))}
+function finishRun(manual){if(!running){if(manual)msg('Start a run first.');return}
  const d=dist(),area=polyArea(track),secs=Math.round((Date.now()-startT)/1000),wasDemo=demo;
  stopAll();
- if(track.length<4||d<40||area<50){msg('⚠️ Area capture nahi hua — gol chakkar bahut chhota tha ('+Math.round(d)+' m). Bada gol banao aur wapas start par aao.');track=[];updateStats();draw($('map'));return}
+ if(track.length<4||d<40||area<50){msg('⚠️ Area not captured — the circle was too small ('+Math.round(d)+' m). Make a bigger circle and come back to the start.');track=[];updateStats();draw($('map'));return}
  const name=DB.name;let stolen=[];
  DB.territories=DB.territories.filter(t=>{if(t.owner!==name&&inPoly(centroid(t.pts),track)){stolen.push(t.owner);return false}return true});
  DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),demo:wasDemo,date:new Date().toISOString()});
  DB.runs.push({name,dist:Math.round(d),area:Math.round(area),secs,demo:wasDemo,date:new Date().toISOString()});
  save();track=[];
- msg('🏆 Badhai ho '+name+'! '+fmtArea(area)+' area capture ho gaya'+(wasDemo?' (Demo)':'')+(stolen.length?' — '+stolen.join(', ')+' ka area tumne le liya!':'')+' Rank tab par dekho.');
+ msg('🏆 Well done '+name+'! You captured '+fmtArea(area)+' of area'+(wasDemo?' (Demo)':'')+(stolen.length?' — you took the area of '+stolen.join(', ')+'!':'')+' Check the Rank tab.');
  updateStats();render()}
 function updateStats(){const d=dist(),secs=startT&&running?Math.round((Date.now()-startT)/1000):0;
  $('dDist').textContent=d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m';
@@ -169,7 +169,7 @@ function draw(cv){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.heig
  for(let x=0;x<W;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
  for(let y=0;y<H;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
  const pts=allPts();c.fillStyle='#9fb0c0';c.font='bold 26px system-ui';c.fillText('N ↑',W-70,40);
- if(!pts.length){c.font='28px system-ui';c.fillText('Run start karo, map yahan banega',90,H/2);return}
+ if(!pts.length){c.font='28px system-ui';c.fillText('Start a run, the map will appear here',90,H/2);return}
  const la0=pts[0].lat*Math.PI/180;
  const xy=pts.map(p=>[p.lng*Math.PI/180*6371000*Math.cos(la0),p.lat*Math.PI/180*6371000]);
  let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
@@ -195,10 +195,10 @@ function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  $('myKm').textContent=(myRuns.reduce((s,r)=>s+r.dist,0)/1000).toFixed(1);
  const by={};DB.territories.forEach(t=>{by[t.owner]=(by[t.owner]||0)+t.area});
  const ranks=Object.entries(by).sort((a,b)=>b[1]-a[1]);
- $('topBox').innerHTML=ranks.length?'👑 <b style="color:#fff">'+ranks[0][0]+'</b> — '+fmtArea(ranks[0][1])+' area':'Abhi koi area capture nahi hua. Pehla area tum capture karo!';
- $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+r[0]+'</b>'+(r[0]===DB.name?' <span class="badge">Tum</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' area capture</div></div><b>'+fmtArea(r[1])+'</b></div>').join(''):'<p class="muted">Abhi koi player nahi. Pehla area capture karo!</p>';
- $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map(t=>'<div class="rank"><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>').join(''):'Abhi koi area nahi.';
- $('histList').innerHTML=myRuns.length?myRuns.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+new Date(r.date).toLocaleString('en-IN')+' • '+Math.floor(r.secs/60)+' min</div></div><b>'+fmtArea(r.area)+'</b></div>').join(''):'Abhi koi run nahi.';
+ $('topBox').innerHTML=ranks.length?'👑 <b style="color:#fff">'+ranks[0][0]+'</b> — '+fmtArea(ranks[0][1])+' area':'No area captured yet. Capture the first area yourself!';
+ $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+r[0]+'</b>'+(r[0]===DB.name?' <span class="badge">You</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' areas captured</div></div><b>'+fmtArea(r[1])+'</b></div>').join(''):'<p class="muted">No players yet. Capture the first area!</p>';
+ $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map(t=>'<div class="rank"><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>').join(''):'No areas yet.';
+ $('histList').innerHTML=myRuns.length?myRuns.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+new Date(r.date).toLocaleString('en-IN')+' • '+Math.floor(r.secs/60)+' min</div></div><b>'+fmtArea(r.area)+'</b></div>').join(''):'No runs yet.';
  draw($('map'));draw($('map2'));updateStats()}
 render();
 </script></body></html>
