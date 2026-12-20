@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SKIL Run Area — Running Area Capture</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0b0f14;color:#fff;max-width:520px;margin:0 auto;padding-bottom:78px}
@@ -17,9 +19,14 @@ input{width:100%;background:#0b0f14;border:1px solid #2b3b4f;color:#fff;border-r
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 16px}
 .stat{background:#151d27;border:1px solid #243243;border-radius:16px;padding:12px;text-align:center}
 .stat b{font-size:20px;display:block}.stat small{color:#9fb0c0}
-canvas{width:calc(100% - 32px);height:380px;margin:0 16px;background:#0e1620;border:1px solid #243243;border-radius:18px;display:block;touch-action:none}
+.realmap{width:calc(100% - 32px);height:420px;margin:0 16px;background:#dbe7ef;border:1px solid #243243;border-radius:18px;display:block;overflow:hidden;z-index:1}
+.leaflet-container{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.leaflet-control-attribution{font-size:9px!important}
+.area-label{transform:translate(-50%,-50%);background:rgba(5,12,20,.78);color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:4px 9px;font-size:13px;font-weight:900;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.area-label small{display:block;font-size:11px;font-weight:800}
+.map-pin-label{background:#fff;color:#111;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 2px 7px rgba(0,0,0,.3)}
 .screen{display:none}.screen.on{display:block}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#101722;border-top:1px solid #243243;display:flex;z-index:9}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#101722;border-top:1px solid #243243;display:flex;z-index:1200}
 nav button{flex:1;background:none;border:0;color:#9fb0c0;padding:10px 2px 12px;font-size:12px;font-weight:700;cursor:pointer}
 nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-size:20px}
 .rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #223044}
@@ -30,7 +37,7 @@ nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-si
 #msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
 h2{font-size:19px;margin-bottom:6px}
 </style></head><body>
-<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.2 Website</span></header>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.3 Website</span></header>
 <p class="sub">Start your run from home, go around in a circle and come back to the same spot — the area inside is yours! Your name will show on the map. Run around someone else's area and that area becomes yours.</p>
 
 <section id="s-home" class="screen on">
@@ -58,7 +65,7 @@ h2{font-size:19px;margin-bottom:6px}
 
 <section id="s-run" class="screen">
  <div id="msg"></div>
- <canvas id="map" width="900" height="760"></canvas>
+ <div id="map" class="realmap" aria-label="Real street map"></div>
  <div class="stats">
   <div class="stat"><b id="dDist">0 m</b><small>Distance</small></div>
   <div class="stat"><b id="dTime">0:00</b><small>Time</small></div>
@@ -78,13 +85,13 @@ h2{font-size:19px;margin-bottom:6px}
   </div>
   <button class="btn red" onclick="cancelRun()">✕ Cancel Run</button>
  </div>
- <div class="card"><p class="note">Please note: this is the website version. The map is a simple canvas map for now — roads and houses will not show, but your GPS track, circle area and name will show correctly. GPS may stop if the phone is locked, so keep the screen on while running.</p></div>
+ <div class="card"><p class="note">This is a real street map. Roads, lanes and places will show where they are marked on the map. Internet is needed to load the map. GPS may stop if the phone is locked, so keep the screen on while running.</p></div>
 </section>
 
 <section id="s-map" class="screen">
  <div style="margin:0 16px 12px"><button class="btn ghost" onclick="liveLocation()">📍 Live Location</button>
  <p class="muted" id="mapLocStatus" style="margin-top:8px"></p></div>
- <canvas id="map2" width="900" height="760"></canvas>
+ <div id="map2" class="realmap" aria-label="Real street map with captured areas"></div>
  <p class="muted" style="margin:10px 16px 0">Every captured area has its own colour. The name and area size show inside each area. The blue dot is your live location.</p>
  <div class="card"><h2>🗺️ Captured Areas</h2><div id="terrList" class="muted">No areas yet.</div></div>
 </section>
@@ -113,11 +120,14 @@ let DB=JSON.parse(localStorage.getItem(K)||'{"name":"","areaName":"","territorie
 let track=[],running=false,demo=false,watchId=null,startT=null,timer=null,demoTimer=null,demoAngle=0,demoCenter=null;
 const COLORS=['#22e584','#ff4757','#54a0ff','#ffd32a','#c56cf0','#ff9f43','#1dd1a1','#f368e0','#00d2d3','#ff6b81','#7bed9f','#eccc68'];
 let liveLoc=DB.liveLoc||null;
+let maps={},mapLayers={};
 const $=id=>document.getElementById(id);
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function save(){localStorage.setItem(K,JSON.stringify(DB))}
 function msg(t){$('msg').textContent=t}
 function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render()}
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render();
+ if(s==='run'||s==='map')setTimeout(()=>{initMaps();const m=maps[s];if(m){m.invalidateSize();drawMap(s,true)}},60)}
 function saveProfile(){DB.name=$('name').value.trim()||'Player';DB.areaName=$('areaName').value.trim();save();msg('');alert('Saved, '+DB.name+'! Now go to the Run tab.');render()}
 function locStatus(t){['locStatus','mapLocStatus'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
 async function liveLocation(){if(!navigator.geolocation){locStatus('GPS was not found on this phone/browser.');return}
@@ -130,7 +140,7 @@ async function liveLocation(){if(!navigator.geolocation){locStatus('GPS was not 
    place=[a.village||a.town||a.city||a.suburb||a.hamlet,a.state_district||a.county,a.state].filter(Boolean).join(', ')}catch(e){}
   if(!place)place=liveLoc.lat.toFixed(4)+', '+liveLoc.lng.toFixed(4);
   $('areaName').value=place;DB.areaName=place;save();
-  locStatus('✅ Live location set: '+place);msg('📍 Live location: '+place);render();
+  locStatus('✅ Live location set: '+place);msg('📍 Live location: '+place);render();drawAllMaps(true);
  },e=>{locStatus('⚠️ Location not found: '+e.message+' — allow location and try again in an open place outside.')},
  {enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
@@ -145,7 +155,8 @@ function inPoly(pt,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length
  const xi=pts[i].lng,yi=pts[i].lat,xj=pts[j].lng,yj=pts[j].lat;
  if(((yi>pt.lat)!==(yj>pt.lat))&&(pt.lng<(xj-xi)*(pt.lat-yi)/(yj-yi)+xi))inside=!inside}return inside}
 function fmtArea(a){return a>=10000?(a/10000).toFixed(2)+' ha':Math.round(a)+' m²'}
-function addPoint(p){if(track.length&&hav(track[track.length-1],p)<3)return;track.push(p);updateStats();draw($('map'));
+function addPoint(p){if(track.length&&hav(track[track.length-1],p)<3)return;track.push(p);liveLoc=p;updateStats();drawMap('run');
+ if(maps.run&&!maps.run.getBounds().contains([p.lat,p.lng]))maps.run.panTo([p.lat,p.lng]);
  if(track.length>5&&dist()>100&&hav(track[0],p)<=25){msg('🎉 You are back at the start! Capturing your area...');finishRun(false)}}
 function startCommon(isDemo){if(!DB.name){alert('First save your name on the Home tab.');go('home');return false}
  track=[];running=true;demo=isDemo;startT=Date.now();clearInterval(timer);
@@ -156,20 +167,22 @@ function toggleGPS(){if(running&&!demo){finishRun(true);return}
  watchId=navigator.geolocation.watchPosition(pos=>addPoint({lat:pos.coords.latitude,lng:pos.coords.longitude}),
   e=>msg('⚠️ Location not found: '+e.message+' — allow location and try again in an open place outside.'),
   {enableHighAccuracy:true,maximumAge:1000,timeout:15000})}
-function toggleDemo(){if(running&&demo){finishRun(true);return}if(!startCommon(true))return;
+function toggleDemo(){if(running&&demo){finishRun(true);return}
+ if(!liveLoc){alert('First tap Live Location, then start Demo Walk.');return}
+ if(!startCommon(true))return;
  $('demoBtn').textContent='⏹️ Demo Stop';
- demoCenter={lat:21.810857,lng:87.448462};demoAngle=0;const R=0.00045; // ~50m radius
+ demoCenter={lat:liveLoc.lat,lng:liveLoc.lng};demoAngle=0;const R=0.00045; // ~50m radius
  demoTimer=setInterval(()=>{demoAngle+=0.14;
   addPoint({lat:demoCenter.lat+Math.sin(demoAngle)*R,lng:demoCenter.lng+Math.cos(demoAngle)*R});
   if(demoAngle>=Math.PI*2+0.3)finishRun(false)},450)}
 function stopAll(){running=false;clearInterval(timer);clearInterval(demoTimer);
  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;
  $('gpsBtn').textContent='📍 GPS Run Start';$('demoBtn').textContent='🧪 Demo Walk (test)'}
-function cancelRun(){stopAll();track=[];msg('Run cancelled.');updateStats();draw($('map'))}
+function cancelRun(){stopAll();track=[];msg('Run cancelled.');updateStats();drawAllMaps(true)}
 function finishRun(manual){if(!running){if(manual)msg('Start a run first.');return}
  const d=dist(),area=polyArea(track),secs=Math.round((Date.now()-startT)/1000),wasDemo=demo;
  stopAll();
- if(track.length<4||d<40||area<50){msg('⚠️ Area not captured — the circle was too small ('+Math.round(d)+' m). Make a bigger circle and come back to the start.');track=[];updateStats();draw($('map'));return}
+ if(track.length<4||d<40||area<50){msg('⚠️ Area not captured — the circle was too small ('+Math.round(d)+' m). Make a bigger circle and come back to the start.');track=[];updateStats();drawAllMaps(true);return}
  const name=DB.name;let stolen=[];
  DB.territories=DB.territories.filter(t=>{if(t.owner!==name&&inPoly(centroid(t.pts),track)){stolen.push(t.owner);return false}return true});
  DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),demo:wasDemo,color:COLORS[DB.territories.length%COLORS.length],date:new Date().toISOString()});
@@ -185,32 +198,54 @@ function updateStats(){const d=dist(),secs=startT&&running?Math.round((Date.now(
  $('dPace').textContent=d>50&&secs>0?Math.floor(secs/(d/1000)/60)+':'+String(Math.round(secs/(d/1000)%60)).padStart(2,'0'):'--';
  $('dHome').textContent=track.length?Math.round(hav(track[0],track[track.length-1]))+' m':'--'}
 function allPts(){let p=[];DB.territories.forEach(t=>p.push(...t.pts));p.push(...track);if(liveLoc)p.push(liveLoc);return p}
-function draw(cv){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
- c.fillStyle='#0e1620';c.fillRect(0,0,W,H);c.strokeStyle='#1b2a3a';c.lineWidth=1;
- for(let x=0;x<W;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
- for(let y=0;y<H;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
- const pts=allPts();c.fillStyle='#9fb0c0';c.font='bold 26px system-ui';c.fillText('N ↑',W-70,40);
- if(!pts.length){c.font='28px system-ui';c.fillText('Tap Live Location or start a run',110,H/2);return}
- const la0=pts[0].lat*Math.PI/180;
- const xy=pts.map(p=>[p.lng*Math.PI/180*6371000*Math.cos(la0),p.lat*Math.PI/180*6371000]);
- let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
- const sc=Math.min((W-100)/Math.max(maxX-minX,60),(H-100)/Math.max(maxY-minY,60));
- const P=p=>[50+(p.lng*Math.PI/180*6371000*Math.cos(la0)-minX)*sc,H-50-(p.lat*Math.PI/180*6371000-minY)*sc];
- DB.territories.forEach((t,ti)=>{const col=t.color||COLORS[ti%COLORS.length];
-  c.beginPath();t.pts.forEach((p,i)=>{const[x,y]=P(p);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();
-  c.fillStyle=col+'55';c.fill();c.strokeStyle=col;c.lineWidth=4;c.stroke();
-  const[qx,qy]=P(centroid(t.pts));c.fillStyle='#fff';c.font='bold 30px system-ui';c.textAlign='center';
-  c.fillText('👑 '+t.owner,qx,qy);c.font='24px system-ui';c.fillText(fmtArea(t.area),qx,qy+32);c.textAlign='left'});
- if(track.length){c.beginPath();track.forEach((p,i)=>{const[x,y]=P(p);i?c.lineTo(x,y):c.moveTo(x,y)});
-  c.strokeStyle='#22e584';c.lineWidth=6;c.stroke();
-  const[sx,sy]=P(track[0]);c.fillStyle='#ffd32a';c.beginPath();c.arc(sx,sy,13,0,7);c.fill();
-  c.fillStyle='#fff';c.font='bold 24px system-ui';c.fillText('START',sx+18,sy+8);
-  const[lx,ly]=P(track[track.length-1]);c.fillStyle='#22e584';c.beginPath();c.arc(lx,ly,13,0,7);c.fill();
-  c.strokeStyle='#fff';c.lineWidth=4;c.stroke()}
- if(liveLoc){const[ux,uy]=P(liveLoc);c.fillStyle='#2f9bff';c.beginPath();c.arc(ux,uy,16,0,7);c.fill();
-  c.strokeStyle='#fff';c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.font='bold 24px system-ui';
-  c.fillText('📍 You are here',ux+24,uy+8)}
- c.fillStyle='#9fb0c0';c.font='22px system-ui';c.fillText('Scale: 1 grid ≈ '+Math.round(60/sc)+' m',24,H-18)}
+function initMaps(){
+ if(typeof L==='undefined'){
+  ['map','map2'].forEach(id=>{const e=$(id);if(e)e.innerHTML='<div style="padding:24px;color:#111;font-weight:800">Real map could not load. Check internet and refresh.</div>'});
+  return;
+ }
+ [['run','map'],['map','map2']].forEach(([key,id])=>{
+  if(maps[key])return;
+  const streets=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+  const satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'});
+  const center=liveLoc?[liveLoc.lat,liveLoc.lng]:[20.5937,78.9629];
+  const m=L.map(id,{zoomControl:true,attributionControl:true}).setView(center,liveLoc?17:5);
+  streets.addTo(m);
+  L.control.layers({'Streets':streets,'Satellite':satellite},null,{position:'topright',collapsed:true}).addTo(m);
+  L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
+  maps[key]=m;mapLayers[key]=L.layerGroup().addTo(m);
+ });
+}
+function drawMap(key,fit=false){
+ initMaps();
+ const m=maps[key],layer=mapLayers[key];
+ if(!m||!layer)return;
+ layer.clearLayers();
+ DB.territories.forEach((t,ti)=>{
+  if(!t.pts||t.pts.length<3)return;
+  const col=t.color||COLORS[ti%COLORS.length];
+  const latlngs=t.pts.map(p=>[p.lat,p.lng]);
+  L.polygon(latlngs,{color:col,weight:4,fillColor:col,fillOpacity:.38}).addTo(layer);
+  const c=centroid(t.pts);
+  L.marker([c.lat,c.lng],{interactive:false,icon:L.divIcon({className:'',html:'<div class="area-label">👑 '+esc(t.owner)+'<small>'+fmtArea(t.area)+'</small></div>',iconSize:null})}).addTo(layer);
+ });
+ if(track.length){
+  const latlngs=track.map(p=>[p.lat,p.lng]);
+  L.polyline(latlngs,{color:'#00c853',weight:6,opacity:.95}).addTo(layer);
+  L.circleMarker(latlngs[0],{radius:9,color:'#fff',weight:3,fillColor:'#ffd32a',fillOpacity:1}).addTo(layer)
+   .bindTooltip('START',{permanent:true,direction:'right',className:'map-pin-label',offset:[10,0]});
+  L.circleMarker(latlngs[latlngs.length-1],{radius:9,color:'#fff',weight:3,fillColor:'#00c853',fillOpacity:1}).addTo(layer);
+ }
+ if(liveLoc){
+  L.circleMarker([liveLoc.lat,liveLoc.lng],{radius:10,color:'#fff',weight:4,fillColor:'#2f9bff',fillOpacity:1}).addTo(layer)
+   .bindTooltip('📍 You are here',{permanent:true,direction:'right',className:'map-pin-label',offset:[12,0]});
+ }
+ if(fit){
+  const pts=allPts();
+  if(pts.length===1)m.setView([pts[0].lat,pts[0].lng],17);
+  else if(pts.length>1)m.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:18});
+ }
+}
+function drawAllMaps(fit=false){drawMap('run',fit);drawMap('map',fit)}
 function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  const mine=DB.territories.filter(t=>t.owner===DB.name);
  $('myArea').textContent=Math.round(mine.reduce((s,t)=>s+t.area,0)).toLocaleString('en-IN');
@@ -222,6 +257,6 @@ function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+r[0]+'</b>'+(r[0]===DB.name?' <span class="badge">You</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' areas captured</div></div><b>'+fmtArea(r[1])+'</b></div>').join(''):'<p class="muted">No players yet. Capture the first area!</p>';
  $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map((t,ri)=>{const ti=DB.territories.length-1-ri;return '<div class="rank"><span style="width:18px;height:18px;border-radius:50%;background:'+(t.color||COLORS[ti%COLORS.length])+';flex:none"></span><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>'}).join(''):'No areas yet.';
  $('histList').innerHTML=myRuns.length?myRuns.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+new Date(r.date).toLocaleString('en-IN')+' • '+Math.floor(r.secs/60)+' min</div></div><b>'+fmtArea(r.area)+'</b></div>').join(''):'No runs yet.';
- draw($('map'));draw($('map2'));updateStats()}
+ drawAllMaps(false);updateStats()}
 render();
 </script></body></html>
