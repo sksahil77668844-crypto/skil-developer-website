@@ -41,7 +41,7 @@ nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-si
 #msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
 h2{font-size:19px;margin-bottom:6px}
 </style></head><body>
-<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.5 Website</span></header>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.6 Website</span></header>
 <p class="sub">Start your run from home, go around in a circle and come back to the same spot — the area inside is yours! Your name will show on the map. Run around someone else's area and that area becomes yours.</p>
 
 <section id="s-home" class="screen on">
@@ -212,14 +212,19 @@ function initMaps(){
  [['run','map'],['map','map2']].forEach(([key,id])=>{
   if(maps[key])return;
   const streets=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'});
+  const roadsOverlay=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,opacity:.45,attribution:'© OpenStreetMap contributors'});
   const satellite=L.layerGroup([
    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,maxNativeZoom:17,attribution:'Esri, Maxar, Earthstar Geographics'}),
-   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,opacity:.45,attribution:'© OpenStreetMap contributors'})
+   roadsOverlay()
+  ]);
+  const satelliteClear=L.layerGroup([
+   L.tileLayer('https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Clarity/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,maxNativeZoom:18,attribution:'Esri, Maxar, Earthstar Geographics'}),
+   roadsOverlay()
   ]);
   const center=liveLoc?[liveLoc.lat,liveLoc.lng]:[20.5937,78.9629];
   const m=L.map(id,{zoomControl:true,attributionControl:true,minZoom:3,maxZoom:18}).setView(center,liveLoc?16:5);
   streets.addTo(m);
-  L.control.layers({'Streets':streets,'Satellite':satellite},null,{position:'topright',collapsed:true}).addTo(m);
+  L.control.layers({'Streets':streets,'Satellite + Roads':satellite,'Satellite Clear + Roads':satelliteClear},null,{position:'topright',collapsed:true}).addTo(m);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
   maps[key]=m;mapLayers[key]=L.layerGroup().addTo(m);
  });
