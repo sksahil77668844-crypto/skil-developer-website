@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SKIL Run Area — Running Area Capture</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0b0f14;color:#fff;max-width:520px;margin:0 auto;padding-bottom:78px}
+header{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900}.logo span{color:#22e584}
+.sub{color:#9fb0c0;font-size:13px;padding:0 16px 12px;line-height:1.45}
+.card{background:#151d27;border:1px solid #243243;border-radius:18px;padding:16px;margin:12px 16px}
+label{font-size:13px;color:#9fb0c0;display:block;margin:10px 0 6px}
+input{width:100%;background:#0b0f14;border:1px solid #2b3b4f;color:#fff;border-radius:12px;padding:13px;font-size:16px}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;background:#22e584;color:#04120a;margin-top:14px;cursor:pointer}
+.btn.red{background:#ff4757;color:#fff}.btn.ghost{background:#223044;color:#fff}.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 16px}
+.stat{background:#151d27;border:1px solid #243243;border-radius:16px;padding:12px;text-align:center}
+.stat b{font-size:20px;display:block}.stat small{color:#9fb0c0}
+canvas{width:calc(100% - 32px);height:380px;margin:0 16px;background:#0e1620;border:1px solid #243243;border-radius:18px;display:block;touch-action:none}
+.screen{display:none}.screen.on{display:block}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#101722;border-top:1px solid #243243;display:flex;z-index:9}
+nav button{flex:1;background:none;border:0;color:#9fb0c0;padding:10px 2px 12px;font-size:12px;font-weight:700;cursor:pointer}
+nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-size:20px}
+.rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #223044}
+.rank:last-child{border:0}.pos{width:38px;height:38px;border-radius:50%;background:#223044;display:grid;place-items:center;font-weight:900}
+.pos.gold{background:#ffd32a;color:#111}.rank .grow{flex:1}.muted{color:#9fb0c0;font-size:13px}
+.badge{background:#223044;border-radius:999px;padding:3px 9px;font-size:11px;color:#cfe3f5}
+.note{font-size:13px;color:#ffd32a;line-height:1.55}
+#msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
+h2{font-size:19px;margin-bottom:6px}
+</style></head><body>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.0 Website</span></header>
+<p class="sub">Ghar se run start karo, gol ghoom kar wapas wahi aao — beech wala area tumhara! Naam map par dikhega. Dusre ke area ke upar ghoomoge to area tumhara ho jayega.</p>
+
+<section id="s-home" class="screen on">
+ <div class="card"><h2>👤 Tumhara naam</h2>
+  <label>Player name (map par yahi dikhega)</label><input id="name" placeholder="Sahil">
+  <label>Area / Gaon ka naam</label><input id="areaName" placeholder="Kasba">
+  <button class="btn" onclick="saveProfile()">Save Karo</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="myArea">0</b><small>Mera area m²</small></div>
+  <div class="stat"><b id="myRuns">0</b><small>Total runs</small></div>
+  <div class="stat"><b id="myKm">0</b><small>Total km</small></div>
+ </div>
+ <div class="card"><h2>🏆 Top Player</h2><div id="topBox" class="muted">Abhi koi area capture nahi hua. Pehla area tum capture karo!</div>
+ <button class="btn" onclick="go('run')">▶ Run Start Karne Jao</button></div>
+ <div class="card"><h2>Kaise khelna hai?</h2><p class="muted" style="line-height:1.7">
+ 1. Run tab par <b>GPS Start</b> dabao, location allow karo.<br>
+ 2. Ghar se gol chakkar laga kar wapas start wali jagah aao.<br>
+ 3. Start ke paas (25 meter) aate hi area auto capture hoga.<br>
+ 4. Jitna bada gol, utna bada area. Dusre ke area ko apne gol mein le lo to woh area tumhara!<br>
+ 5. Ghar baithe test karna hai to <b>Demo Walk</b> chalao — bina bahar gaye circle banega.</p></div>
+</section>
+
+<section id="s-run" class="screen">
+ <div id="msg"></div>
+ <canvas id="map" width="900" height="760"></canvas>
+ <div class="stats">
+  <div class="stat"><b id="dDist">0 m</b><small>Distance</small></div>
+  <div class="stat"><b id="dTime">0:00</b><small>Time</small></div>
+  <div class="stat"><b id="dArea">0 m²</b><small>Area banega</small></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="dSpeed">0</b><small>Speed km/h</small></div>
+  <div class="stat"><b id="dPace">--</b><small>Pace /km</small></div>
+  <div class="stat"><b id="dHome">--</b><small>Start se door</small></div>
+ </div>
+ <div style="margin:0 16px">
+  <button class="btn" id="gpsBtn" onclick="toggleGPS()">📍 GPS Run Start</button>
+  <div class="row">
+   <button class="btn ghost" id="demoBtn" onclick="toggleDemo()">🧪 Demo Walk (test)</button>
+   <button class="btn ghost" onclick="finishRun(true)">🏁 Finish / Capture</button>
+  </div>
+  <button class="btn red" onclick="cancelRun()">✕ Run Cancel</button>
+ </div>
+ <div class="card"><p class="note">Sach baat: ye website version hai. Map abhi canvas wala hai — sadak/ghar wala asli map nahi dikhega, lekin tumhara GPS track, gol area aur naam sahi dikhega. Phone band/lock karne par GPS ruk sakta hai, isliye run ke time screen on rakho.</p></div>
+</section>
+
+<section id="s-map" class="screen">
+ <canvas id="map2" width="900" height="760"></canvas>
+ <div class="card"><h2>🗺️ Capture hue area</h2><div id="terrList" class="muted">Abhi koi area nahi.</div></div>
+</section>
+
+<section id="s-rank" class="screen">
+ <div class="card"><h2>🏆 Leaderboard — kisne kitna area capture kiya</h2><div id="rankList"></div></div>
+ <div class="card"><p class="note">Sach baat: abhi leaderboard isi phone par save hota hai. Dusre ke phone par live dikhne ke liye server (Firebase) jodna padega — woh agla step hai, abhi jhootha multiplayer nahi dikhaya gaya. Ek hi phone par alag-alag naam se khel kar test kar sakte ho.</p></div>
+</section>
+
+<section id="s-me" class="screen">
+ <div class="card"><h2>👤 Meri history</h2><div id="histList" class="muted">Abhi koi run nahi.</div></div>
+ <div class="card"><button class="btn red" onclick="if(confirm('Saara data delete kar dein?')){localStorage.removeItem(K);location.reload()}">🗑️ Saara data delete</button></div>
+</section>
+
+<nav>
+ <button data-s="home" class="on" onclick="go('home')"><i>🏠</i>Home</button>
+ <button data-s="run" onclick="go('run')"><i>🏃</i>Run</button>
+ <button data-s="map" onclick="go('map')"><i>🗺️</i>Map</button>
+ <button data-s="rank" onclick="go('rank')"><i>🏆</i>Rank</button>
+ <button data-s="me" onclick="go('me')"><i>👤</i>Me</button>
+</nav>
+
+<script>
+const K='skilRunAreaV1';
+let DB=JSON.parse(localStorage.getItem(K)||'{"name":"","areaName":"","territories":[],"runs":[]}');
+let track=[],running=false,demo=false,watchId=null,startT=null,timer=null,demoTimer=null,demoAngle=0,demoCenter=null;
+const COLORS=['#22e584','#ff6b81','#54a0ff','#ffd32a','#c56cf0','#ff9f43','#1dd1a1','#f368e0'];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(K,JSON.stringify(DB))}
+function msg(t){$('msg').textContent=t}
+function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render()}
+function saveProfile(){DB.name=$('name').value.trim()||'Player';DB.areaName=$('areaName').value.trim();save();msg('');alert('Save ho gaya, '+DB.name+'! Ab Run tab par jao.');render()}
+function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
+ const x=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x))}
+function dist(){let d=0;for(let i=1;i<track.length;i++)d+=hav(track[i-1],track[i]);return d}
+function polyArea(pts){if(pts.length<3)return 0;const la0=pts[0].lat*Math.PI/180;let s=0;
+ const xy=pts.map(p=>[p.lng*Math.PI/180*6371000*Math.cos(la0),p.lat*Math.PI/180*6371000]);
+ for(let i=0;i<xy.length;i++){const[a,b]=xy[i],[c,d]=xy[(i+1)%xy.length];s+=a*d-c*b}return Math.abs(s/2)}
+function centroid(pts){return{lat:pts.reduce((s,p)=>s+p.lat,0)/pts.length,lng:pts.reduce((s,p)=>s+p.lng,0)/pts.length}}
+function inPoly(pt,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+ const xi=pts[i].lng,yi=pts[i].lat,xj=pts[j].lng,yj=pts[j].lat;
+ if(((yi>pt.lat)!==(yj>pt.lat))&&(pt.lng<(xj-xi)*(pt.lat-yi)/(yj-yi)+xi))inside=!inside}return inside}
+function fmtArea(a){return a>=10000?(a/10000).toFixed(2)+' ha':Math.round(a)+' m²'}
+function addPoint(p){if(track.length&&hav(track[track.length-1],p)<3)return;track.push(p);updateStats();draw($('map'));
+ if(track.length>5&&dist()>100&&hav(track[0],p)<=25){msg('🎉 Start par wapas aa gaye! Area capture ho raha hai...');finishRun(false)}}
+function startCommon(isDemo){if(!DB.name){alert('Pehle Home par apna naam save karo.');go('home');return false}
+ track=[];running=true;demo=isDemo;startT=Date.now();clearInterval(timer);
+ timer=setInterval(updateStats,1000);msg(isDemo?'🧪 Demo walk chal raha hai — gol circle ban raha hai...':'📍 GPS chal raha hai. Gol ghoom kar wapas start par aao!');return true}
+function toggleGPS(){if(running&&!demo){finishRun(true);return}
+ if(!navigator.geolocation){alert('Is phone/browser mein GPS nahi mila.');return}
+ if(!startCommon(false))return;$('gpsBtn').textContent='⏹️ GPS Run Stop / Capture';
+ watchId=navigator.geolocation.watchPosition(pos=>addPoint({lat:pos.coords.latitude,lng:pos.coords.longitude}),
+  e=>msg('⚠️ Location nahi mili: '+e.message+' — location allow karo aur bahar khuli jagah try karo.'),
+  {enableHighAccuracy:true,maximumAge:1000,timeout:15000})}
+function toggleDemo(){if(running&&demo){finishRun(true);return}if(!startCommon(true))return;
+ $('demoBtn').textContent='⏹️ Demo Stop';
+ demoCenter={lat:21.810857,lng:87.448462};demoAngle=0;const R=0.00045; // ~50m radius
+ demoTimer=setInterval(()=>{demoAngle+=0.14;
+  addPoint({lat:demoCenter.lat+Math.sin(demoAngle)*R,lng:demoCenter.lng+Math.cos(demoAngle)*R});
+  if(demoAngle>=Math.PI*2+0.3)finishRun(false)},450)}
+function stopAll(){running=false;clearInterval(timer);clearInterval(demoTimer);
+ if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;
+ $('gpsBtn').textContent='📍 GPS Run Start';$('demoBtn').textContent='🧪 Demo Walk (test)'}
+function cancelRun(){stopAll();track=[];msg('Run cancel ho gaya.');updateStats();draw($('map'))}
+function finishRun(manual){if(!running){if(manual)msg('Pehle run start karo.');return}
+ const d=dist(),area=polyArea(track),secs=Math.round((Date.now()-startT)/1000),wasDemo=demo;
+ stopAll();
+ if(track.length<4||d<40||area<50){msg('⚠️ Area capture nahi hua — gol chakkar bahut chhota tha ('+Math.round(d)+' m). Bada gol banao aur wapas start par aao.');track=[];updateStats();draw($('map'));return}
+ const name=DB.name;let stolen=[];
+ DB.territories=DB.territories.filter(t=>{if(t.owner!==name&&inPoly(centroid(t.pts),track)){stolen.push(t.owner);return false}return true});
+ DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),demo:wasDemo,date:new Date().toISOString()});
+ DB.runs.push({name,dist:Math.round(d),area:Math.round(area),secs,demo:wasDemo,date:new Date().toISOString()});
+ save();track=[];
+ msg('🏆 Badhai ho '+name+'! '+fmtArea(area)+' area capture ho gaya'+(wasDemo?' (Demo)':'')+(stolen.length?' — '+stolen.join(', ')+' ka area tumne le liya!':'')+' Rank tab par dekho.');
+ updateStats();render()}
+function updateStats(){const d=dist(),secs=startT&&running?Math.round((Date.now()-startT)/1000):0;
+ $('dDist').textContent=d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m';
+ $('dTime').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+ $('dArea').textContent=fmtArea(polyArea(track));
+ $('dSpeed').textContent=secs>0?(d/secs*3.6).toFixed(1):'0';
+ $('dPace').textContent=d>50&&secs>0?Math.floor(secs/(d/1000)/60)+':'+String(Math.round(secs/(d/1000)%60)).padStart(2,'0'):'--';
+ $('dHome').textContent=track.length?Math.round(hav(track[0],track[track.length-1]))+' m':'--'}
+function allPts(){let p=[];DB.territories.forEach(t=>p.push(...t.pts));p.push(...track);return p}
+function draw(cv){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+ c.fillStyle='#0e1620';c.fillRect(0,0,W,H);c.strokeStyle='#1b2a3a';c.lineWidth=1;
+ for(let x=0;x<W;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+ for(let y=0;y<H;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ const pts=allPts();c.fillStyle='#9fb0c0';c.font='bold 26px system-ui';c.fillText('N ↑',W-70,40);
+ if(!pts.length){c.font='28px system-ui';c.fillText('Run start karo, map yahan banega',90,H/2);return}
+ const la0=pts[0].lat*Math.PI/180;
+ const xy=pts.map(p=>[p.lng*Math.PI/180*6371000*Math.cos(la0),p.lat*Math.PI/180*6371000]);
+ let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
+ const sc=Math.min((W-100)/Math.max(maxX-minX,60),(H-100)/Math.max(maxY-minY,60));
+ const P=p=>[50+(p.lng*Math.PI/180*6371000*Math.cos(la0)-minX)*sc,H-50-(p.lat*Math.PI/180*6371000-minY)*sc];
+ const owners=[...new Set(DB.territories.map(t=>t.owner))];
+ DB.territories.forEach(t=>{const col=COLORS[owners.indexOf(t.owner)%COLORS.length];
+  c.beginPath();t.pts.forEach((p,i)=>{const[x,y]=P(p);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();
+  c.fillStyle=col+'55';c.fill();c.strokeStyle=col;c.lineWidth=4;c.stroke();
+  const[qx,qy]=P(centroid(t.pts));c.fillStyle='#fff';c.font='bold 30px system-ui';c.textAlign='center';
+  c.fillText('👑 '+t.owner,qx,qy);c.font='24px system-ui';c.fillText(fmtArea(t.area),qx,qy+32);c.textAlign='left'});
+ if(track.length){c.beginPath();track.forEach((p,i)=>{const[x,y]=P(p);i?c.lineTo(x,y):c.moveTo(x,y)});
+  c.strokeStyle='#22e584';c.lineWidth=6;c.stroke();
+  const[sx,sy]=P(track[0]);c.fillStyle='#ffd32a';c.beginPath();c.arc(sx,sy,13,0,7);c.fill();
+  c.fillStyle='#fff';c.font='bold 24px system-ui';c.fillText('START',sx+18,sy+8);
+  const[lx,ly]=P(track[track.length-1]);c.fillStyle='#22e584';c.beginPath();c.arc(lx,ly,13,0,7);c.fill();
+  c.strokeStyle='#fff';c.lineWidth=4;c.stroke()}
+ c.fillStyle='#9fb0c0';c.font='22px system-ui';c.fillText('Scale: 1 grid ≈ '+Math.round(60/sc)+' m',24,H-18)}
+function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
+ const mine=DB.territories.filter(t=>t.owner===DB.name);
+ $('myArea').textContent=Math.round(mine.reduce((s,t)=>s+t.area,0)).toLocaleString('en-IN');
+ const myRuns=DB.runs.filter(r=>r.name===DB.name);$('myRuns').textContent=myRuns.length;
+ $('myKm').textContent=(myRuns.reduce((s,r)=>s+r.dist,0)/1000).toFixed(1);
+ const by={};DB.territories.forEach(t=>{by[t.owner]=(by[t.owner]||0)+t.area});
+ const ranks=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ $('topBox').innerHTML=ranks.length?'👑 <b style="color:#fff">'+ranks[0][0]+'</b> — '+fmtArea(ranks[0][1])+' area':'Abhi koi area capture nahi hua. Pehla area tum capture karo!';
+ $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+r[0]+'</b>'+(r[0]===DB.name?' <span class="badge">Tum</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' area capture</div></div><b>'+fmtArea(r[1])+'</b></div>').join(''):'<p class="muted">Abhi koi player nahi. Pehla area capture karo!</p>';
+ $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map(t=>'<div class="rank"><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>').join(''):'Abhi koi area nahi.';
+ $('histList').innerHTML=myRuns.length?myRuns.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+new Date(r.date).toLocaleString('en-IN')+' • '+Math.floor(r.secs/60)+' min</div></div><b>'+fmtArea(r.area)+'</b></div>').join(''):'Abhi koi run nahi.';
+ draw($('map'));draw($('map2'));updateStats()}
+render();
+</script></body></html>
