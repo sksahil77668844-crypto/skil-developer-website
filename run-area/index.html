@@ -14,7 +14,7 @@ header{padding:18px 16px 8px;display:flex;justify-content:space-between;align-it
 label{font-size:13px;color:#9fb0c0;display:block;margin:10px 0 6px}
 input{width:100%;background:#0b0f14;border:1px solid #2b3b4f;color:#fff;border-radius:12px;padding:13px;font-size:16px}
 .btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;background:#22e584;color:#04120a;margin-top:14px;cursor:pointer}
-.btn.red{background:#ff4757;color:#fff}.btn.ghost{background:#223044;color:#fff}.btn:disabled{opacity:.45}
+.btn.red{background:#ff4757;color:#fff}.btn.ghost{background:#223044;color:#fff}.btn:disabled{opacity:.30}
 .row{display:flex;gap:10px}.row .btn{flex:1}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 16px}
 .stat{background:#151d27;border:1px solid #243243;border-radius:16px;padding:12px;text-align:center}
@@ -22,6 +22,7 @@ input{width:100%;background:#0b0f14;border:1px solid #2b3b4f;color:#fff;border-r
 .realmap{width:calc(100% - 32px);height:420px;margin:0 16px;background:#dbe7ef;border:1px solid #243243;border-radius:18px;display:block;overflow:hidden;z-index:1}
 .leaflet-container{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .leaflet-control-attribution{font-size:9px!important}
+.satellite-on .leaflet-tile-pane{filter:contrast(1.18) saturate(1.35) brightness(.96)}
 .leaflet-control-layers label{color:#111;font-weight:800;font-size:15px;margin:7px 4px}
 .rank.tap{cursor:pointer}.rank.tap:active{background:#1b2838}
 .mini-btn{border:0;border-radius:11px;padding:9px 12px;background:#223044;color:#fff;font-weight:900;cursor:pointer}
@@ -41,7 +42,7 @@ nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-si
 #msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
 h2{font-size:19px;margin-bottom:6px}
 </style></head><body>
-<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.6 Website</span></header>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.7 Website</span></header>
 <p class="sub">Start your run from home, go around in a circle and come back to the same spot — the area inside is yours! Your name will show on the map. Run around someone else's area and that area becomes yours.</p>
 
 <section id="s-home" class="screen on">
@@ -125,14 +126,14 @@ let DB=JSON.parse(localStorage.getItem(K)||'{"name":"","areaName":"","territorie
 let track=[],running=false,demo=false,watchId=null,startT=null,timer=null,demoTimer=null,demoAngle=0,demoCenter=null;
 const COLORS=['#22e584','#ff4757','#54a0ff','#ffd32a','#c56cf0','#ff9f43','#1dd1a1','#f368e0','#00d2d3','#ff6b81','#7bed9f','#eccc68'];
 let liveLoc=DB.liveLoc||null;
-let maps={},mapLayers={},currentRanks=[],selectedPlayer=null;
+let maps={},mapLayers={},buildingLayers={},buildingsFor=null,buildingsLoading=false,currentRanks=[],selectedPlayer=null;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function save(){localStorage.setItem(K,JSON.stringify(DB))}
 function msg(t){$('msg').textContent=t}
 function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render();
- if(s==='run'||s==='map')setTimeout(()=>{initMaps();const m=maps[s];if(m){m.invalidateSize();drawMap(s,true)}},60)}
+ if(s==='run'||s==='map')setTimeout(()=>{initMaps();const m=maps[s];if(m){m.invalidateSize();drawMap(s,true);loadBuildings()}},60)}
 function saveProfile(){DB.name=$('name').value.trim()||'Player';DB.areaName=$('areaName').value.trim();save();msg('');alert('Saved, '+DB.name+'! Now go to the Run tab.');render()}
 function locStatus(t){['locStatus','mapLocStatus'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
 async function liveLocation(){if(!navigator.geolocation){locStatus('GPS was not found on this phone/browser.');return}
@@ -145,7 +146,7 @@ async function liveLocation(){if(!navigator.geolocation){locStatus('GPS was not 
    place=[a.village||a.town||a.city||a.suburb||a.hamlet,a.state_district||a.county,a.state].filter(Boolean).join(', ')}catch(e){}
   if(!place)place=liveLoc.lat.toFixed(4)+', '+liveLoc.lng.toFixed(4);
   $('areaName').value=place;DB.areaName=place;save();
-  locStatus('✅ Live location set: '+place);msg('📍 Live location: '+place);render();drawAllMaps(true);
+  locStatus('✅ Live location set: '+place);msg('📍 Live location: '+place);render();drawAllMaps(true);loadBuildings(true);
  },e=>{locStatus('⚠️ Location not found: '+e.message+' — allow location and try again in an open place outside.')},
  {enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
@@ -226,8 +227,39 @@ function initMaps(){
   streets.addTo(m);
   L.control.layers({'Streets':streets,'Satellite + Roads':satellite,'Satellite Clear + Roads':satelliteClear},null,{position:'topright',collapsed:true}).addTo(m);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
-  maps[key]=m;mapLayers[key]=L.layerGroup().addTo(m);
+  maps[key]=m;buildingLayers[key]=L.layerGroup().addTo(m);mapLayers[key]=L.layerGroup().addTo(m);
+  m.on('baselayerchange',e=>{document.getElementById(id).classList.toggle('satellite-on',e.name.indexOf('Satellite')===0)});
  });
+}
+
+function drawBuildings(polys){
+ Object.values(buildingLayers).forEach(layer=>{
+  layer.clearLayers();
+  polys.forEach(pts=>{if(pts.length>2)L.polygon(pts,{color:'#ffffff',weight:1.5,fillColor:'#ffdf6b',fillOpacity:.45}).addTo(layer)});
+ });
+}
+async function loadBuildings(force=false){
+ if(!liveLoc||typeof L==='undefined'||buildingsLoading)return;
+ const key=liveLoc.lat.toFixed(3)+','+liveLoc.lng.toFixed(3);
+ if(!force&&buildingsFor===key)return;
+ buildingsFor=key;
+ try{
+  const cached=JSON.parse(localStorage.getItem('skilRunBuildingsV1')||'null');
+  if(cached&&cached.key===key&&Array.isArray(cached.polys)){drawBuildings(cached.polys);return}
+ }catch(e){}
+ buildingsLoading=true;
+ try{
+  const q='[out:json][timeout:25];(way["building"](around:900,'+liveLoc.lat+','+liveLoc.lng+');relation["building"](around:900,'+liveLoc.lat+','+liveLoc.lng+'););out geom;';
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+  const j=await r.json();let polys=[];
+  (j.elements||[]).forEach(el=>{
+   if(el.geometry&&el.geometry.length>2)polys.push(el.geometry.map(g=>[g.lat,g.lon]));
+   if(el.members)el.members.forEach(m=>{if(m.geometry&&m.geometry.length>2)polys.push(m.geometry.map(g=>[g.lat,g.lon]))});
+  });
+  drawBuildings(polys);
+  try{localStorage.setItem('skilRunBuildingsV1',JSON.stringify({key,polys}))}catch(e){}
+ }catch(e){}
+ buildingsLoading=false;
 }
 function drawMap(key,fit=false){
  initMaps();
