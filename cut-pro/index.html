@@ -49,10 +49,60 @@ progress{width:100%;height:14px}
 .list div{display:flex;gap:6px;align-items:center;background:#1c1c28;border-radius:8px;padding:6px 8px;margin:5px 0;font-size:12px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:99;max-width:92vw;text-align:center}
 video{display:none}
+body{padding-bottom:76px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:#101018;border-top:1px solid #2a2a38;display:flex;z-index:50}
+.bottomnav button{flex:1;background:none;border:none;color:#999;padding:9px 0 7px;font-size:11px;cursor:pointer}
+.bottomnav button .ic{display:block;font-size:21px;line-height:1.15}
+.bottomnav button.on{color:#ffcf3f;font-weight:800}
+.screen{display:none;max-width:900px;margin:0 auto;padding:14px}
+.screen.on{display:block}
+.newproj{background:linear-gradient(135deg,#19c2c2,#2b6cff);border-radius:18px;padding:26px 18px;text-align:center;cursor:pointer;margin:14px 0}
+.newproj .plus{font-size:42px;font-weight:300;line-height:1}
+.newproj b{font-size:19px;display:block;margin-top:6px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.tool{background:#171724;border-radius:14px;padding:14px 4px;text-align:center;font-size:11px;cursor:pointer}
+.tool .ic{display:block;font-size:24px;margin-bottom:5px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0}
+.chip{flex:0 0 auto;background:#1c1c28;border-radius:18px;padding:7px 14px;font-size:12px;cursor:pointer}
+.chip.on{background:#fff;color:#111;font-weight:800}
+.proj{display:flex;gap:12px;align-items:center;background:#171724;border-radius:14px;padding:12px;margin:10px 0}
+.proj .thumb{width:54px;height:72px;border-radius:9px;background:linear-gradient(160deg,#333,#111);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 54px}
+.avatar{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,#ffcf3f,#ff5a3c);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#111;margin:16px auto 8px}
+.statrow{display:flex;gap:10px;margin:16px 0}.stat{flex:1;background:#171724;border-radius:14px;padding:16px;text-align:center}
+.stat b{font-size:24px;display:block}.stat span{font-size:11px;color:#999}
+.menurow{display:flex;justify-content:space-between;background:#171724;border-radius:12px;padding:15px;margin:8px 0;font-size:14px;cursor:pointer}
 </style></head><body>
-<header><div class="logo">▶</div><div style="flex:1"><h1>Cut Pro</h1><div class="sub">Video Editor • v1.0 Website</div></div>
-<button class="btn primary" onclick="showTab('export')">Export</button></header>
-<div class="wrap">
+<header><button class="btn" id="backBtn" onclick="goHome()" style="display:none">‹</button><div class="logo">▶</div><div style="flex:1"><h1>Cut Pro</h1><div class="sub">Video Editor • v1.0 Website</div></div>
+<button class="btn" onclick="saveProject()">Save</button>
+<button class="btn primary" onclick="openEditor('export')">Export</button></header>
+
+<div class="screen on" id="scr-home">
+<div class="newproj" onclick="newProject()"><div class="plus">+</div><b>New project</b><span class="small" style="color:#dff">Video ya photo chuno, edit shuru karo</span></div>
+<h3>Tools</h3><div class="tools" id="quickTools"></div>
+<h3>Templates</h3><div class="grid" id="tplHome"></div>
+</div>
+
+<div class="screen" id="scr-templates"><h2>Templates</h2>
+<div class="chips" id="tplChips"></div><div class="grid" id="tplGrid2"></div>
+<p class="small">Template chuno, phir apna video add karo. Text badal sakte ho.</p></div>
+
+<div class="screen" id="scr-projects"><h2>Projects</h2>
+<div class="newproj" onclick="newProject()"><div class="plus">+</div><b>New project</b></div>
+<div id="projList"></div>
+<p class="small">Project save karne par text, caption, style save hota hai. Video file phone mein rehti hai, dobara kholne par video phir add karna pad sakta hai.</p></div>
+
+<div class="screen" id="scr-me">
+<div class="avatar">SK</div><div style="text-align:center"><b style="font-size:19px">Sahil</b><div class="sub">Cut Pro Creator</div></div>
+<div class="statrow"><div class="stat"><b id="statProj">0</b><span>Projects</span></div>
+<div class="stat"><b id="statExp">0</b><span>Exports</span></div>
+<div class="stat"><b>Free</b><span>No Watermark*</span></div></div>
+<div class="menurow" onclick="showScreen('projects')"><span>📁 My Projects</span><span>›</span></div>
+<div class="menurow" onclick="showScreen('templates')"><span>🎨 Templates</span><span>›</span></div>
+<div class="menurow" onclick="openEditor('export')"><span>⬇ Export Settings</span><span>›</span></div>
+<div class="menurow" onclick="toast('Cut Pro v1.0 Website. App baad mein aayega.')"><span>ℹ About Cut Pro</span><span>›</span></div>
+<p class="small">*Watermark Export tab se band kar sakte ho, zabardasti nahi hai.</p></div>
+
+<div class="wrap" id="editorScr" style="display:none">
 <div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
 <div class="transport">
 <button class="btn" onclick="seekTo(0)">⏮</button>
@@ -179,6 +229,11 @@ video{display:none}
 <p class="small">Hai: multi-track timeline, split, trim, crop, freeze, speed + curve, music + fade + beat, keyframe, overlay blend/mask/green-screen, color presets, text animation, custom font, manual caption, transition, VFX, templates, 480p–8K export, watermark on/off, proxy preview.<br>
 Abhi nahi: reverse video, .cube LUT, noise reduction ka pro wala system, background mein fast export. Ye sab jhootha button bana kar nahi diya gaya.</p></div>
 </div>
+<nav class="bottomnav" id="bottomNav">
+<button data-s="home" class="on" onclick="showScreen('home')"><span class="ic">✂</span>Edit</button>
+<button data-s="templates" onclick="showScreen('templates')"><span class="ic">🎨</span>Templates</button>
+<button data-s="projects" onclick="showScreen('projects')"><span class="ic">📁</span>Projects</button>
+<button data-s="me" onclick="showScreen('me')"><span class="ic">👤</span>Me</button></nav>
 <div class="toast" id="toast"></div>
 <video id="vid" playsinline crossorigin="anonymous"></video>
 <video id="ovVid" playsinline muted loop></video>
@@ -557,7 +612,7 @@ const ext=expMime.includes('mp4')?'mp4':'webm';
 const blob=new Blob(chunks,{type:expMime||'video/webm'});
 const url=URL.createObjectURL(blob);
 $('expOut').innerHTML=`<a class="btn primary" href="${url}" download="cut-pro-video.${ext}">⬇ Video Download Karo (${(blob.size/1048576).toFixed(1)} MB, ${ext.toUpperCase()})</a>`;
-setAspect();toast('Export ho gaya!')}
+setAspect();localStorage.setItem('cutpro_exports',+(localStorage.getItem('cutpro_exports')||0)+1);toast('Export ho gaya!')}
 async function extractAudio(){if(!clips.length){toast('Pehle video add karo');return}
 ensureAudio();if(!AC){toast('Audio nahi chala');return}
 seekTo(0);const rec=new MediaRecorder(audioDest.stream);const ch=[];
@@ -566,5 +621,47 @@ rec.onstop=()=>{const b=new Blob(ch,{type:rec.mimeType});const u=URL.createObjec
 $('expOut').innerHTML=`<a class="btn primary" href="${u}" download="cut-pro-audio.webm">⬇ Audio Download (${(b.size/1048576).toFixed(1)} MB)</a>`;showTab('export')};
 exporting=true;const old=finishExport;finishExport=()=>{rec.stop();exporting=false;finishExport=old};
 rec.start();playing=true;syncMedia(true);toast('Audio nikal raha hai…')}
+/* CapCut-style screens: Edit / Templates / Projects / Me */
+const QUICK=[['🎬','New Video','media'],['🎨','Templates','templates'],['✂','Split / Trim','edit'],['🐢','Speed','speed'],
+['🎵','Music','audio'],['🔊','Sound FX','sfx'],['T','Text','text'],['💬','Auto Caption','text'],
+['🟩','Green Screen','overlay'],['🌈','Filters','color'],['✨','Effects','edit'],['⬇','Export','export']];
+$('quickTools').innerHTML=QUICK.map(q=>`<div class="tool" onclick="openEditor('${q[2]}')"><span class="ic">${q[0]}</span>${q[1]}</div>`).join('');
+function showScreen(n){['home','templates','projects','me'].forEach(x=>$('scr-'+x).classList.toggle('on',x===n));
+$('editorScr').style.display='none';$('backBtn').style.display='none';
+document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));
+if(n==='projects')renderProjects();if(n==='me')renderMe();window.scrollTo(0,0)}
+function openEditor(tab){['home','templates','projects','me'].forEach(x=>$('scr-'+x).classList.remove('on'));
+$('editorScr').style.display='block';$('backBtn').style.display='block';
+if(tab)showTab(tab);draw();renderTL();window.scrollTo(0,0)}
+function goHome(){showScreen('home')}
+function newProject(){openEditor('media');setTimeout(()=>$('fileMedia').click(),150)}
+const TPLCATS=['All','Reel','Birthday','Wedding','Shop','Travel','Sad','Gaming','Motivation'];
+$('tplChips').innerHTML=TPLCATS.map((c,i)=>`<div class="chip ${i===0?'on':''}" onclick="filterTpl('${c}',this)">${c}</div>`).join('');
+function tplCard(t,i){return `<div class="tpl" style="background:${t.bg}" onclick="openEditor('templates');applyTpl(${i})"><b>${t.name}</b><span>${t.desc}</span></div>`}
+$('tplGrid2').innerHTML=TEMPLATES.map(tplCard).join('');
+$('tplHome').innerHTML=TEMPLATES.slice(0,4).map(tplCard).join('');
+function filterTpl(c,el){document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===el));
+$('tplGrid2').innerHTML=TEMPLATES.map((t,i)=>({t,i})).filter(x=>c==='All'||x.t.name.includes(c)).map(x=>tplCard(x.t,x.i)).join('')||'<p class="small">Is category mein template nahi hai.</p>'}
+function getProjects(){try{return JSON.parse(localStorage.getItem('cutpro_projects')||'[]')}catch(e){return[]}}
+function saveProject(){if(!clips.length&&!texts.length){toast('Pehle kuch banao, phir Save karo');return}
+const name='Project '+(getProjects().length+1)+' • '+new Date().toLocaleDateString('en-IN');
+const ps=getProjects();ps.unshift({name,date:Date.now(),aspect:$('aspect').value,texts,captions,sfxs,beats,color,
+clipNames:clips.map(c=>c.name)});localStorage.setItem('cutpro_projects',JSON.stringify(ps));
+toast('Project save ho gaya ✓')}
+function renderProjects(){const ps=getProjects();
+$('projList').innerHTML=ps.length?ps.map((p,i)=>`<div class="proj"><div class="thumb">▶</div>
+<div style="flex:1"><b>${p.name}</b><div class="small">${new Date(p.date).toLocaleString('en-IN')}<br>${(p.clipNames||[]).join(', ')||'No video'}</div></div>
+<button class="btn primary" onclick="openProject(${i})">Open</button>
+<button class="btn danger" onclick="delProject(${i})">✕</button></div>`).join('')
+:'<p class="small">Abhi koi project nahi hai. New project se shuru karo.</p>'}
+function openProject(i){const p=getProjects()[i];if(!p)return;
+texts=p.texts||[];captions=p.captions||[];sfxs=p.sfxs||[];beats=p.beats||[];
+Object.assign(color,p.color||{});$('aspect').value=p.aspect||'9:16';setAspect();
+renderCaps();renderSfx();openEditor('media');
+toast('Project khul gaya. Video phir add karo, text/style ready hai.')}
+function delProject(i){const ps=getProjects();ps.splice(i,1);
+localStorage.setItem('cutpro_projects',JSON.stringify(ps));renderProjects()}
+function renderMe(){$('statProj').textContent=getProjects().length;
+$('statExp').textContent=localStorage.getItem('cutpro_exports')||0}
 renderTL();draw();
 </script></body></html>
