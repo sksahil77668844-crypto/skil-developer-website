@@ -30,13 +30,15 @@ nav button.on{color:#22e584}nav button i{display:block;font-style:normal;font-si
 #msg{margin:0 16px;color:#22e584;font-weight:700;min-height:22px;line-height:1.4}
 h2{font-size:19px;margin-bottom:6px}
 </style></head><body>
-<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.1 Website</span></header>
+<header><div class="logo">SKIL <span>Run Area</span></div><span class="badge">v1.2 Website</span></header>
 <p class="sub">Start your run from home, go around in a circle and come back to the same spot — the area inside is yours! Your name will show on the map. Run around someone else's area and that area becomes yours.</p>
 
 <section id="s-home" class="screen on">
  <div class="card"><h2>👤 Your Name</h2>
   <label>Player name (this will show on the map)</label><input id="name" placeholder="Enter your name">
   <label>Location</label><input id="areaName" placeholder="Location">
+  <button class="btn ghost" onclick="liveLocation()">📍 Live Location (GPS)</button>
+  <p class="muted" id="locStatus" style="margin-top:8px"></p>
   <button class="btn" onclick="saveProfile()">Save</button>
  </div>
  <div class="stats">
@@ -68,6 +70,7 @@ h2{font-size:19px;margin-bottom:6px}
   <div class="stat"><b id="dHome">--</b><small>From start</small></div>
  </div>
  <div style="margin:0 16px">
+  <button class="btn ghost" onclick="liveLocation()">📍 Live Location</button>
   <button class="btn" id="gpsBtn" onclick="toggleGPS()">📍 GPS Run Start</button>
   <div class="row">
    <button class="btn ghost" id="demoBtn" onclick="toggleDemo()">🧪 Demo Walk (test)</button>
@@ -79,7 +82,10 @@ h2{font-size:19px;margin-bottom:6px}
 </section>
 
 <section id="s-map" class="screen">
+ <div style="margin:0 16px 12px"><button class="btn ghost" onclick="liveLocation()">📍 Live Location</button>
+ <p class="muted" id="mapLocStatus" style="margin-top:8px"></p></div>
  <canvas id="map2" width="900" height="760"></canvas>
+ <p class="muted" style="margin:10px 16px 0">Every captured area has its own colour. The name and area size show inside each area. The blue dot is your live location.</p>
  <div class="card"><h2>🗺️ Captured Areas</h2><div id="terrList" class="muted">No areas yet.</div></div>
 </section>
 
@@ -105,13 +111,28 @@ h2{font-size:19px;margin-bottom:6px}
 const K='skilRunAreaV1';
 let DB=JSON.parse(localStorage.getItem(K)||'{"name":"","areaName":"","territories":[],"runs":[]}');
 let track=[],running=false,demo=false,watchId=null,startT=null,timer=null,demoTimer=null,demoAngle=0,demoCenter=null;
-const COLORS=['#22e584','#ff6b81','#54a0ff','#ffd32a','#c56cf0','#ff9f43','#1dd1a1','#f368e0'];
+const COLORS=['#22e584','#ff4757','#54a0ff','#ffd32a','#c56cf0','#ff9f43','#1dd1a1','#f368e0','#00d2d3','#ff6b81','#7bed9f','#eccc68'];
+let liveLoc=DB.liveLoc||null;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(K,JSON.stringify(DB))}
 function msg(t){$('msg').textContent=t}
 function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render()}
 function saveProfile(){DB.name=$('name').value.trim()||'Player';DB.areaName=$('areaName').value.trim();save();msg('');alert('Saved, '+DB.name+'! Now go to the Run tab.');render()}
+function locStatus(t){['locStatus','mapLocStatus'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
+async function liveLocation(){if(!navigator.geolocation){locStatus('GPS was not found on this phone/browser.');return}
+ locStatus('📍 Finding your live location...');
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  liveLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};DB.liveLoc=liveLoc;
+  let place='';
+  try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat='+liveLoc.lat+'&lon='+liveLoc.lng);
+   const j=await r.json(),a=j.address||{};
+   place=[a.village||a.town||a.city||a.suburb||a.hamlet,a.state_district||a.county,a.state].filter(Boolean).join(', ')}catch(e){}
+  if(!place)place=liveLoc.lat.toFixed(4)+', '+liveLoc.lng.toFixed(4);
+  $('areaName').value=place;DB.areaName=place;save();
+  locStatus('✅ Live location set: '+place);msg('📍 Live location: '+place);render();
+ },e=>{locStatus('⚠️ Location not found: '+e.message+' — allow location and try again in an open place outside.')},
+ {enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
  return 2*R*Math.asin(Math.sqrt(x))}
@@ -151,7 +172,7 @@ function finishRun(manual){if(!running){if(manual)msg('Start a run first.');retu
  if(track.length<4||d<40||area<50){msg('⚠️ Area not captured — the circle was too small ('+Math.round(d)+' m). Make a bigger circle and come back to the start.');track=[];updateStats();draw($('map'));return}
  const name=DB.name;let stolen=[];
  DB.territories=DB.territories.filter(t=>{if(t.owner!==name&&inPoly(centroid(t.pts),track)){stolen.push(t.owner);return false}return true});
- DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),demo:wasDemo,date:new Date().toISOString()});
+ DB.territories.push({owner:name,areaName:DB.areaName,pts:track.slice(),area:Math.round(area),demo:wasDemo,color:COLORS[DB.territories.length%COLORS.length],date:new Date().toISOString()});
  DB.runs.push({name,dist:Math.round(d),area:Math.round(area),secs,demo:wasDemo,date:new Date().toISOString()});
  save();track=[];
  msg('🏆 Well done '+name+'! You captured '+fmtArea(area)+' of area'+(wasDemo?' (Demo)':'')+(stolen.length?' — you took the area of '+stolen.join(', ')+'!':'')+' Check the Rank tab.');
@@ -163,20 +184,19 @@ function updateStats(){const d=dist(),secs=startT&&running?Math.round((Date.now(
  $('dSpeed').textContent=secs>0?(d/secs*3.6).toFixed(1):'0';
  $('dPace').textContent=d>50&&secs>0?Math.floor(secs/(d/1000)/60)+':'+String(Math.round(secs/(d/1000)%60)).padStart(2,'0'):'--';
  $('dHome').textContent=track.length?Math.round(hav(track[0],track[track.length-1]))+' m':'--'}
-function allPts(){let p=[];DB.territories.forEach(t=>p.push(...t.pts));p.push(...track);return p}
+function allPts(){let p=[];DB.territories.forEach(t=>p.push(...t.pts));p.push(...track);if(liveLoc)p.push(liveLoc);return p}
 function draw(cv){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
  c.fillStyle='#0e1620';c.fillRect(0,0,W,H);c.strokeStyle='#1b2a3a';c.lineWidth=1;
  for(let x=0;x<W;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
  for(let y=0;y<H;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
  const pts=allPts();c.fillStyle='#9fb0c0';c.font='bold 26px system-ui';c.fillText('N ↑',W-70,40);
- if(!pts.length){c.font='28px system-ui';c.fillText('Start a run, the map will appear here',90,H/2);return}
+ if(!pts.length){c.font='28px system-ui';c.fillText('Tap Live Location or start a run',110,H/2);return}
  const la0=pts[0].lat*Math.PI/180;
  const xy=pts.map(p=>[p.lng*Math.PI/180*6371000*Math.cos(la0),p.lat*Math.PI/180*6371000]);
  let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
  const sc=Math.min((W-100)/Math.max(maxX-minX,60),(H-100)/Math.max(maxY-minY,60));
  const P=p=>[50+(p.lng*Math.PI/180*6371000*Math.cos(la0)-minX)*sc,H-50-(p.lat*Math.PI/180*6371000-minY)*sc];
- const owners=[...new Set(DB.territories.map(t=>t.owner))];
- DB.territories.forEach(t=>{const col=COLORS[owners.indexOf(t.owner)%COLORS.length];
+ DB.territories.forEach((t,ti)=>{const col=t.color||COLORS[ti%COLORS.length];
   c.beginPath();t.pts.forEach((p,i)=>{const[x,y]=P(p);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();
   c.fillStyle=col+'55';c.fill();c.strokeStyle=col;c.lineWidth=4;c.stroke();
   const[qx,qy]=P(centroid(t.pts));c.fillStyle='#fff';c.font='bold 30px system-ui';c.textAlign='center';
@@ -187,6 +207,9 @@ function draw(cv){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.heig
   c.fillStyle='#fff';c.font='bold 24px system-ui';c.fillText('START',sx+18,sy+8);
   const[lx,ly]=P(track[track.length-1]);c.fillStyle='#22e584';c.beginPath();c.arc(lx,ly,13,0,7);c.fill();
   c.strokeStyle='#fff';c.lineWidth=4;c.stroke()}
+ if(liveLoc){const[ux,uy]=P(liveLoc);c.fillStyle='#2f9bff';c.beginPath();c.arc(ux,uy,16,0,7);c.fill();
+  c.strokeStyle='#fff';c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.font='bold 24px system-ui';
+  c.fillText('📍 You are here',ux+24,uy+8)}
  c.fillStyle='#9fb0c0';c.font='22px system-ui';c.fillText('Scale: 1 grid ≈ '+Math.round(60/sc)+' m',24,H-18)}
 function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  const mine=DB.territories.filter(t=>t.owner===DB.name);
@@ -197,7 +220,7 @@ function render(){$('name').value=DB.name;$('areaName').value=DB.areaName;
  const ranks=Object.entries(by).sort((a,b)=>b[1]-a[1]);
  $('topBox').innerHTML=ranks.length?'👑 <b style="color:#fff">'+ranks[0][0]+'</b> — '+fmtArea(ranks[0][1])+' area':'No area captured yet. Capture the first area yourself!';
  $('rankList').innerHTML=ranks.length?ranks.map((r,i)=>'<div class="rank"><div class="pos'+(i===0?' gold':'')+'">'+(i+1)+'</div><div class="grow"><b>'+r[0]+'</b>'+(r[0]===DB.name?' <span class="badge">You</span>':'')+'<div class="muted">'+DB.territories.filter(t=>t.owner===r[0]).length+' areas captured</div></div><b>'+fmtArea(r[1])+'</b></div>').join(''):'<p class="muted">No players yet. Capture the first area!</p>';
- $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map(t=>'<div class="rank"><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>').join(''):'No areas yet.';
+ $('terrList').innerHTML=DB.territories.length?DB.territories.slice().reverse().map((t,ri)=>{const ti=DB.territories.length-1-ri;return '<div class="rank"><span style="width:18px;height:18px;border-radius:50%;background:'+(t.color||COLORS[ti%COLORS.length])+';flex:none"></span><div class="grow"><b>👑 '+t.owner+'</b> '+(t.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+(t.areaName||'')+' • '+new Date(t.date).toLocaleString('en-IN')+'</div></div><b>'+fmtArea(t.area)+'</b></div>'}).join(''):'No areas yet.';
  $('histList').innerHTML=myRuns.length?myRuns.slice().reverse().map(r=>'<div class="rank"><div class="grow"><b>'+(r.dist>=1000?(r.dist/1000).toFixed(2)+' km':r.dist+' m')+'</b> '+(r.demo?'<span class="badge">Demo</span>':'')+'<div class="muted">'+new Date(r.date).toLocaleString('en-IN')+' • '+Math.floor(r.secs/60)+' min</div></div><b>'+fmtArea(r.area)+'</b></div>').join(''):'No runs yet.';
  draw($('map'));draw($('map2'));updateStats()}
 render();
