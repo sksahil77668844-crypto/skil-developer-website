@@ -1886,7 +1886,7 @@ function drawMinimap(){
 function handleResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);
  const portrait=innerHeight>innerWidth;
- $('rotateScreen').style.display=(started&&portrait)?'flex':'none';}
+ $('rotateScreen').style.display='none';}
 addEventListener('resize',handleResize);
 addEventListener('orientationchange',()=>setTimeout(handleResize,120));
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(handleResize,120));
@@ -2101,7 +2101,7 @@ async function startGame(){
  setTimeout(handleResize,150);handleResize();
  toast('Welcome to Andhera Nagar. It is night — time to steal. Use the joystick to move, drag the screen to look around.',5200);
 }
-$('btnStart').addEventListener('click',startGame);
+let _startedOnce=false;function _startOnce(e){if(e)e.preventDefault();if(_startedOnce)return;_startedOnce=true;startGame();}$('btnStart').addEventListener('click',_startOnce);$('btnStart').addEventListener('touchend',_startOnce,{passive:false});
 handleResize();
 requestAnimationFrame(loop);
 </script>
