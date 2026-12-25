@@ -34,10 +34,48 @@ button{font-family:inherit;cursor:pointer}
 .app span{display:block;font-size:24px;margin-bottom:5px}
 #fallback{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:#070b14;padding:24px;text-align:center}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at center,transparent 58%,rgba(0,0,0,.36) 100%)}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;color:#fff;font-size:22px;font-weight:900;text-shadow:0 1px 4px #000;pointer-events:none}
+#topleft{position:fixed;top:10px;left:12px;z-index:9;display:flex;flex-direction:column;gap:8px}
+#pauseRow{display:flex;gap:10px;align-items:center}
+#btnPause{width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(5,10,20,.65);color:#fff;font-size:18px;font-weight:900}
+#shield{width:44px;height:50px;background:linear-gradient(160deg,#2563eb,#0b2a6b);clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;text-shadow:0 2px 3px #000}
+#xpwrap{background:rgba(5,10,20,.72);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 10px;min-width:150px}
+#xpwrap b{color:#ffb300}#xpbar{height:6px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:4px;overflow:hidden}
+#xpfill{height:100%;background:#37d67a;width:20%}
+#iconRow{display:flex;gap:10px}
+.iconbtn{width:64px;background:none;border:0;color:#fff;font-weight:900;font-size:11px;text-shadow:0 2px 4px #000;padding:0}
+.iconbtn .ic{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:rgba(5,10,20,.62);font-size:26px;margin-bottom:3px}
+#btnShopIc .ic{border:3px solid #ffb300}#btnBlackIc .ic{border:3px solid #29b6f6}#btnQuestIc .ic{border:3px solid #ff7043}
+#topright{position:fixed;top:10px;right:12px;z-index:9;display:flex;gap:10px;align-items:flex-start}
+#minimap{width:150px;height:110px;border:3px solid rgba(0,0,0,.65);border-radius:6px;background:#3f7a34;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#bagCoin{display:flex;flex-direction:column;gap:8px;align-items:center}
+#bagIc{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(5,10,20,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+#bagIc small{font-size:10px}
+#coinPill{background:rgba(5,10,20,.72);border-radius:999px;padding:4px 8px 4px 14px;font-weight:900;display:flex;gap:7px;align-items:center}
+#coinPill .coin{background:radial-gradient(circle at 35% 30%,#ffe082,#ffb300);color:#6d4c00;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+#sideBtns{position:fixed;right:16px;top:42%;z-index:8;display:flex;flex-direction:column;gap:14px}
+#sideBtns .round{width:60px;height:60px;font-size:22px}
+#btnCrouch.on{background:#14532d;border-color:#86efac}
+@media(max-width:640px){#minimap{width:112px;height:84px}.iconbtn{width:54px}#xpwrap{min-width:112px}}
 @media(max-width:640px){#title{font-size:15px}#stats{font-size:11px}.pill{padding:7px 9px}#prompt{bottom:154px;font-size:12px}}
 </style></head><body>
 <div id="game"></div><div id="vignette"></div>
-<div id="hud"><div class="pill"><div id="title">ANDHERA NAGAR</div><div id="sub">Day 1</div><div id="stars"></div></div><div class="pill" id="stats"></div></div>
+<div id="hud" style="display:none"><div class="pill"><div id="title">ANDHERA NAGAR</div><div id="sub">Day 1</div><div id="stars"></div></div><div class="pill" id="stats"></div></div>
+<div id="cross">+</div>
+<div id="topleft">
+ <div id="pauseRow"><button id="btnPause">❚❚</button><div id="shield">1</div>
+  <div id="xpwrap"><b>XP</b> <span id="xpText">0/100</span><div id="xpbar"><div id="xpfill"></div></div>
+  <div id="sub2" style="font-size:11px;margin-top:3px"></div><div id="stars2" style="color:#ffd23f"></div></div></div>
+ <div id="iconRow">
+  <button class="iconbtn" id="btnShopIc"><span class="ic">🛒</span>SHOP</button>
+  <button class="iconbtn" id="btnBlackIc"><span class="ic">💀</span>BLACK MARKET</button>
+  <button class="iconbtn" id="btnQuestIc"><span class="ic">📋</span>QUESTS</button>
+ </div>
+</div>
+<div id="topright"><div id="bagCoin"><div id="bagIc">🎒<small id="bagText">0/8</small></div>
+ <div id="coinPill"><span id="coinText">600</span><span class="coin">C</span></div></div>
+ <canvas id="minimap" width="300" height="220"></canvas></div>
+<div id="sideBtns"><button class="round" id="btnCrouch" title="Crouch">🧎</button><button class="round" id="btnJump" title="Jump">⬆</button></div>
 <div id="prompt"></div><div id="toast"></div>
 <div id="joy"><div id="stick"></div></div>
 <div class="btns"><button class="round" id="btnPhone">PHONE</button><button class="round" id="btnMask">MASK</button><button class="round" id="btnJam">JAM</button><button class="round" id="btnRun">RUN</button><button class="round" id="btnAction">ACTION</button></div>
@@ -78,15 +116,45 @@ function cyl(rt,rb,h,c,x,y,z,parent,seg){const o=new THREE.Mesh(new THREE.Cylind
 function sph(r,c,x,y,z,parent){const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),typeof c==='object'?c:mat(c));o.position.set(x||0,y||0,z||0);o.castShadow=true;(parent||scene).add(o);return o;}
 function labelSprite(text,scale,color){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const g=cv.getContext('2d');g.fillStyle='rgba(5,10,20,.85)';g.beginPath();g.moveTo(26,4);g.lineTo(486,4);g.quadraticCurveTo(508,4,508,26);g.lineTo(508,86);g.quadraticCurveTo(508,108,486,108);g.lineTo(26,108);g.quadraticCurveTo(4,108,4,86);g.lineTo(4,26);g.quadraticCurveTo(4,4,26,4);g.fill();g.strokeStyle=color||'#ffd23f';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 42px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(text.toUpperCase(),256,58);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sp.scale.set(scale||13,(scale||13)*.22,1);return sp;}
 
+
+/* procedural textures: wood / brick / asphalt / grass */
+function canvasTex(draw,rx,ry){const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);
+ t.encoding=THREE.sRGBEncoding;return t;}
+const woodTex=canvasTex(x=>{x.fillStyle='#8a6844';x.fillRect(0,0,256,256);
+ for(let r=0;r<6;r++){const y=r*43;x.fillStyle=['#96754e','#7d5c39','#a07a52','#86643f'][r%4];x.fillRect(0,y,256,41);
+  x.strokeStyle='rgba(40,24,10,.85)';x.lineWidth=3;x.beginPath();x.moveTo(0,y+42);x.lineTo(256,y+42);x.stroke();
+  x.strokeStyle='rgba(60,38,18,.5)';x.lineWidth=1.4;
+  for(let i=0;i<7;i++){x.beginPath();const gy=y+6+Math.random()*32;x.moveTo(0,gy);
+   x.bezierCurveTo(70,gy+3,170,gy-3,256,gy+2);x.stroke();}
+  x.fillStyle='rgba(45,28,12,.8)';x.beginPath();x.ellipse(30+Math.random()*190,y+20,5,3.4,0,0,7);x.fill();}
+},2,1.4);
+const darkWoodTex=canvasTex(x=>{x.fillStyle='#5d4026';x.fillRect(0,0,256,256);
+ for(let r=0;r<6;r++){const y=r*43;x.fillStyle=['#68482c','#52371f','#71502f'][r%3];x.fillRect(0,y,256,41);
+  x.strokeStyle='rgba(25,14,5,.9)';x.lineWidth=3;x.beginPath();x.moveTo(0,y+42);x.lineTo(256,y+42);x.stroke();
+  x.strokeStyle='rgba(35,20,8,.55)';for(let i=0;i<6;i++){x.beginPath();const gy=y+6+Math.random()*32;
+   x.moveTo(0,gy);x.bezierCurveTo(80,gy+3,170,gy-3,256,gy);x.stroke();}}},2,1.4);
+const brickTex=canvasTex(x=>{x.fillStyle='#cbb9a0';x.fillRect(0,0,256,256);
+ for(let r=0;r<8;r++)for(let cix=-1;cix<5;cix++){const bx=cix*64+(r%2?32:0),by=r*32;
+  x.fillStyle='rgba(255,255,255,.16)';x.fillRect(bx+3,by+3,58,26);
+  x.fillStyle='rgba(0,0,0,.10)';x.fillRect(bx+3,by+20,58,9);}},3,2);
+const asphaltTex=canvasTex(x=>{x.fillStyle='#2e3238';x.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.09)':'rgba(0,0,0,.22)';
+  x.fillRect(Math.random()*256,Math.random()*256,2,2);}},6,6);
+const grassTex=canvasTex(x=>{x.fillStyle='#4a7c43';x.fillRect(0,0,256,256);
+ for(let i=0;i<3200;i++){x.strokeStyle=['rgba(30,90,35,.7)','rgba(110,180,80,.55)','rgba(60,120,50,.7)'][i%3];
+  const gx=Math.random()*256,gy=Math.random()*256;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+2,gy-5);x.stroke();}},40,40);
+function texMat(tex,color,rough){return new THREE.MeshStandardMaterial({map:tex,color:color===undefined?0xffffff:color,roughness:rough===undefined?.9:rough,metalness:.02});}
+
 /* ---------- world ---------- */
 const colliders=[]; // {x,z,hw,hd}
 const windowMats=[];
 function addCollider(x,z,hw,hd){colliders.push({x,z,hw,hd});}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(460,460),mat(0x4a7c43,.95));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(460,460),texMat(grassTex,0xffffff,.98));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // city pavement slab
 box(250,.12,250,0x8d9299,0,.06,0).castShadow=false;
-function road(x,z,w,d){const r=box(w,.16,d,0x2b2f36,x,.09,z);r.castShadow=false;
+function road(x,z,w,d){const r=box(w,.16,d,texMat(asphaltTex,0xffffff,.96),x,.09,z);r.castShadow=false;
  const horiz=w>d,len=horiz?w:d;
  for(let i=-len/2+4;i<len/2-2;i+=8){const s=box(horiz?3.4:.28,.05,horiz?.28:3.4,0xf5d90a,horiz?x+i:x,.19,horiz?z:z+i);s.castShadow=false;s.receiveShadow=false;}
  // pavements
@@ -118,7 +186,7 @@ function windowPane(parent,x,y,z,w,h,ry){
 function makeBuilding(cfg){
  const g=new THREE.Group();g.position.set(cfg.x,0,cfg.z);g.rotation.y=cfg.ry||0;scene.add(g);
  const w=cfg.w||16,d=cfg.d||14,h=cfg.h||9;
- const body=box(w,h,d,mat(cfg.color,.78),0,h/2,0,g);
+ const body=box(w,h,d,texMat(brickTex,cfg.color,.85),0,h/2,0,g);
  // plinth + cornice + roof
  box(w+.7,.7,d+.7,0x6b7280,0,.35,0,g);
  box(w+.8,.55,d+.8,cfg.roof||0x7c2d12,0,h+.27,0,g);
@@ -204,19 +272,44 @@ const blackMarket={x:-104,z:84};
  box(3,2.6,.15,0x000000,0,1.3,3.58,g);
  const sp=labelSprite('Black Market',13,'#a78bfa');sp.position.set(0,6,0);g.add(sp);
  addCollider(blackMarket.x,blackMarket.z,4.8,3.8);})();
-// hut + garage away from city
+// hut + garage away from city — wooden plank hut like reference
 const hut={x:-178,z:84},garage={x:-178,z:98};
 (function(){const g=new THREE.Group();g.position.set(hut.x,0,hut.z);scene.add(g);
- box(9,4.2,8,0xa98a5f,0,2.1,0,g);
- const roof=new THREE.Mesh(new THREE.ConeGeometry(7.6,3,4),mat(0x7c4a21,.95));roof.position.y=5.7;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
- box(1.9,3,.16,0x4a2c14,0,1.5,4.08,g);windowPane(g,-2.6,2.4,4.06,1.5,1.4,0);windowPane(g,2.6,2.4,4.06,1.5,1.4,0);
- const sp=labelSprite('Your Hut',11,'#fbbf24');sp.position.set(0,8.4,0);g.add(sp);addCollider(hut.x,hut.z,4.8,4.3);
+ const wood=texMat(woodTex),dwood=texMat(darkWoodTex);
+ // main plank walls
+ box(11,4.6,8,wood,0,2.3,0,g);
+ // corner posts + top beam
+ [[-5.5,-4],[5.5,-4],[-5.5,4],[5.5,4]].forEach(p=>box(.42,4.8,.42,dwood,p[0],2.4,p[1],g));
+ box(11.5,.4,.4,dwood,0,4.65,4,g);box(11.5,.4,.4,dwood,0,4.65,-4,g);
+ // slanted single-slope roof (tin/wood) overhanging front
+ const roof=box(12.6,.22,10.4,texMat(darkWoodTex,0xb8a88f,.95),0,5.55,.4,g);roof.rotation.x=.16;
+ for(let i=0;i<7;i++){const rib=box(.16,.1,10.4,dwood,-5.4+i*1.8,5.68,.4,g);rib.rotation.x=.16;}
+ box(12.6,.5,.3,dwood,0,4.95,5.2,g);
+ // wooden double door (front, +z) with frames and handles
+ box(3.1,3.7,.22,dwood,0,1.85,4.05,g);
+ const dl=box(1.38,3.45,.14,wood,-.72,1.78,4.18,g),dr=box(1.38,3.45,.14,wood,.72,1.78,4.18,g);
+ for(let i=0;i<4;i++){box(1.3,.14,.05,dwood,-.72,.7+i*.75,4.27,g);box(1.3,.14,.05,dwood,.72,.7+i*.75,4.27,g);}
+ sph(.09,0x1c1917,-.18,1.8,4.32,g);sph(.09,0x1c1917,.18,1.8,4.32,g);
+ box(4,.3,1.6,0x8d8577,0,.15,4.9,g); // step
+ windowPane(g,-3.6,2.7,4.06,1.6,1.5,0);windowPane(g,3.6,2.7,4.06,1.6,1.5,0);
+ windowPane(g,-5.56,2.7,0,1.6,1.5,-Math.PI/2);
+ // porch / pergola beside hut (right side, like reference)
+ const pg=new THREE.Group();pg.position.set(8.6,0,1.2);g.add(pg);
+ [[-2.6,-3.4],[2.6,-3.4],[-2.6,3.4],[2.6,3.4]].forEach(p=>box(.34,4.3,.34,dwood,p[0],2.15,p[1],pg));
+ box(6,.32,.34,dwood,0,4.35,-3.4,pg);box(6,.32,.34,dwood,0,4.35,3.4,pg);
+ for(let i=0;i<6;i++)box(.26,.2,7.6,wood,-2.7+i*1.08,4.62,0,pg);
+ box(5.6,.18,7.2,texMat(woodTex,0xcbb59a,.95),0,.09,0,pg);
+ const sp=labelSprite('Your Hut',11,'#fbbf24');sp.position.set(0,8.6,0);g.add(sp);
+ addCollider(hut.x,hut.z,5.8,4.4);addCollider(hut.x+8.6,hut.z+1.2,3,3.8);
+ // garage behind hut
  const gg=new THREE.Group();gg.position.set(garage.x,0,garage.z);scene.add(gg);
- box(12,4.6,10,0x57534e,0,2.3,0,gg);box(12.8,.5,10.8,0x292524,0,4.85,0,gg);
+ box(12,4.6,10,texMat(darkWoodTex,0xcfc4b4,.95),0,2.3,0,gg);
+ const gr=box(13,.24,11.4,texMat(darkWoodTex,0x9a8d78,.95),0,5.05,0,gg);gr.rotation.x=.1;
  box(7,3.6,.18,0x1c1917,0,1.8,-5.08,gg);
  for(let i=0;i<4;i++)box(7,.14,.06,0x78716c,0,.7+i*.85,-5.2,gg);
- const sp2=labelSprite('Your Garage',12,'#fbbf24');sp2.position.set(0,7,0);gg.add(sp2);addCollider(garage.x,garage.z,6.3,5.3);
- tree(hut.x-10,hut.z-6,1.3);tree(hut.x+11,hut.z+4,1.1);tree(garage.x-11,garage.z+5,1.25);})();
+ const sp2=labelSprite('Your Garage',12,'#fbbf24');sp2.position.set(0,7.2,0);gg.add(sp2);
+ addCollider(garage.x,garage.z,6.3,5.3);
+ tree(hut.x-11,hut.z-6,1.3);tree(hut.x+15,hut.z+5,1.1);tree(garage.x-11,garage.z+5,1.25);})();
 
 /* ---------- characters ---------- */
 let checkTex=null;
@@ -322,6 +415,48 @@ scene.add(player.group);
 const carryBox=box(1.5,.95,.18,0x111827,0,1.35,.62,player.group);carryBox.visible=false;
 box(1.34,.8,.04,new THREE.MeshBasicMaterial({color:0x38bdf8}),0,1.35,.72,player.group).visible=false;
 
+
+/* ---------- first-person arms (black fingerless gloves) ---------- */
+scene.add(camera);
+const fpArms=new THREE.Group();camera.add(fpArms);
+function makeArm(side){
+ const g=new THREE.Group();
+ const skinM=mat(0xd9a066,.65),gloveM=mat(0x0c0d10,.55),sleeveM=checkeredMaterial();
+ // forearm coming from bottom corner toward center
+ const fore=cyl(.085,.105,.62,skinM,0,0,0,g,14);fore.rotation.x=Math.PI/2.25;
+ const sleeve=cyl(.12,.135,.3,sleeveM,0,-.1,.3,g,14);sleeve.rotation.x=Math.PI/2.25;
+ // glove cuff + palm (fingerless: fingers skin)
+ const cuff=cyl(.1,.11,.16,gloveM,0,.03,-.3,g,14);cuff.rotation.x=Math.PI/2.25;
+ const palm=box(.17,.07,.24,gloveM,0,.07,-.46,g);palm.rotation.x=-.25;
+ // fingers (4) slightly curled + thumb
+ for(let i=0;i<4;i++){const f=cyl(.026,.03,.17,skinM,-.06+i*.04,.1,-.62,g,8);
+  f.rotation.x=Math.PI/2.6;f.rotation.z=(i-1.5)*.07;}
+ const th=cyl(.03,.034,.15,skinM,side*-.11,.05,-.55,g,8);
+ th.rotation.z=side*.8;th.rotation.x=Math.PI/3;
+ g.position.set(.34*side,-.34,-.55);
+ g.rotation.y=side*-.22;g.rotation.x=.15;
+ fpArms.add(g);return g;}
+const fpArmL=makeArm(-1),fpArmR=makeArm(1);
+const fpCarry=box(.62,.42,.05,0x111827,0,-.3,-.85,fpArms);
+box(.54,.34,.02,new THREE.MeshBasicMaterial({color:0x38bdf8}),0,-.3,-.88,fpArms);
+fpCarry.visible=false;fpArms.children[3].visible=false;
+let bobPhase=0;
+function updateFPArms(dt){
+ const sp=S.driving?Math.abs(S.driving.speed)*.35:walkSpeedSmooth;
+ bobPhase+=dt*(2.2+sp*1.5);
+ const amp=clamp(sp/7,0,1);
+ const bob=Math.sin(bobPhase)*.028*amp,sway=Math.cos(bobPhase*.5)*.02*amp;
+ fpArmL.position.set(-.34+sway,-.34+bob,-.55);
+ fpArmR.position.set(.34+sway,-.34-bob,-.55);
+ fpArmL.rotation.x=.15+Math.sin(bobPhase)*.09*amp;
+ fpArmR.rotation.x=.15-Math.sin(bobPhase)*.09*amp;
+ const carrying=!!S.bigItem;
+ fpCarry.visible=carrying;fpArms.children[3].visible=carrying;
+ if(carrying){fpArmL.position.x=-.3;fpArmR.position.x=.3;
+  fpArmL.position.y=fpArmR.position.y=-.42+bob*.5;}
+}
+player.group.visible=false; // first person: body not shown
+
 /* ---------- vehicles ---------- */
 const vehicles=[];
 function wheel(parent,x,y,z,r){const w=cyl(r,r,.32,0x111111,x,y,z,parent,18);w.rotation.z=Math.PI/2;
@@ -403,7 +538,7 @@ for(let i=0;i<14;i++){const p=makePerson({top:choice(pedColors),bottom:choice([0
 /* ---------- game state ---------- */
 const S={day:1,time:20*60,cash:600,bank:0,health:100,wanted:0,bag:[],bagCap:8,bigItem:null,
  tools:{},maskOwned:false,maskOn:false,gun:null,jammerUntil:0,news:['Welcome to Andhera Nagar. Raat ko chori, din mein kaam.'],
- robbedToday:[],identified:false,driving:null,menuOpen:false,run:false,dead:false};
+ robbedToday:[],identified:false,driving:null,menuOpen:false,run:false,dead:false,level:1,xp:20,crouch:false,jumpY:0,jumpV:0};
 const TOOLS=[
  ['slim','Slim Jim','Normal car kholne ke liye',1500],['cloner','Key Cloner','Luxury car ke liye',25000],
  ['dupkey','Duplicate Key','Gate / darwaza kholne ke liye',3000],['glass','Glass Tool','Khidki ka sheesha todne ke liye',2000],
@@ -414,6 +549,7 @@ const TOOLS=[
 const GUNS=[['Pistol',8000],['Revolver',15000],['Shotgun',30000],['Rifle',55000],['Sniper',90000],['Machine Gun',150000]];
 let toastTimer=null;
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms||2600);}
+function gainXP(n){S.xp+=n;while(S.xp>=100){S.xp-=100;S.level++;toast('Level up! Level '+S.level+' ho gaya!',3200);}updateHUD();}
 function bagWeight(){return S.bag.reduce((a,i)=>a+(i.w||1),0);}
 function addWanted(n,seen){
  if(seen&&S.maskOn)n=Math.max(0,n-1);
@@ -424,6 +560,10 @@ function updateHUD(){
  const phase=hh>=6&&hh<18?'Day':'Night';
  $('sub').textContent='Day '+S.day+' • '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' • '+phase+(S.maskOn?' • Mask ON':'');
  $('stars').textContent='★'.repeat(S.wanted)+'☆'.repeat(5-S.wanted);
+ $('sub2').textContent=$('sub').textContent;$('stars2').textContent=$('stars').textContent;
+ $('shield').textContent=S.level;$('xpText').textContent=S.xp+'/100';$('xpfill').style.width=S.xp+'%';
+ $('bagText').textContent=bagWeight()+'/'+S.bagCap;$('coinText').textContent=Math.round(S.cash).toLocaleString('en-IN');
+ $('btnCrouch').classList.toggle('on',S.crouch);
  $('stats').innerHTML='Cash '+fmt(S.cash)+'<br>Bank '+fmt(S.bank)+'<br>Bag '+bagWeight()+'/'+S.bagCap+(S.bigItem?' +TV':'')+'<br>Health '+Math.round(S.health)+'%';
  $('btnMask').classList.toggle('on',S.maskOn);
  $('btnRun').classList.toggle('on',S.run);
@@ -535,7 +675,7 @@ function blackMarketMenu(){
  html+='<div class="row"><div><b>Bada Bag</b><small>Bag capacity +8 (abhi '+S.bagCap+')</small></div><button class="smallbtn" onclick="buyBag()">'+fmt(12000)+'</button></div>';
  openMenu(html+closeBtn());
 }
-window.sellLoot=function(){const val=S.bag.reduce((a,i)=>a+i.val,0);S.cash+=val;S.bag=[];toast('Maal bik gaya: '+fmt(val));updateHUD();blackMarketMenu();};
+window.sellLoot=function(){const val=S.bag.reduce((a,i)=>a+i.val,0);S.cash+=val;gainXP(15);S.bag=[];toast('Maal bik gaya: '+fmt(val));updateHUD();blackMarketMenu();};
 window.sellVehicleWhole=function(){const v=window._sellV;const val=Math.round(v.price*.6)+v.stored.reduce((a,i)=>a+i.val,0);
  S.cash+=val;scene.remove(v.group);vehicles.splice(vehicles.indexOf(v),1);toast('Gaadi bik gayi: '+fmt(val));updateHUD();blackMarketMenu();};
 window.buyTool=function(id,price){if(S.cash<price)return toast('Cash kam hai. Maal bech kar aao.');
@@ -671,7 +811,7 @@ window.breakWindow=function(){const v=window._breakV;closeMenu();v.locked=false;
 function startDriving(v){S.driving=v;player.group.visible=false;toast(v.name+' chala rahe ho. ACTION se utro.');}
 function exitVehicle(){const v=S.driving;S.driving=null;v.speed=0;
  player.group.position.set(v.group.position.x+2.6,0,v.group.position.z+1);
- player.group.visible=true;toast('Gaadi se utar gaye.');}
+ player.group.visible=false;toast('Gaadi se utar gaye.');}
 
 /* ---------- police / jail ---------- */
 const police=[];
@@ -691,9 +831,9 @@ function arrest(){
 }
 window.payBail=function(bail){if(S.cash+S.bank<bail){toast('Bail ke paise nahi hain. Jail jana padega.');return;}
  let pay=bail;const fc=Math.min(S.cash,pay);S.cash-=fc;pay-=fc;S.bank-=pay;
- S.wanted=0;clearPolice();player.group.position.set(-100,0,-96);player.group.visible=true;S.driving=null;
+ S.wanted=0;clearPolice();player.group.position.set(-100,0,-96);player.group.visible=false;S.driving=null;
  toast('Bail dekar chhoot gaye.');updateHUD();closeMenu();};
-window.stayJail=function(){S.wanted=0;clearPolice();S.driving=null;player.group.visible=true;
+window.stayJail=function(){S.wanted=0;clearPolice();S.driving=null;player.group.visible=false;
  player.group.position.set(hut.x,0,hut.z+8);closeMenu();newDay();toast('Jail se chhoot kar ghar aa gaye. Day '+S.day,3400);};
 function clearPolice(){police.forEach(v=>{scene.remove(v.group);if(v.cop)scene.remove(v.cop.group);
  const i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);});police.length=0;}
@@ -711,7 +851,7 @@ function newDay(){
 }
 
 /* ---------- controls ---------- */
-const keys={};let joyX=0,joyY=0,camYaw=.7,camPitch=.42;
+const keys={};let joyX=0,joyY=0,camYaw=0,camPitch=-.04;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key.toLowerCase()==='e')doAction();
  if(e.key.toLowerCase()==='p')phoneMenu();
@@ -730,6 +870,46 @@ $('btnRun').addEventListener('click',()=>{S.run=!S.run;updateHUD();});
 function useJammer(){if(!S.tools.jammer){toast('Signal jammer nahi hai. Black market se lo.');return;}
  S.jammerUntil=performance.now()+30000;toast('Signal jammer ON — 30 second tak call aur CCTV band!',3600);}
 $('btnJam').addEventListener('click',useJammer);
+
+function questsMenu(){openMenu(menuHead('Quests','Andhera Nagar ke kaam. Poora karo, XP aur paisa kamao.')+
+ '<div class="row"><div><b>🌙 Raat ki chori</b><small>Kisi ghar ya dukaan ko looto</small></div><b>+15 XP</b></div>'+
+ '<div class="row"><div><b>💰 Maal becho</b><small>Black market mein loot becho</small></div><b>+15 XP</b></div>'+
+ '<div class="row"><div><b>🚗 Gaadi chori</b><small>Car ya bike chura kar garage mein purze karo</small></div><b>+25 XP</b></div>'+
+ '<div class="row"><div><b>🏦 Bada bank</b><small>Sabse khatarnak kaam, sabse zyada paisa</small></div><b>+50 XP</b></div>'+
+ '<div class="row"><div><b>☀️ Din ka kaam</b><small>Phone se delivery / cab / plumber ka kaam karo</small></div><b>Cash</b></div>'+closeBtn());}
+$('btnPause').addEventListener('click',()=>{openMenu(menuHead('Paused','Andhera Nagar — Day '+S.day)+
+ '<div class="row"><div><b>Joystick</b><small>Chalne ke liye</small></div></div>'+
+ '<div class="row"><div><b>Screen drag</b><small>Camera ghumane ke liye</small></div></div>'+
+ '<div class="row"><div><b>ACTION</b><small>Chori / gaadi / baat karne ke liye</small></div></div>'+closeBtn());});
+$('btnShopIc').addEventListener('click',()=>{toast('Shop: gun shop aur showroom sheher mein hain. Tools black market se milenge.',3600);});
+$('btnBlackIc').addEventListener('click',()=>{if(near(blackMarket.x,blackMarket.z,16))blackMarketMenu();
+ else toast('Black market sheher ke kone mein hai. Map mein dekho, wahan jaakar ACTION dabao.',3800);});
+$('btnQuestIc').addEventListener('click',questsMenu);
+$('btnCrouch').addEventListener('click',()=>{S.crouch=!S.crouch;updateHUD();});
+$('btnJump').addEventListener('click',()=>{if(S.jumpY<=0&&!S.driving)S.jumpV=5.2;});
+addEventListener('keydown',e=>{if(e.key===' '){if(S.jumpY<=0&&!S.driving)S.jumpV=5.2;e.preventDefault();}
+ if(e.key.toLowerCase()==='c'){S.crouch=!S.crouch;updateHUD();}});
+/* minimap */
+function drawMinimap(){
+ const cv=$('minimap'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ x.fillStyle='#3f7a34';x.fillRect(0,0,W,H);
+ const mx=wx=>(wx+215)/365*W,mz=wz=>(wz+140)/290*H;
+ x.strokeStyle='#e8e8e8';x.lineWidth=7;
+ [-84,-28,28,84].forEach(p=>{x.beginPath();x.moveTo(mx(p),0);x.lineTo(mx(p),H);x.stroke();
+  x.beginPath();x.moveTo(0,mz(p));x.lineTo(W,mz(p));x.stroke();});
+ x.beginPath();x.moveTo(mx(-200),mz(84));x.lineTo(mx(-80),mz(84));x.stroke();
+ buildings.forEach(b=>{x.fillStyle=b.type==='bankBig'?'#ffb300':b.type==='police'?'#42a5f5':
+   b.type==='jewellery'?'#ffd54f':b.type==='house'?'#d7ccc8':'#a5d6a7';
+  x.fillRect(mx(b.x)-4,mz(b.z)-4,8,8);});
+ x.fillStyle='#ab47bc';x.beginPath();x.arc(mx(blackMarket.x),mz(blackMarket.z),6,0,7);x.fill();
+ x.fillStyle='#ffb300';x.beginPath();x.arc(mx(hut.x),mz(hut.z),6,0,7);x.fill();
+ const p=S.driving?S.driving.group.position:player.group.position;
+ x.fillStyle='#fff';x.strokeStyle='#1565c0';x.lineWidth=3;
+ x.beginPath();x.arc(mx(p.x),mz(p.z),7,0,7);x.fill();x.stroke();
+ x.strokeStyle='#1565c0';x.lineWidth=4;x.beginPath();x.moveTo(mx(p.x),mz(p.z));
+ x.lineTo(mx(p.x)-Math.sin(camYaw)*16,mz(p.z)-Math.cos(camYaw)*16);x.stroke();
+}
+
 // joystick
 (function(){const joy=$('joy'),stick=$('stick');let id=null;
  function setStick(dx,dy){stick.style.left=(41+dx*38)+'px';stick.style.top=(41+dy*38)+'px';}
@@ -746,12 +926,12 @@ $('btnJam').addEventListener('click',useJammer);
 (function(){let id=null,lx=0,ly=0;const el=renderer.domElement;
  el.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX>innerWidth*.38&&id===null){id=t.identifier;lx=t.clientX;ly=t.clientY;}}},{passive:true});
  el.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===id){
-   camYaw-=(t.clientX-lx)*.006;camPitch=clamp(camPitch+(t.clientY-ly)*.004,.12,1.05);lx=t.clientX;ly=t.clientY;}},{passive:true});
+   camYaw-=(t.clientX-lx)*.006;camPitch=clamp(camPitch-(t.clientY-ly)*.004,-.85,.85);lx=t.clientX;ly=t.clientY;}},{passive:true});
  const end=e=>{for(const t of e.changedTouches)if(t.identifier===id)id=null;};
  el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
  let mouse=false,mx=0,my=0;
  el.addEventListener('mousedown',e=>{mouse=true;mx=e.clientX;my=e.clientY;});
- addEventListener('mousemove',e=>{if(!mouse)return;camYaw-=(e.clientX-mx)*.006;camPitch=clamp(camPitch+(e.clientY-my)*.004,.12,1.05);mx=e.clientX;my=e.clientY;});
+ addEventListener('mousemove',e=>{if(!mouse)return;camYaw-=(e.clientX-mx)*.006;camPitch=clamp(camPitch-(e.clientY-my)*.004,-.85,.85);mx=e.clientX;my=e.clientY;});
  addEventListener('mouseup',()=>mouse=false);
 })();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
@@ -780,7 +960,7 @@ let trackerTimer=0,wantedDecay=0,policeCheck=0;
 function updatePlayer(dt){
  const inp=inputVector();
  if(S.driving){updateDriving(dt,inp);return;}
- const maxSpeed=S.run?9.5:5.2;
+ const maxSpeed=S.crouch?2.6:(S.run?9.5:5.2);
  const speed=inp.mag*maxSpeed;
  walkSpeedSmooth=lerp(walkSpeedSmooth,speed,.18);
  if(inp.mag>.08){
@@ -798,6 +978,8 @@ function updatePlayer(dt){
   player.group.rotation.y=playerAngle;
  }
  animatePerson(player,walkSpeedSmooth,dt);
+ if(S.jumpV!==0||S.jumpY>0){S.jumpY+=S.jumpV*dt;S.jumpV-=14*dt;
+  if(S.jumpY<=0){S.jumpY=0;S.jumpV=0;}}
 }
 function updateDriving(dt,inp){
  const v=S.driving;
@@ -903,13 +1085,20 @@ function loop(now){
    const pr=currentPrompt();const el=$('prompt');
    if(pr){el.textContent=pr;el.style.display='block';}else el.style.display='none';}
  }else updateSky();
- // camera follow
+ // first-person camera at character's face
  const target=S.driving?S.driving.group.position:player.group.position;
- const dist=S.driving?13.5:10.5,height=2.2+Math.sin(camPitch)*dist*.72;
- const cx=target.x+Math.sin(camYaw)*Math.cos(camPitch)*dist;
- const cz=target.z+Math.cos(camYaw)*Math.cos(camPitch)*dist;
- camera.position.lerp(new THREE.Vector3(cx,height,cz),.16);
- camera.lookAt(target.x,2.1,target.z);
+ if(S.driving){const v=S.driving;
+  camera.position.set(target.x+Math.sin(v.angle)*.4,2.05,target.z+Math.cos(v.angle)*.4);
+  camera.lookAt(target.x+Math.sin(v.angle)*14,1.7,target.z+Math.cos(v.angle)*14);
+ }else{
+  const eye=(S.crouch?1.45:2.32)+S.jumpY+Math.sin(bobPhase)*.035*clamp(walkSpeedSmooth/7,0,1);
+  camera.position.set(target.x,eye,target.z);
+  const lx=target.x-Math.sin(camYaw)*Math.cos(camPitch)*12;
+  const lz=target.z-Math.cos(camYaw)*Math.cos(camPitch)*12;
+  camera.lookAt(lx,eye+Math.sin(camPitch)*12,lz);
+ }
+ updateFPArms(dt);
+ if(!S.menuOpen)drawMinimap();
  renderer.render(scene,camera);
 }
 updateHUD();
