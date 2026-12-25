@@ -57,6 +57,16 @@ button{font-family:inherit;cursor:pointer}
 #sideBtns .round{width:60px;height:60px;font-size:22px}
 #btnCrouch.on{background:#14532d;border-color:#86efac}
 @media(max-width:640px){#minimap{width:112px;height:84px}.iconbtn{width:54px}#xpwrap{min-width:112px}}
+#startScreen{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,rgba(30,50,90,.88),rgba(3,6,14,.96) 70%);text-align:center;padding:20px}
+#startScreen h1{margin:0;font-size:clamp(34px,7vw,64px);letter-spacing:3px;color:#ffd23f;text-shadow:0 4px 24px rgba(255,170,0,.45)}
+#startScreen p{margin:0;color:#dbe7ff;font-size:clamp(14px,2.4vw,19px);max-width:560px;line-height:1.5}
+#btnStart{background:linear-gradient(145deg,#ffd23f,#ff8a00);color:#221300;border:0;border-radius:999px;padding:16px 44px;font-size:20px;font-weight:900;box-shadow:0 12px 34px rgba(255,150,0,.4)}
+#btnStart:active{transform:scale(.96)}
+#rotateScreen{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(3,6,14,.96);text-align:center;padding:24px}
+#rotateScreen .phone{font-size:74px;animation:rotPhone 1.6s ease-in-out infinite}
+@keyframes rotPhone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+#rotateScreen h2{margin:0;font-size:26px;color:#ffd23f}
+#rotateScreen p{margin:0;color:#dbe7ff;line-height:1.5}
 @media(max-width:640px){#title{font-size:15px}#stats{font-size:11px}.pill{padding:7px 9px}#prompt{bottom:154px;font-size:12px}}
 </style></head><body>
 <div id="game"></div><div id="vignette"></div>
@@ -80,6 +90,8 @@ button{font-family:inherit;cursor:pointer}
 <div id="joy"><div id="stick"></div></div>
 <div class="btns"><button class="round" id="btnPhone">PHONE</button><button class="round" id="btnMask">MASK</button><button class="round" id="btnJam">JAM</button><button class="round" id="btnRun">RUN</button><button class="round" id="btnAction">ACTION</button></div>
 <div id="menu"><div class="card" id="menuCard"></div></div>
+<div id="startScreen"><h1>ANDHERA NAGAR</h1><p>Steal by night. Sell the loot. Build your empire.<br>Best played in landscape, full screen.</p><button id="btnStart">▶ TAP TO PLAY</button></div>
+<div id="rotateScreen"><div class="phone">📱</div><h2>Rotate your phone to play</h2><p>Andhera Nagar is a landscape game.<br>Turn your phone sideways to continue.</p></div>
 <div id="fallback"><div class="card"><h2>Andhera Nagar</h2><p>3D engine load nahi ho paya. Internet on karke page dobara kholo, phir game chalega.</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -95,12 +107,14 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.shadowMap.autoUpdate=true;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b7e8);scene.fog=new THREE.Fog(0x87b7e8,95,320);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x3d5a3a,.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2cf,1.15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.camera.far=340;
+sun.shadow.radius=4;sun.shadow.bias=-0.0004;sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.camera.far=340;
 scene.add(sun);scene.add(sun.target);
 const moonLight=new THREE.DirectionalLight(0x8fb7ff,0);scene.add(moonLight);scene.add(moonLight.target);
 const sunBall=new THREE.Mesh(new THREE.SphereGeometry(8,20,20),new THREE.MeshBasicMaterial({color:0xffdf6b,fog:false}));scene.add(sunBall);
@@ -109,6 +123,15 @@ const starGeo=new THREE.BufferGeometry(),starPos=[];
 for(let i=0;i<800;i++){const a=rand(0,Math.PI*2),e=rand(.1,1.35),r=450;starPos.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r);}
 starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:1.6,fog:false,transparent:true,opacity:0}));scene.add(stars);
+const clouds=[];
+(function(){const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');
+ for(let i=0;i<26;i++){const x=40+Math.random()*176,y=45+Math.random()*40,r=18+Math.random()*30;
+  const gr=g.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+ const tex=new THREE.CanvasTexture(cv);
+ for(let i=0;i<22;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:.75,depthWrite:false,fog:false}));
+  sp.position.set(rand(-420,420),rand(95,150),rand(-420,420));const sc=rand(90,190);sp.scale.set(sc,sc*.42,1);
+  scene.add(sp);clouds.push(sp);}})();
 const MAT={};
 function mat(c,r,m){const k=c+'_'+(r===undefined?.82:r)+'_'+(m||0);if(!MAT[k])MAT[k]=new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?.82:r,metalness:m||.03});return MAT[k];}
 function box(w,h,d,c,x,y,z,parent){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(parent||scene).add(o);return o;}
@@ -120,7 +143,7 @@ function labelSprite(text,scale,color){const cv=document.createElement('canvas')
 /* procedural textures: wood / brick / asphalt / grass */
 function canvasTex(draw,rx,ry){const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);
- t.encoding=THREE.sRGBEncoding;return t;}
+ t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
 const woodTex=canvasTex(x=>{x.fillStyle='#8a6844';x.fillRect(0,0,256,256);
  for(let r=0;r<6;r++){const y=r*43;x.fillStyle=['#96754e','#7d5c39','#a07a52','#86643f'][r%4];x.fillRect(0,y,256,41);
   x.strokeStyle='rgba(40,24,10,.85)';x.lineWidth=3;x.beginPath();x.moveTo(0,y+42);x.lineTo(256,y+42);x.stroke();
@@ -144,6 +167,13 @@ const asphaltTex=canvasTex(x=>{x.fillStyle='#2e3238';x.fillRect(0,0,256,256);
 const grassTex=canvasTex(x=>{x.fillStyle='#4a7c43';x.fillRect(0,0,256,256);
  for(let i=0;i<3200;i++){x.strokeStyle=['rgba(30,90,35,.7)','rgba(110,180,80,.55)','rgba(60,120,50,.7)'][i%3];
   const gx=Math.random()*256,gy=Math.random()*256;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+2,gy-5);x.stroke();}},40,40);
+const concreteTex=canvasTex(x=>{x.fillStyle='#9aa0a8';x.fillRect(0,0,256,256);
+ for(let i=0;i<3600;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.13)';
+  x.fillRect(Math.random()*256,Math.random()*256,2,2);}
+ x.strokeStyle='rgba(40,45,55,.55)';x.lineWidth=3;x.strokeRect(1,1,254,254);
+ x.beginPath();x.moveTo(128,0);x.lineTo(128,256);x.stroke();},8,8);
+const awningTex=canvasTex(x=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f8fafc':'#dc2626';x.fillRect(i*32,0,32,256);}
+ x.fillStyle='rgba(0,0,0,.14)';x.fillRect(0,220,256,36);},2,1);
 function texMat(tex,color,rough){return new THREE.MeshStandardMaterial({map:tex,color:color===undefined?0xffffff:color,roughness:rough===undefined?.9:rough,metalness:.02});}
 
 /* ---------- world ---------- */
@@ -153,19 +183,35 @@ function addCollider(x,z,hw,hd){colliders.push({x,z,hw,hd});}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(460,460),texMat(grassTex,0xffffff,.98));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // city pavement slab
-box(250,.12,250,0x8d9299,0,.06,0).castShadow=false;
+box(250,.12,250,texMat(concreteTex,0xffffff,.95),0,.06,0).castShadow=false;
 function road(x,z,w,d){const r=box(w,.16,d,texMat(asphaltTex,0xffffff,.96),x,.09,z);r.castShadow=false;
  const horiz=w>d,len=horiz?w:d;
  for(let i=-len/2+4;i<len/2-2;i+=8){const s=box(horiz?3.4:.28,.05,horiz?.28:3.4,0xf5d90a,horiz?x+i:x,.19,horiz?z:z+i);s.castShadow=false;s.receiveShadow=false;}
- // pavements
- if(horiz){box(w,.22,1.6,0xb9bec6,x,.12,z-d/2-.8).castShadow=false;box(w,.22,1.6,0xb9bec6,x,.12,z+d/2+.8).castShadow=false;}
- else{box(1.6,.22,d,0xb9bec6,x-w/2-.8,.12,z).castShadow=false;box(1.6,.22,d,0xb9bec6,x+w/2+.8,.12,z).castShadow=false;}
+ // white edge lines
+ const e1=box(horiz?w:.24,.04,horiz?.24:d,0xf8fafc,horiz?x:x-w/2+.55,.185,horiz?z-d/2+.55:z);e1.castShadow=false;
+ const e2=box(horiz?w:.24,.04,horiz?.24:d,0xf8fafc,horiz?x:x+w/2-.55,.185,horiz?z+d/2-.55:z);e2.castShadow=false;
+ // pavements with striped curbs
+ if(horiz){box(w,.22,1.6,texMat(concreteTex,0xffffff,.95),x,.12,z-d/2-.8).castShadow=false;box(w,.22,1.6,texMat(concreteTex,0xffffff,.95),x,.12,z+d/2+.8).castShadow=false;
+  for(let i=-len/2+2;i<len/2;i+=4){box(2,.26,.34,(i/4)%2?0xfacc15:0x1f2937,x+i,.14,z-d/2-.15).castShadow=false;box(2,.26,.34,(i/4)%2?0x1f2937:0xfacc15,x+i,.14,z+d/2+.15).castShadow=false;}}
+ else{box(1.6,.22,d,texMat(concreteTex,0xffffff,.95),x-w/2-.8,.12,z).castShadow=false;box(1.6,.22,d,texMat(concreteTex,0xffffff,.95),x+w/2+.8,.12,z).castShadow=false;
+  for(let i=-len/2+2;i<len/2;i+=4){box(.34,.26,2,(i/4)%2?0xfacc15:0x1f2937,x-w/2-.15,.14,z+i).castShadow=false;box(.34,.26,2,(i/4)%2?0x1f2937:0xfacc15,x+w/2+.15,.14,z+i).castShadow=false;}}
 }
 [-84,-28,28,84].forEach(p=>{road(p,0,13,250);road(0,p,250,13);});
 road(-140,84,120,11); // road out to hut
 function tree(x,z,s){s=s||1;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- cyl(.22*s,.32*s,2.6*s,0x6b4423,0,1.3*s,0,g);
- sph(1.7*s,0x2e7d32,0,3.6*s,0,g);sph(1.25*s,0x388e3c,.9*s,2.9*s,.3*s,g);sph(1.15*s,0x43a047,-.9*s,3*s,-.3*s,g);
+ cyl(.22*s,.34*s,2.6*s,texMat(darkWoodTex,0xffffff,.95),0,1.3*s,0,g);
+ const kind=Math.random();
+ if(kind<.3){ // pine
+  [[2.1,3.1],[1.6,4.4],[1.05,5.6]].forEach(l=>{const c=new THREE.Mesh(new THREE.ConeGeometry(l[0]*s,2.6*s,10),mat(0x1b5e20,.9));
+   c.position.y=l[1]*s;c.castShadow=true;g.add(c);});
+ }else{
+  const greens=[0x2e7d32,0x388e3c,0x43a047,0x558b2f,0x00695c];
+  sph(1.7*s,choice(greens),0,3.6*s,0,g);sph(1.25*s,choice(greens),.9*s,2.9*s,.3*s,g);
+  sph(1.15*s,choice(greens),-.9*s,3*s,-.3*s,g);sph(.95*s,choice(greens),.1*s,4.5*s,-.4*s,g);
+ }
+ // bush + flowers at base
+ sph(.55*s,0x2f7a35,.8*s,.45*s,.5*s,g);sph(.45*s,0x3d9142,-.75*s,.4*s,-.45*s,g);
+ for(let i=0;i<6;i++)sph(.09*s,choice([0xff5a7a,0xffd23f,0xffffff,0xc084fc]),rand(-1,1)*s,.55*s,rand(-1,1)*s,g);
  addCollider(x,z,.45,.45);}
 const lampGlows=[];
 function streetLight(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -182,6 +228,9 @@ function windowPane(parent,x,y,z,w,h,ry){
  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry||0;parent.add(p);
  const f=box(w+.14,h+.14,.06,0xf3f4f6,x,y,z,parent);f.rotation.y=ry||0;f.castShadow=false;
  if(ry)f.position.x+=Math.sin(ry)*-.035;else f.position.z-=.035;
+ const mv=box(.07,h,.05,0xf3f4f6,x,y,z,parent);mv.rotation.y=ry||0;mv.castShadow=false;
+ const mh=box(w,.07,.05,0xf3f4f6,x,y,z,parent);mh.rotation.y=ry||0;mh.castShadow=false;
+ if(ry){mv.position.x+=Math.sin(ry)*.03;mh.position.x+=Math.sin(ry)*.03;}else{mv.position.z+=.03;mh.position.z+=.03;}
  windowMats.push(m);return p;}
 function makeBuilding(cfg){
  const g=new THREE.Group();g.position.set(cfg.x,0,cfg.z);g.rotation.y=cfg.ry||0;scene.add(g);
@@ -195,7 +244,9 @@ function makeBuilding(cfg){
  else{box(w*.4,1.1,d*.35,0x9ca3af,-w*.18,h+1.05,0,g);cyl(.5,.5,1.4,0xd1d5db,w*.28,h+1.2,-d*.2,g);}
  // door + steps + awning
  box(2.2,3.4,.18,0x3b2314,0,1.7,d/2+.1,g);box(3.2,.28,1.5,0xb9bec6,0,.14,d/2+.8,g);
- const aw=box(5,.18,2.2,cfg.awning||0x14532d,0,3.75,d/2+1,g);aw.rotation.x=.28;
+ const aw=box(5.4,.16,2.4,texMat(awningTex,cfg.awning||0xffffff,.85),0,3.8,d/2+1.05,g);aw.rotation.x=.3;
+ box(2.7,3.8,.12,0xf8fafc,0,1.85,d/2+.04,g); // door frame behind door
+ box(w+.9,.28,d+.9,0xf8fafc,0,h+.02,0,g); // roof edge trim
  sph(.09,0xffd23f,.75,1.7,d/2+.24,g);
  // windows front + sides
  const floors=Math.max(1,Math.round(h/4.2)),cols=Math.max(2,Math.round(w/4.5));
@@ -217,7 +268,9 @@ function makeBuilding(cfg){
   // garden
   tree(cfg.x-w/2-2.2,cfg.z+d/2+2.6,.75);tree(cfg.x+w/2+2.2,cfg.z-d/2-2,.65);
  }
- if(cfg.label){const sp=labelSprite(cfg.label,cfg.labelScale||14,cfg.labelColor);sp.position.set(0,h+3.1,0);g.add(sp);}
+ if(cfg.label){box(Math.min(w*.82,13),1.7,.35,0x111827,0,h-1.15,d/2+.28,g);
+  const sp=labelSprite(cfg.label,cfg.labelScale||14,cfg.labelColor);sp.position.set(0,h+3.1,0);g.add(sp);
+  const sp2=labelSprite(cfg.label,10.5,cfg.labelColor);sp2.position.set(0,h-1.15,d/2+.75);g.add(sp2);}
  const b=Object.assign({},cfg,{group:g,w,d,h,loot:null,robbedDay:-9,repairDay:-9,
    doorX:cfg.x+Math.sin(cfg.ry||0)*(d/2+2.4),doorZ:cfg.z+Math.cos(cfg.ry||0)*(d/2+2.4)});
  buildings.push(b);
@@ -934,7 +987,13 @@ function drawMinimap(){
  addEventListener('mousemove',e=>{if(!mouse)return;camYaw-=(e.clientX-mx)*.006;camPitch=clamp(camPitch-(e.clientY-my)*.004,-.85,.85);mx=e.clientX;my=e.clientY;});
  addEventListener('mouseup',()=>mouse=false);
 })();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function handleResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);
+ const portrait=innerHeight>innerWidth;
+ $('rotateScreen').style.display=(started&&portrait)?'flex':'none';}
+addEventListener('resize',handleResize);
+addEventListener('orientationchange',()=>setTimeout(handleResize,120));
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(handleResize,120));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ---------- movement / collision ---------- */
@@ -1067,14 +1126,17 @@ function updateSky(){
  const night=1-dayF;
  windowMats.forEach((m,i)=>{m.emissiveIntensity=night*(i%3===0?.95:.35);});
  lampGlows.forEach(g=>g.material.opacity=night*.5);
+ clouds.forEach((c,i)=>{c.position.x+=.012+(i%5)*.004;if(c.position.x>460)c.position.x=-460;
+  c.material.opacity=.18+dayF*.6;c.material.color.setRGB(1,.82+duskF*.1,.78+duskF*.05);});
+ renderer.toneMappingExposure=1.02+dayF*.14;
  return t>=6&&t<18;
 }
 /* ---------- main loop ---------- */
-let last=performance.now(),hudTimer=0;
+let last=performance.now(),hudTimer=0,started=false;
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-last)/1000);last=now;
- if(!S.menuOpen){
+ if(started&&!S.menuOpen){
   S.time+=dt*1.15; // 1 game hour ~ 52 sec
   if(S.time>=24*60){S.time-=24*60;newDay();toast('Naya din: Day '+S.day);}
   updatePlayer(dt);
@@ -1098,11 +1160,21 @@ function loop(now){
   camera.lookAt(lx,eye+Math.sin(camPitch)*12,lz);
  }
  updateFPArms(dt);
- if(!S.menuOpen)drawMinimap();
+ if(started&&!S.menuOpen)drawMinimap();
  renderer.render(scene,camera);
 }
 updateHUD();
-toast('Andhera Nagar mein swagat hai. Raat hai — chori ka time. Joystick se chalo, screen drag karke camera ghumao.',5200);
+async function startGame(){
+ started=true;$('startScreen').style.display='none';
+ try{const el=document.documentElement;
+  if(el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'}).catch(()=>el.requestFullscreen());
+ }catch(e){}
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}
+ setTimeout(handleResize,150);handleResize();
+ toast('Welcome to Andhera Nagar. It is night — time to steal. Use the joystick to move, drag the screen to look around.',5200);
+}
+$('btnStart').addEventListener('click',startGame);
+handleResize();
 requestAnimationFrame(loop);
 </script>
 </body></html>
