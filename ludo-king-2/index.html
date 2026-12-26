@@ -119,25 +119,82 @@ body{background:#123a8f;background-image:radial-gradient(circle at 20% 10%,#2b63
 .teamBadge{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:1000;display:flex;align-items:center;justify-content:center;z-index:7;box-shadow:0 3px 8px #0009}
 .token{border:3px solid #fff}
 .token::after{inset:22%;border:2px solid #0003}
+
+/* ===== QUALITY PASS ===== */
+body{background:#0b2f7a;background-image:
+ radial-gradient(ellipse 90% 55% at 50% -5%,#4d8dffcc,transparent 60%),
+ radial-gradient(ellipse 70% 40% at 50% 108%,#123f9e,transparent 65%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg transform='rotate(18 75 75)' fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='3'%3E%3Crect x='18' y='18' width='72' height='72' rx='14'/%3E%3Ccircle cx='40' cy='40' r='8' fill='%23ffffff' fill-opacity='.09' stroke='none'/%3E%3Ccircle cx='68' cy='68' r='8' fill='%23ffffff' fill-opacity='.09' stroke='none'/%3E%3Crect x='96' y='96' width='46' height='46' rx='10'/%3E%3Ccircle cx='119' cy='119' r='6' fill='%23ffffff' fill-opacity='.09' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),
+ linear-gradient(165deg,#1a4fb5,#0d3484 55%,#081f52)}
+button{position:relative;background:linear-gradient(180deg,#ffe082,#ffb300 55%,#ff8f00);border:2px solid #fff3c4;box-shadow:0 6px 0 #8a4b00,0 10px 18px #0009,inset 0 2px 3px #ffffffcc,inset 0 -4px 6px #b25f0066;text-shadow:0 1px 0 #ffffff88;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b00,0 5px 10px #0009,inset 0 2px 3px #ffffffcc}
+.topbar{background:linear-gradient(180deg,#2b74dd,#123f8f 60%,#0b2c68);border-bottom:3px solid #ffd740;box-shadow:0 5px 16px #000b,inset 0 1px 0 #ffffff66}
+.avatar{background:radial-gradient(circle at 35% 28%,#ffe0b8,#c47a45 70%,#8d4e24);border:3px solid #ffd740;box-shadow:0 4px 10px #000a,inset 0 2px 3px #ffffff99}
+.iconbtn{background:linear-gradient(180deg,#ffffff3d,#ffffff14);border:1px solid #ffffff55;box-shadow:inset 0 1px 2px #ffffff88,0 3px 6px #0007}
+.pillbar{background:linear-gradient(180deg,#123a80,#061a42);border:2px solid #ffd74088;box-shadow:inset 0 2px 6px #000c,0 2px 5px #0007}
+.logo{margin-top:26px}
+.crown svg{width:74px;filter:drop-shadow(0 5px 5px #000a);animation:floaty 2.6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.logoText{font-family:'Arial Black',Arial,sans-serif}
+.logoText span{background:radial-gradient(circle at 32% 26%,#ffffff,#e8f1ff 55%,#b9cdf2);border-width:5px;box-shadow:0 7px 0 #06265f,0 13px 22px #000b,inset 0 -6px 10px #7d9bd866,inset 0 4px 6px #ffffff}
+.kingWord{font-family:'Arial Black',Arial,sans-serif;text-shadow:0 2px 0 #fff,0 5px 9px #000a}
+.miniBoard{border:4px solid #ffd740;box-shadow:0 18px 28px #000c,inset 0 0 0 3px #ffffff}
+.pawns svg{width:62px;height:78px;filter:drop-shadow(0 8px 7px #000b);animation:floaty 3s ease-in-out infinite}
+.pawns svg:nth-child(2){animation-delay:.4s}.pawns svg:nth-child(3){animation-delay:.8s}.pawns svg:nth-child(4){animation-delay:1.2s}
+.diceArt{background:linear-gradient(145deg,#ffffff,#dfe8f5 60%,#b9c8e2);border:2px solid #fff;box-shadow:0 12px 20px #000b,inset 0 3px 5px #ffffff,inset 0 -5px 8px #8fa6c866;animation:floaty 2.2s ease-in-out infinite}
+.diceArt i{background:radial-gradient(circle at 35% 30%,#5a5a5a,#111);box-shadow:inset 0 1px 2px #000}
+.modeCard{background:linear-gradient(180deg,#7cc7ff,#1c74d8 52%,#ffb300 53%,#ff8f00);border:3px solid #ffe9a8;box-shadow:0 8px 0 #5c3200,0 15px 24px #000b,inset 0 2px 4px #ffffffbb,inset 0 -6px 9px #8a4b0055}
+.modeCard .art{height:80px}
+.modeCard .art svg{width:76px;height:76px;filter:drop-shadow(0 6px 6px #000a)}
+.modeCard b{font-family:'Arial Black',Arial,sans-serif;text-shadow:0 2px 0 #8a4b00,0 4px 7px #0007}
+.claim{background:linear-gradient(180deg,#fff0a8,#ffc107 55%,#ff8f00);border:3px solid #fff8d6;box-shadow:0 8px 0 #7a3b00,0 14px 22px #000a,inset 0 2px 4px #ffffff}
+.tourney{font-family:'Arial Black',Arial,sans-serif}
+.bottomNav{background:linear-gradient(180deg,#2b74dd,#0b2c68);border-top:3px solid #ffd740;box-shadow:0 -6px 18px #000a}
+.bottomNav button{box-shadow:none;border:0}
+.panelScreen{background:linear-gradient(180deg,#2b7de0,#0d47a1 55%,#072c6b);border-top:5px solid #ffd740;border-bottom:5px solid #ffd740;box-shadow:0 16px 32px #000c,inset 0 2px 4px #ffffff55}
+.panelTitle{font-family:'Arial Black',Arial,sans-serif;text-shadow:0 3px 0 #7a3b00,0 6px 12px #000a}
+.gameBtn,.playBtn{background:linear-gradient(180deg,#4da3ff,#1565d8 55%,#0d47a1);border:3px solid #ffd740;box-shadow:0 7px 0 #06265f,0 12px 20px #000a,inset 0 2px 4px #ffffff88}
+.gameBtn.quick{background:linear-gradient(180deg,#8ee08a,#43a047 55%,#2e7d32)}
+.gameIcon{background:linear-gradient(180deg,#4da3ff,#0d47a1);box-shadow:0 7px 0 #06265f,inset 0 2px 4px #ffffff88}
+.themeCard{background:linear-gradient(180deg,#ffffff,#dbeafe);box-shadow:0 18px 36px #000c,inset 0 2px 4px #ffffff}
+.tokenChoice{background:radial-gradient(circle at 35% 28%,#ffffff,#bcd9ff 65%,#7fb2f0);box-shadow:0 6px 0 #06265f,0 10px 16px #0009,inset 0 2px 4px #ffffff}
+#boardBox{border:5px solid #ffd740;border-radius:18px;box-shadow:0 18px 38px #000d,0 0 0 4px #8a4b00,inset 0 0 24px #0003}
+.cell{border:.5px solid #b6c2d4;background:linear-gradient(145deg,#ffffff,#eef2f8)}
+.yard{box-shadow:inset 0 0 0 3px #ffffff55,inset 0 -14px 24px #0005,inset 0 10px 18px #ffffff44}
+.yard .inner{background:linear-gradient(145deg,#ffffff,#e6edf7);border-radius:16%;box-shadow:inset 0 3px 8px #0003,0 4px 10px #0004}
+#centerHome{box-shadow:inset 0 0 18px #0005}
+.token{width:6.2%;height:6.2%;border:3px solid #fff;box-shadow:0 5px 8px #000b,inset 0 3px 5px #ffffffcc,inset 0 -4px 6px #0006;transition:left .16s ease,top .16s ease}
+.token::before{content:'';position:absolute;left:14%;top:8%;width:38%;height:30%;background:radial-gradient(ellipse,#ffffffee,transparent 70%);border-radius:50%}
+.token::after{background:radial-gradient(circle at 35% 30%,#ffffff,#dbe4f0);box-shadow:inset 0 1px 3px #0005}
+.token.movable{animation:hop .42s ease-in-out infinite alternate;filter:drop-shadow(0 0 7px #ffd740)}
+@keyframes hop{from{margin-top:0}to{margin-top:-11px}}
+.diceBox{border:3px solid #ffd740;box-shadow:0 8px 16px #000b,inset 0 2px 4px #ffffff66}
+.diceBox .diceSq{background:linear-gradient(145deg,#fff5f5,#ffd9e2 60%,#f3a9bf);box-shadow:inset 0 3px 6px #ffffff,inset 0 -5px 8px #c2185b33}
+.diceBox .pip.on{background:radial-gradient(circle at 35% 30%,#555,#000);box-shadow:inset 0 1px 2px #000,0 1px 1px #ffffff88;animation:pipPop .3s ease}
+@keyframes pipPop{from{transform:scale(.3)}to{transform:scale(1)}}
+.diceBox.active{animation:diceGlow 1s ease-in-out infinite alternate}
+@keyframes diceGlow{from{box-shadow:0 0 10px #ffd740}to{box-shadow:0 0 26px #ffd740}}
+.teamBadge{box-shadow:0 5px 10px #000a,inset 0 2px 4px #ffffff99}
+.nameRow input{box-shadow:inset 0 2px 5px #0003,0 4px 9px #0007}
 </style></head><body><div class="wrap">
 <div class="topbar"><div class="avatar">👤</div><button class="iconbtn" onclick="show('settings')" aria-label="Settings">⚙️</button><button class="iconbtn" onclick="toast('No new mail')" aria-label="Mail">✉️</button><div class="pillbar">💎 50 <span class="plus">+</span></div><div class="pillbar">🪙 3,750 <span class="plus">+</span></div></div>
 
 <div id="menu">
- <div class="logo"><div class="crown">👑</div><div class="kingWord">KING</div>
+ <div class="logo"><div class="crown"><svg viewBox="0 0 100 62"><path d="M8 52 L4 16 L30 34 L50 8 L70 34 L96 16 L92 52 Z" fill="#ffc107" stroke="#ff8f00" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#e53935" stroke="#fff" stroke-width="2"/><circle cx="24" cy="44" r="5" fill="#1e88e5"/><circle cx="76" cy="44" r="5" fill="#43a047"/><rect x="8" y="52" width="84" height="7" rx="3" fill="#ff8f00"/></svg></div><div class="kingWord">KING</div>
   <div class="logoText"><span style="color:#1e88e5;border-color:#1e88e5">L</span><span style="color:#e53935;border-color:#e53935">U</span><span style="color:#43a047;border-color:#43a047">D</span><span style="color:#f9a825;border-color:#f9a825">O</span></div>
   <div class="kingWord">KING 2</div>
   <div class="miniBoard"><i style="background:#e53935"></i><i style="background:#fff"></i><i style="background:#43a047"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fdd835"></i><i style="background:#fff"></i><i style="background:#1e88e5"></i></div>
-  <div class="pawns"><span style="color:#29b6f6">♟</span><span style="color:#ef5350">♟</span><span style="color:#66bb6a">♟</span><span style="color:#ffee58">♟</span></div>
+  <div class="pawns"><svg viewBox="0 0 60 76"><defs><linearGradient id="g29b6f6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#29b6f6"/><stop offset="1" stop-color="#0277bd"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#g29b6f6)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="gef5350" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ef5350"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#gef5350)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="g66bb6a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#66bb6a"/><stop offset="1" stop-color="#2e7d32"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#g66bb6a)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="gffee58" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffee58"/><stop offset="1" stop-color="#f9a825"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#gffee58)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg></div>
   <div class="diceArt"><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i></div>
  </div>
  <div class="cards">
-  <button class="modeCard" onclick="toast('Online coming soon')"><div class="art">🌐</div><b>ONLINE</b></button>
-  <button class="modeCard" onclick="chooseMode('duo')"><div class="art">⚔️</div><b>TEAM UP</b></button>
-  <button class="modeCard" onclick="toast('Friends coming soon')"><div class="art">❤️</div><b>FRIENDS</b></button>
+  <button class="modeCard" onclick="toast('Online coming soon')"><div class="art"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="#29b6f6" stroke="#fff" stroke-width="3"/><path d="M18 34 q12-12 24-4 q-4 12-16 12 q-10 0-8-8 M42 52 q14-8 22 2 q-8 12-20 8 q-8-4-2-10" fill="#43a047"/><ellipse cx="40" cy="40" rx="13" ry="27" fill="none" stroke="#ffffffaa" stroke-width="2"/><path d="M13 40h54" stroke="#ffffffaa" stroke-width="2"/></svg></div><b>ONLINE</b></button>
+  <button class="modeCard" onclick="chooseMode('duo')"><div class="art"><svg viewBox="0 0 80 80"><path d="M40 6 l6 10 v26 l-6 8 -6-8 V16z" fill="#cfd8dc" stroke="#78909c" stroke-width="2"/><rect x="26" y="48" width="28" height="7" rx="3" fill="#ffb300"/><rect x="36" y="55" width="8" height="14" rx="3" fill="#8d5a2b"/><circle cx="18" cy="30" r="10" fill="#43a047" stroke="#fff" stroke-width="3"/><circle cx="62" cy="30" r="10" fill="#e53935" stroke="#fff" stroke-width="3"/></svg></div><b>TEAM UP</b></button>
+  <button class="modeCard" onclick="toast('Friends coming soon')"><div class="art"><svg viewBox="0 0 80 80"><path d="M40 66 C14 48 12 28 24 19 c8-6 16 0 16 7 c0-7 8-13 16-7 c12 9 10 29-16 47z" fill="#e53935" stroke="#fff" stroke-width="3"/><ellipse cx="29" cy="29" rx="6" ry="9" fill="#fff" opacity=".55" transform="rotate(-20 29 29)"/></svg></div><b>FRIENDS</b></button>
  </div>
  <div class="cards two">
-  <button class="modeCard" onclick="chooseMode('computer')"><div class="art">🤖</div><b>COMPUTER</b></button>
-  <button class="modeCard" onclick="chooseMode('single')"><div class="art">👥</div><b>PASS N PLAY</b></button>
+  <button class="modeCard" onclick="chooseMode('computer')"><div class="art"><svg viewBox="0 0 80 80"><rect x="18" y="24" width="44" height="38" rx="10" fill="#90caf9" stroke="#fff" stroke-width="3"/><circle cx="31" cy="41" r="5" fill="#0d47a1"/><circle cx="49" cy="41" r="5" fill="#0d47a1"/><rect x="30" y="52" width="20" height="5" rx="2" fill="#0d47a1"/><path d="M40 24 V12" stroke="#fff" stroke-width="4"/><circle cx="40" cy="10" r="5" fill="#ffd740"/></svg></div><b>COMPUTER</b></button>
+  <button class="modeCard" onclick="chooseMode('single')"><div class="art"><svg viewBox="0 0 80 80"><circle cx="24" cy="26" r="10" fill="#ffd54f" stroke="#fff" stroke-width="3"/><circle cx="56" cy="26" r="10" fill="#ffd54f" stroke="#fff" stroke-width="3"/><path d="M10 66 q4-22 14-22 q10 0 12 22z M44 66 q2-22 12-22 q10 0 14 22z" fill="#ffb300" stroke="#fff" stroke-width="3"/><rect x="34" y="48" width="14" height="14" rx="3" fill="#fff" transform="rotate(14 41 55)"/></svg></div><b>PASS N PLAY</b></button>
  </div>
  <div class="tourney">👑 TOURNAMENT</div>
  <button class="claim" onclick="toast('Season reward coming soon')">SEASON 29&nbsp; CLAIM</button>
