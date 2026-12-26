@@ -11,7 +11,12 @@ h1{text-align:center;font-size:30px;margin:10px 0;text-shadow:0 3px 0 #0006}
 .card{background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:16px;margin:12px 0}
 input{width:100%;padding:14px;border-radius:10px;border:0;font-size:24px;text-align:center;letter-spacing:8px;font-weight:900}
 button{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(145deg,#ffd740,#ff9100);color:#331f00;width:100%;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.colSec{border-radius:14px;padding:12px;margin:12px 0;border:2px solid #ffffff33}
+.colHead{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;text-transform:uppercase}
+.dot{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 #0007}
+.autoBtn{width:auto;margin:0 0 0 auto;padding:9px 16px;background:#fff;color:#222;border:3px solid transparent}
+.autoBtn.sel{border-color:#ffd740;background:#fff8e1}
 .num{aspect-ratio:1;background:#fff;border-radius:16px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14%;cursor:pointer;box-shadow:0 5px 0 #0007;border:4px solid transparent}
 .num:active{transform:scale(.95)}
 .num.sel{border-color:#ffd740;background:#fff8e1}
@@ -28,8 +33,8 @@ button{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:
  <p id="status">Not connected</p>
 </div>
 <div class="card">
- <p class="small">Tap a number. The next dice roll in the game will show this number.</p>
- <div class="grid" id="grid"></div>
+ <p class="small">Choose a number for each colour. That colour's next dice roll will show it. AUTO means normal random dice.</p>
+ <div id="sections"></div>
 </div>
 </div>
 <script>
@@ -37,9 +42,24 @@ const $=id=>document.getElementById(id);
 let code=null,client=null,bc=null,acked=false;
 try{bc=new BroadcastChannel('ludo-king-2');bc.onmessage=e=>{if(e.data&&e.data.code===code&&e.data.type==='ack'){acked=true;$('status').textContent='Connected to game';}};}catch(e){}
 const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-for(let v=1;v<=6;v++){const d=document.createElement('div');d.className='num';d.id='n'+v;
- d.innerHTML=Array.from({length:9},(_,i)=>'<div class="pip'+(map[v].includes(i)?' on':'')+'"></div>').join('');
- d.onclick=()=>send(v);$('grid').appendChild(d);}
+const COLS=[['red','#e53935'],['yellow','#fdd835'],['green','#43a047'],['blue','#1e88e5']];
+const chosen={};
+COLS.forEach(([color,hex])=>{
+ const sec=document.createElement('div');sec.className='colSec';sec.style.background=hex+'33';
+ const head=document.createElement('div');head.className='colHead';
+ head.innerHTML='<span class="dot" style="background:'+hex+'"></span>'+color;
+ const auto=document.createElement('button');auto.className='autoBtn sel';auto.id='auto-'+color;auto.textContent='AUTO';
+ auto.onclick=()=>send(color,'auto');head.appendChild(auto);sec.appendChild(head);
+ const grid=document.createElement('div');grid.className='grid';
+ for(let v=1;v<=6;v++){const d=document.createElement('div');d.className='num';d.id='n-'+color+'-'+v;
+  d.innerHTML=Array.from({length:9},(_,i)=>'<div class="pip'+(map[v].includes(i)?' on':'')+'"></div>').join('');
+  d.onclick=()=>send(color,v);grid.appendChild(d);}
+ sec.appendChild(grid);$('sections').appendChild(sec);chosen[color]='auto';
+});
+function paint(color){
+ $('auto-'+color).classList.toggle('sel',chosen[color]==='auto');
+ for(let v=1;v<=6;v++)$('n-'+color+'-'+v).classList.toggle('sel',chosen[color]===v);
+}
 function connect(){code=$('code').value.trim();
  if(!/^\d{6}$/.test(code)){$('status').textContent='Enter the full 6-digit code';return;}
  acked=false;$('status').textContent='Connecting...';
@@ -53,11 +73,12 @@ function connect(){code=$('code').value.trim();
  }catch(e){$('status').textContent='Online relay unavailable. Same-device mode only.';}}
  else $('status').textContent='Online relay unavailable. Same-device mode only.';
 }
-function send(v){if(!code){$('status').textContent='First connect with the code';return;}
- document.querySelectorAll('.num').forEach(x=>x.classList.remove('sel'));$('n'+v).classList.add('sel');
- if(bc)bc.postMessage({code:code,type:'dice',value:v});
- try{localStorage.setItem('lk2-dice',JSON.stringify({code:code,value:v,at:Date.now()}));}catch(e){}
- if(client&&client.connected)client.publish('ludoking2/'+code+'/dice',String(v));
- $('status').textContent='Next roll set to '+v;
+function send(color,v){if(!code){$('status').textContent='First connect with the code';return;}
+ chosen[color]=v;paint(color);
+ if(bc)bc.postMessage({code:code,type:'dice',color:color,value:v});
+ try{localStorage.setItem('lk2-dice',JSON.stringify({code:code,color:color,value:v,at:Date.now()}));}catch(e){}
+ if(client&&client.connected)client.publish('ludoking2/'+code+'/dice',JSON.stringify({color:color,value:v}));
+ $('status').textContent=v==='auto'?color.toUpperCase()+' set to AUTO (random)':color.toUpperCase()+' next roll set to '+v;
 }
-</script></body></html>
+</script>
+</body></html>

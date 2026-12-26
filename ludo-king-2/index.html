@@ -95,10 +95,10 @@ const PATH=[];
 })();
 const HOME={red:[[1,7],[2,7],[3,7],[4,7],[5,7]],green:[[7,1],[7,2],[7,3],[7,4],[7,5]],yellow:[[13,7],[12,7],[11,7],[10,7],[9,7]],blue:[[7,13],[7,12],[7,11],[7,10],[7,9]]};
 const BASE={red:[[1.7,1.7],[3.7,1.7],[1.7,3.7],[3.7,3.7]],green:[[10.7,1.7],[12.7,1.7],[10.7,3.7],[12.7,3.7]],yellow:[[10.7,10.7],[12.7,10.7],[10.7,12.7],[12.7,12.7]],blue:[[1.7,10.7],[3.7,10.7],[1.7,12.7],[3.7,12.7]]};
-let state=null,pendingDice=null,pairCode=null,mqttClient=null,bc=null;
-try{bc=new BroadcastChannel('ludo-king-2');bc.onmessage=e=>{const d=e.data||{};if(d.code===pairCode&&d.type==='dice')setPending(d.value);if(d.code===pairCode&&d.type==='hello'){$('pairStatus').textContent='Controller connected (same device)';bc.postMessage({code:pairCode,type:'ack'});}}}catch(e){}
-addEventListener('storage',e=>{if(e.key==='lk2-dice'){try{const d=JSON.parse(e.newValue);if(d.code===pairCode)setPending(d.value);}catch(err){}}});
-function setPending(v){v=+v;if(v>=1&&v<=6){pendingDice=v;}}
+let state=null,pendingByColor={},pairCode=null,mqttClient=null,bc=null;
+try{bc=new BroadcastChannel('ludo-king-2');bc.onmessage=e=>{const d=e.data||{};if(d.code===pairCode&&d.type==='dice')setPending(d.color,d.value);if(d.code===pairCode&&d.type==='hello'){$('pairStatus').textContent='Controller connected (same device)';bc.postMessage({code:pairCode,type:'ack'});}}}catch(e){}
+addEventListener('storage',e=>{if(e.key==='lk2-dice'){try{const d=JSON.parse(e.newValue);if(d.code===pairCode)setPending(d.color,d.value);}catch(err){}}});
+function setPending(color,v){if(!COLORS.includes(color))return;if(v==='auto'||+v===0){delete pendingByColor[color];return;}v=+v;if(v>=1&&v<=6)pendingByColor[color]=v;}
 function show(id){['login','menu','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function doLogin(){const n=$('name').value.trim()||'Player';localStorage.setItem('lk2-name',n);$('hello').textContent='Hello, '+n;show('menu');}
 $('name').value=localStorage.getItem('lk2-name')||'';
@@ -111,7 +111,7 @@ function genCode(){const saved=localStorage.getItem('lk2-code');if(saved){pairCo
  if(window.mqtt){try{if(mqttClient)mqttClient.end(true);
   mqttClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:8000});
   mqttClient.on('connect',()=>{mqttClient.subscribe('ludoking2/'+pairCode+'/dice');mqttClient.subscribe('ludoking2/'+pairCode+'/hello');$('pairStatus').textContent='Code ready. Enter it in the controller.';});
-  mqttClient.on('message',(t,m)=>{const s=m.toString();if(t.endsWith('/dice'))setPending(s);if(t.endsWith('/hello')){$('pairStatus').textContent='Controller connected';mqttClient.publish('ludoking2/'+pairCode+'/ack','ok');}});
+  mqttClient.on('message',(t,m)=>{const s=m.toString();if(t.endsWith('/dice')){try{const d=JSON.parse(s);setPending(d.color,d.value);}catch(e){}}if(t.endsWith('/hello')){$('pairStatus').textContent='Controller connected';mqttClient.publish('ludoking2/'+pairCode+'/ack','ok');}});
   mqttClient.on('error',()=>{$('pairStatus').textContent='Online relay unavailable. Same-device controller still works.';});
  }catch(e){$('pairStatus').textContent='Online relay unavailable. Same-device controller still works.';}}
  else $('pairStatus').textContent='Online relay unavailable. Same-device controller still works.';
@@ -167,7 +167,7 @@ function rollDice(){if(!state||state.moving||state.over||state.dice!==null)retur
  if(cur().type==='bot')return;
  doRoll();}
 function doRoll(){let n=0;const iv=setInterval(()=>{drawDice(1+Math.floor(Math.random()*6));if(++n>7){clearInterval(iv);
-  const v=pendingDice||(1+Math.floor(Math.random()*6));pendingDice=null;state.dice=v;drawDice(v);
+  const pc=cur().color;const v=pendingByColor[pc]||(1+Math.floor(Math.random()*6));delete pendingByColor[pc];state.dice=v;drawDice(v);
   const moves=legalMoves(cur(),v);
   if(!moves.length){msg(cur().color+' rolled '+v+' — no move');setTimeout(()=>endTurn(false),800);return;}
   msg(cur().color+' rolled '+v+'. Tap a glowing token.');
