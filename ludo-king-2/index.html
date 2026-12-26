@@ -81,6 +81,44 @@ body{background:#123a8f;background-image:radial-gradient(circle at 20% 10%,#2b63
 .selectedBtn{background:#35c759;color:#fff;width:100%}
 .nextBtn{display:block;width:min(300px,85%);margin:18px auto;font-size:22px}
 .backBtn{position:fixed;left:16px;bottom:96px;width:58px;height:58px;border-radius:50%;font-size:26px;z-index:40}
+
+/* SELECT / CHOOSE screens */
+.panelScreen{margin:14px -2px;background:linear-gradient(#1d6fe0,#0a3d91 60%,#072c6b);border-top:4px solid #ffd740;border-bottom:4px solid #ffd740;box-shadow:0 12px 28px #000a;padding:16px 14px 20px;text-align:center}
+.panelTitle{font-size:30px;font-weight:1000;color:#ffd740;letter-spacing:1px;text-shadow:0 3px 0 #7a3b00;margin:4px 0 14px}
+.tokenRow{display:flex;align-items:center;justify-content:center;gap:10px}
+.tokenChoice{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bcd9ff);color:#123;font-size:32px;position:relative;padding:0;box-shadow:0 5px 0 #06265f}
+.tokenChoice.sel{outline:4px solid #35c759}
+.tokenChoice .chk{position:absolute;top:-8px;left:-4px;background:#35c759;color:#fff;border-radius:6px;font-size:16px;padding:1px 5px}
+.tokenChoice .lock{position:absolute;top:-6px;right:-4px;font-size:18px}
+.gameOpt{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px auto;max-width:420px}
+.gameIcon{width:78px;height:78px;flex:none;border:3px solid #ffd740;border-radius:16px;background:linear-gradient(#2f7de1,#0d47a1);display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;box-shadow:0 6px 0 #06265f}
+.gameBtn{flex:1;max-width:280px;border-radius:999px;font-size:21px;padding:14px 10px;background:linear-gradient(#2f7de1,#0d47a1);color:#fff;border:3px solid #ffd740;box-shadow:0 6px 0 #06265f;position:relative}
+.gameBtn.quick{background:linear-gradient(#66bb6a,#2e7d32)}
+.gameBtn.sel:before{content:'✓';position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#ffd740;color:#7a2d00;display:flex;align-items:center;justify-content:center;font-weight:1000}
+.gameBtn small{display:block;font-size:13px;font-weight:800}
+.teamTag{display:inline-block;border-radius:50%;width:74px;height:74px;line-height:1.05;padding-top:16px;font-weight:1000;color:#fff;box-shadow:0 6px 14px #0008;border:3px solid #ffffff88}
+.nameRow{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px auto;max-width:440px}
+.nameRow .pin{font-size:30px;text-shadow:0 3px 6px #0009}
+.nameRow input{flex:1;margin:0;text-align:center;font-weight:900;color:#123;background:#fff;border:3px dashed #c62828;border-radius:14px}
+.nameRow .diceIco{font-size:30px}
+.vsBadge{width:58px;height:58px;border-radius:50%;background:#0d47a1;border:4px solid #ffd740;color:#fff;font-weight:1000;font-size:22px;display:flex;align-items:center;justify-content:center;margin:8px auto;box-shadow:0 6px 14px #0009}
+.fkRow{display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:1000;margin:16px 0 6px;cursor:pointer}
+.fkRow input{width:34px;height:34px;accent-color:#ffd740;margin:0}
+.playBtn{display:block;width:min(320px,88%);margin:12px auto;font-size:24px;background:linear-gradient(#2f7de1,#0d47a1);color:#fff;border:3px solid #ffd740;border-radius:18px;box-shadow:0 7px 0 #06265f}
+.playBtn small{display:block;font-size:15px}
+
+/* BOARD screen reference style */
+.diceRow{display:flex;justify-content:space-between;margin:10px 2px}
+.diceBox{display:flex;align-items:stretch;border:3px solid #ffd740;border-radius:14px;overflow:hidden;background:#0d47a1;box-shadow:0 6px 14px #0009;cursor:pointer;position:relative}
+.diceBox .pinSide{width:52px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(#2f7de1,#0d47a1)}
+.diceBox .diceSq{width:64px;height:64px;background:linear-gradient(#ffe3e3,#f8bbd0);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px}
+.diceBox.active{outline:4px solid #fff;box-shadow:0 0 22px #ffd740}
+.diceBox.active:after{content:'◀';position:absolute;right:-30px;top:50%;transform:translateY(-50%);color:#ffb300;font-size:30px;text-shadow:0 2px 0 #7a3b00}
+.diceBox.right.active:after{content:'▶';right:auto;left:-30px}
+.yardLabel{position:absolute;color:#fff;font-weight:1000;text-shadow:0 2px 3px #0009;z-index:6;font-size:clamp(13px,3.6vw,19px);white-space:nowrap}
+.teamBadge{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:1000;display:flex;align-items:center;justify-content:center;z-index:7;box-shadow:0 3px 8px #0009}
+.token{border:3px solid #fff}
+.token::after{inset:22%;border:2px solid #0003}
 </style></head><body><div class="wrap">
 <div class="topbar"><div class="avatar">👤</div><button class="iconbtn" onclick="show('settings')" aria-label="Settings">⚙️</button><button class="iconbtn" onclick="toast('No new mail')" aria-label="Mail">✉️</button><div class="pillbar">💎 50 <span class="plus">+</span></div><div class="pillbar">🪙 3,750 <span class="plus">+</span></div></div>
 
@@ -114,8 +152,43 @@ body{background:#123a8f;background-image:radial-gradient(circle at 20% 10%,#2b63
    <button class="selectedBtn">✓ Selected</button></div>
   <button class="arrowBtn" onclick="toast('More themes coming soon')">›</button></div>
  <p class="small" style="font-weight:900;letter-spacing:1px">PLAY WITH DEFAULT</p>
- <button class="nextBtn" onclick="startGame()">Next ›</button>
+ <button class="nextBtn" onclick="show('select')">Next</button>
  <button class="backBtn" onclick="show('menu')" aria-label="Back">‹</button>
+</div>
+
+
+<div id="select" class="hidden">
+ <div class="panelScreen">
+  <div class="panelTitle">SELECT TOKEN</div>
+  <div class="tokenRow">
+   <button class="arrowBtn" onclick="toast('More tokens coming soon')">‹</button>
+   <button class="tokenChoice sel" data-token="0" onclick="pickToken(0,this)"><span class="chk">✓</span>📍</button>
+   <button class="tokenChoice" data-token="1" onclick="pickToken(1,this)">⭐</button>
+   <button class="tokenChoice" onclick="toast('Locked token')"><span class="lock">🔒</span>🔨</button>
+   <button class="tokenChoice" onclick="toast('Locked token')"><span class="lock">🔒</span>☂️</button>
+   <button class="tokenChoice" onclick="toast('Locked token')"><span class="lock">🔒</span>🕶️</button>
+   <button class="arrowBtn" onclick="toast('More tokens coming soon')">›</button>
+  </div>
+ </div>
+ <div class="panelScreen">
+  <div class="panelTitle">SELECT GAME</div>
+  <div class="gameOpt"><div class="gameIcon">👥<br>VS</div><button class="gameBtn" id="opt-classic" onclick="pickGame('classic')">Classic</button></div>
+  <div class="gameOpt"><div class="gameIcon">👥VS👥</div><button class="gameBtn" id="opt-teamup" onclick="pickGame('teamup')"><small>Classic</small>Team Up</button></div>
+  <div class="gameOpt"><div class="gameIcon">👥🔄</div><button class="gameBtn quick" id="opt-quick" onclick="pickGame('quick')">QUICK</button></div>
+ </div>
+ <button class="nextBtn" onclick="openChoose()">Next</button>
+ <button class="backBtn" onclick="show('theme')" aria-label="Back">‹</button>
+</div>
+
+<div id="choose" class="hidden">
+ <div class="panelScreen">
+  <div class="panelTitle">CHOOSE COLOR AND NAME</div>
+  <div id="chooseRows"></div>
+  <label class="fkRow"><input type="checkbox" id="friendlyKill"> Friendly Kill</label>
+ </div>
+ <button class="playBtn" onclick="startGame(false)">Play</button>
+ <button class="playBtn" onclick="startGame(true)">Play<small>- One Token Out -</small></button>
+ <button class="backBtn" onclick="show('select')" aria-label="Back">‹</button>
 </div>
 
 <div id="settings" class="card hidden">
@@ -128,8 +201,10 @@ body{background:#123a8f;background-image:radial-gradient(circle at 20% 10%,#2b63
 </div>
 
 <div id="game" class="hidden">
- <div id="hud"><div id="turn"></div><div id="dice" onclick="rollDice()"></div></div>
- <div id="boardBox"><div id="grid"></div><div id="centerHome"></div><div id="tokens"></div></div>
+ <div id="hud"><div id="turn"></div></div>
+ <div class="diceRow"><div class="diceBox " id="box-red" onclick="rollDice()"><div class="pinSide" style="color:#e53935">📍</div><div class="diceSq" id="dice-red"></div></div><div class="diceBox right" id="box-green" onclick="rollDice()"><div class="diceSq" id="dice-green"></div><div class="pinSide" style="color:#43a047">📍</div></div></div>
+ <div id="boardBox"><div id="grid"></div><div id="centerHome"></div><div id="yardLabels"></div><div id="tokens"></div></div>
+ <div class="diceRow"><div class="diceBox " id="box-blue" onclick="rollDice()"><div class="pinSide" style="color:#29b6f6">📍</div><div class="diceSq" id="dice-blue"></div></div><div class="diceBox right" id="box-yellow" onclick="rollDice()"><div class="diceSq" id="dice-yellow"></div><div class="pinSide" style="color:#fdd835">📍</div></div></div>
  <p id="msg">Tap the dice to roll</p>
  <div class="row"><button onclick="rollDice()">ROLL DICE</button><button class="alt" onclick="show('menu')">EXIT</button></div>
 </div>
@@ -163,12 +238,20 @@ let state=null,pendingByColor={},pairCode=null,mqttClient=null,bc=null;
 try{bc=new BroadcastChannel('ludo-king-2');bc.onmessage=e=>{const d=e.data||{};if(d.code===pairCode&&d.type==='dice')setPending(d.color,d.value);if(d.code===pairCode&&d.type==='hello'){$('pairStatus').textContent='Controller connected (same device)';bc.postMessage({code:pairCode,type:'ack'});}}}catch(e){}
 addEventListener('storage',e=>{if(e.key==='lk2-dice'){try{const d=JSON.parse(e.newValue);if(d.code===pairCode)setPending(d.color,d.value);}catch(err){}}});
 function setPending(color,v){if(!COLORS.includes(color))return;if(v==='auto'||+v===0){delete pendingByColor[color];return;}v=+v;if(v>=1&&v<=6)pendingByColor[color]=v;}
-function show(id){['menu','theme','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0);}
+function show(id){['menu','theme','select','choose','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0);}
 let toastTimer=null;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',2200);}
-function chooseMode(m){if(m==='computer'){$('mode').value='single';COLORS.forEach((c,i)=>$('pt-'+c).value=i===0?'human':'bot');}
+function chooseMode(m){entryMode=m;pickGame(m==='duo'?'teamup':'classic');if(m==='computer'){$('mode').value='single';COLORS.forEach((c,i)=>$('pt-'+c).value=i===0?'human':'bot');}
  else if(m==='duo'){$('mode').value='duo';COLORS.forEach(c=>$('pt-'+c).value='human');}
  else{$('mode').value='single';COLORS.forEach(c=>$('pt-'+c).value='human');}
  show('theme');}
+let entryMode='single',selectedGame='classic',selectedToken=0;
+function pickToken(i,el){selectedToken=i;document.querySelectorAll('.tokenChoice').forEach(b=>{b.classList.remove('sel');const c=b.querySelector('.chk');if(c)c.remove();});el.classList.add('sel');el.insertAdjacentHTML('afterbegin','<span class="chk">✓</span>');}
+function pickGame(g){selectedGame=g;['classic','teamup','quick'].forEach(x=>$('opt-'+x).classList.toggle('sel',x===g));}
+function nameRow(color,def){return '<div class="nameRow"><span class="pin" style="color:'+HEX[color]+'">📍</span><input id="name-'+color+'" value="'+def+'" maxlength="14"><span class="diceIco">🎲</span></div>';}
+function openChoose(){const r=$('chooseRows');
+ if(selectedGame==='teamup'){r.innerHTML='<div class="teamTag" style="background:#039be5">TEAM<br>A</div>'+nameRow('blue','Player 1')+nameRow('green','Player 3')+'<div class="vsBadge">VS</div><div class="teamTag" style="background:#e53935">TEAM<br>B</div>'+nameRow('red','Player 2')+nameRow('yellow','Player 4');}
+ else{r.innerHTML=nameRow('red','Player 1')+nameRow('green','Player 2')+nameRow('yellow','Player 3')+nameRow('blue','Player 4');}
+ show('choose');}
 if(localStorage.getItem('lk2-code')){window.addEventListener('load',()=>setTimeout(genCode,300));}
 COLORS.forEach((c,i)=>{const d=document.createElement('div');d.className='playerRow';
  d.innerHTML='<div class="dot" style="background:'+HEX[c]+'"></div><b style="flex:1;text-transform:capitalize">'+c+'</b><select id="pt-'+c+'"><option value="human">Human</option><option value="bot"'+(i>0?' selected':'')+'>Bot</option></select>';
@@ -199,14 +282,19 @@ function buildBoard(){const g=$('grid');g.innerHTML='';
   y.innerHTML='<div class="inner"></div>';$('boardBox').insertBefore(y,$('centerHome'));});
 }
 buildBoard();
-function startGame(){state={mode:$('mode').value,turn:0,dice:null,moving:false,over:false,
- players:COLORS.map(c=>({color:c,type:$('pt-'+c).value,tokens:[-1,-1,-1,-1]}))};
+function startGame(oneTokenOut){const duo=selectedGame==='teamup';
+ state={mode:duo?'duo':'single',turn:0,dice:null,moving:false,over:false,
+ friendlyKill:$('friendlyKill')?$('friendlyKill').checked:false,
+ players:COLORS.map((c,i)=>({color:c,name:($('name-'+c)&&$('name-'+c).value.trim())||('Player '+(i+1)),
+  type:(entryMode==='computer'&&!duo&&i>0)?'bot':'human',
+  tokens:(oneTokenOut||selectedGame==='quick')?[0,-1,-1,-1]:[-1,-1,-1,-1]}))};
  show('game');drawDice(6);render();msg('Tap the dice to roll');maybeBot();}
 function cur(){return state.players[state.turn];}
-function teamOf(c){return (c==='red'||c==='yellow')?0:1;}
+function teamOf(c){return (c==='blue'||c==='green')?0:1;}
 function msg(t){$('msg').textContent=t;}
 function drawDice(v){const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
- $('dice').innerHTML=Array.from({length:9},(_,i)=>'<div class="pip'+(map[v].includes(i)?' on':'')+'"></div>').join('');}
+ const html=Array.from({length:9},(_,i)=>'<div class="pip'+(map[v].includes(i)?' on':'')+'"></div>').join('');
+ COLORS.forEach(c=>{const el=$('dice-'+c);if(el)el.innerHTML=(state&&cur().color===c)?html:'';const b=$('box-'+c);if(b)b.classList.toggle('active',!!state&&cur().color===c);});}
 function posOf(p,ti){const t=p.tokens[ti];
  if(t<0)return BASE[p.color][ti];
  if(t>=56)return [7,7];
@@ -225,7 +313,13 @@ function render(movable=[]){const box=$('tokens');box.innerHTML='';
   if(total>1){d.style.width='4.2%';d.style.height='4.2%';}
   d.onclick=()=>{if(movable.includes(ti)&&pi===state.turn)moveToken(ti);};
   box.appendChild(d);}));
- $('turn').innerHTML='<span style="color:'+HEX[cur().color]+'">●</span> '+cur().color.toUpperCase()+' turn'+(state.mode==='duo'?' (Team '+(teamOf(cur().color)+1)+')':'');
+ const yl=$('yardLabels');if(yl){const nm=c=>{const p=state.players.find(x=>x.color===c);return p?p.name:c;};
+  yl.innerHTML='<div class="yardLabel" style="left:2px;top:20%;transform:rotate(-90deg);transform-origin:left center">'+nm('red')+'</div>'
+  +'<div class="yardLabel" style="right:8px;top:4px">'+nm('green')+'</div>'
+  +'<div class="yardLabel" style="left:8px;bottom:4px">'+nm('blue')+'</div>'
+  +'<div class="yardLabel" style="right:2px;bottom:20%;transform:rotate(90deg);transform-origin:right center">'+nm('yellow')+'</div>'
+  +(state.mode==='duo'?'<div class="teamBadge" style="background:#fdd835;color:#7a2d00;left:37%;top:37%">B</div><div class="teamBadge" style="background:#1e88e5;right:37%;top:37%">A</div><div class="teamBadge" style="background:#43a047;left:37%;bottom:37%">A</div><div class="teamBadge" style="background:#e53935;right:37%;bottom:37%">B</div>':'');}
+ $('turn').innerHTML='<span style="color:'+HEX[cur().color]+'">●</span> '+cur().name+' ('+cur().color.toUpperCase()+') turn'+(state.mode==='duo'?' (Team '+(teamOf(cur().color)+1)+')':'');
 }
 function legalMoves(p,dice){const out=[];
  p.tokens.forEach((t,ti)=>{if(t<0){if(dice===6)out.push(ti);}else if(t+dice<=56)out.push(ti);});
@@ -246,7 +340,7 @@ function botPick(moves){const p=cur(),dice=state.dice;let best=moves[0],bs=-1;
   if(t<0)s+=5;const nt=t<0?0:t+dice;
   if(nt===56)s+=8;if(nt>=51)s+=3;
   if(nt<=50){const g=(OFFSET[p.color]+nt)%52;if(SAFE.has(g))s+=2;
-   state.players.forEach(op=>{if(op!==p&&!(state.mode==='duo'&&teamOf(op.color)===teamOf(p.color)))
+   state.players.forEach(op=>{if(op!==p&&!(state.mode==='duo'&&!state.friendlyKill&&teamOf(op.color)===teamOf(p.color)))
     op.tokens.forEach(ot=>{if(ot>=0&&ot<=50&&(OFFSET[op.color]+ot)%52===g)s+=10;});});}
   if(s>bs){bs=s;best=ti;}});
  return best;}
@@ -254,7 +348,7 @@ function moveToken(ti){if(state.moving||state.dice===null)return;state.moving=tr
  const p=cur(),dice=state.dice;let t=p.tokens[ti];
  const finish=()=>{let captured=false,reachedHome=false;
   if(t>=0&&t<=50){const g=(OFFSET[p.color]+t)%52;
-   if(!SAFE.has(g))state.players.forEach(op=>{if(op!==p&&!(state.mode==='duo'&&teamOf(op.color)===teamOf(p.color)))
+   if(!SAFE.has(g))state.players.forEach(op=>{if(op!==p&&!(state.mode==='duo'&&!state.friendlyKill&&teamOf(op.color)===teamOf(p.color)))
     op.tokens.forEach((ot,oi)=>{if(ot>=0&&ot<=50&&(OFFSET[op.color]+ot)%52===g){op.tokens[oi]=-1;captured=true;}});});}
   if(t===56)reachedHome=true;
   state.dice=null;state.moving=false;render();
