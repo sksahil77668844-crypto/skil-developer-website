@@ -176,15 +176,87 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b00,0 5px 10px #0
 @keyframes diceGlow{from{box-shadow:0 0 10px #ffd740}to{box-shadow:0 0 26px #ffd740}}
 .teamBadge{box-shadow:0 5px 10px #000a,inset 0 2px 4px #ffffff99}
 .nameRow input{box-shadow:inset 0 2px 5px #0003,0 4px 9px #0007}
+
+/* ===== QUALITY PASS 2 ===== */
+#menu{position:relative;padding-top:4px}
+.sideRail{position:absolute;top:6px;width:64px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:5;text-align:center}
+.sideRail.L{left:-4px}.sideRail.R{right:-4px}
+.sideIco{cursor:pointer;font-family:'Arial Black',Arial,sans-serif;line-height:1.05;filter:drop-shadow(0 4px 5px #000a)}
+.sideIco .big{display:block;font-size:21px;color:#ffd740;text-shadow:0 2px 0 #7a3b00,0 4px 8px #000a}
+.sideIco .sm{display:block;font-size:11px;color:#ffe082;text-shadow:0 2px 3px #000}
+.kingFree{color:#ff2d2d;font-size:19px;text-shadow:0 2px 0 #fff3,0 4px 8px #000a}
+.kingFree small{display:block;color:#ffd740;font-size:11px}
+.kBadge{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#6d4c2f,#3e2723 70%);border:3px solid #ffd740;color:#ffd740;font-size:26px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 6px 12px #000a,inset 0 2px 4px #ffffff66}
+.kBadge:before{content:'👑';position:absolute;top:-20px;font-size:20px}
+.liveBadge{background:linear-gradient(#fff,#ffe082);border:2px solid #ffd740;border-radius:8px;color:#c62828;font-size:11px;padding:3px 5px;box-shadow:0 5px 10px #0009}
+.liveBadge b{display:block;background:#e53935;color:#fff;border-radius:4px;padding:1px 4px}
+.freeBadge{font-size:30px}.freeBadge .sm{color:#ffd740;font-size:13px}
+.targetIco{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#e53935 19% 38%,#fff 39% 58%,#e53935 59% 78%,#fff 79%);border:3px solid #fff;box-shadow:0 6px 12px #000a}
+.helpBadge{width:46px;height:40px;background:linear-gradient(#ffe082,#ffb300);border:3px solid #7a3b00;border-radius:12px;color:#0d47a1;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 12px #000a}
+.catHouse{font-size:40px}
+.spinWheel{width:56px;height:56px;border-radius:50%;background:conic-gradient(#ffd740 0 12%,#1565d8 12% 25%,#ffd740 25% 37%,#1565d8 37% 50%,#ffd740 50% 62%,#1565d8 62% 75%,#ffd740 75% 87%,#1565d8 87%);border:4px solid #ffd740;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 14px #000a;animation:spinSlow 9s linear infinite}
+.spinWheel i{background:#fff3c4;color:#7a3b00;font-style:normal;font-size:10px;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.coinsPile{font-size:22px;letter-spacing:-6px}
+.freeAd{background:linear-gradient(#37474f,#102027);border:2px solid #ffd740;border-radius:9px;color:#fff;font-size:11px;padding:4px 6px;box-shadow:0 6px 12px #000a}
+.freeAd b{color:#ffd740;font-size:15px}
+.levelBar{position:absolute;left:6px;top:58px;width:86px;height:14px;background:#081f52;border:2px solid #ffd740;border-radius:999px;z-index:21}
+.levelBar:before{content:'★';position:absolute;left:-4px;top:-9px;color:#ffd740;font-size:22px;text-shadow:0 2px 3px #000}
+.levelBar i{display:block;height:100%;width:35%;background:linear-gradient(#ffe082,#ff8f00);border-radius:999px}
+.cartIco{font-size:26px;filter:drop-shadow(0 3px 4px #000a);cursor:pointer}
+.logo{margin:34px 58px 2px}
+.logoText{font-size:clamp(40px,11.5vw,64px)}
+.santaRow{display:flex;justify-content:center;gap:26px;margin-bottom:-52px;position:relative;z-index:4;font-size:34px;pointer-events:none}
+.santaRow span{filter:drop-shadow(0 4px 5px #000a)}
+.cards{margin:12px 2px 2px}
+.modeCard{position:relative;overflow:visible}
+.modeCard:before{content:'';position:absolute;left:-2px;right:-2px;top:-7px;height:20px;z-index:3;border-radius:50% 50% 46% 46%;background:radial-gradient(ellipse 34px 13px at 18% 8px,#fff 62%,transparent 63%),radial-gradient(ellipse 42px 15px at 50% 6px,#fff 62%,transparent 63%),radial-gradient(ellipse 34px 13px at 82% 8px,#fff 62%,transparent 63%);filter:drop-shadow(0 3px 2px #b3d9ff)}
+.modeCard:after{content:'';position:absolute;left:0;right:0;top:47%;height:9px;background:radial-gradient(ellipse 30px 7px at 22% 2px,#fff 60%,transparent 61%),radial-gradient(ellipse 38px 8px at 55% 1px,#fff 60%,transparent 61%),radial-gradient(ellipse 28px 7px at 85% 2px,#fff 60%,transparent 61%);z-index:2}
+.playerCounts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:5px 2px 8px;text-align:center;color:#69f0ae;font-weight:900;font-size:clamp(11px,3.2vw,15px);text-shadow:0 2px 3px #000}
+.playerCounts i{color:#35c759;font-style:normal}
+.cards.two{position:relative}
+.tourneyRow{display:flex;align-items:center;justify-content:center;gap:16px;margin:16px 0 6px}
+.tSide{width:72px;height:72px;border:4px solid #ffd740;border-radius:22px;background:radial-gradient(circle at 35% 28%,#2b74dd,#0b2c68);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 8px 16px #000a,inset 0 2px 5px #ffffff66;cursor:pointer}
+.tourney{margin:0;font-size:clamp(24px,6.5vw,34px);background:linear-gradient(#fff8d6,#ffd740 55%,#ff8f00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3b00) drop-shadow(0 6px 10px #0009)}
+.claimWrap{display:flex;align-items:center;justify-content:center;margin:8px auto 4px;width:min(400px,94%)}
+.seasonBadge{flex:none;width:82px;height:82px;margin-right:-16px;z-index:2;background:radial-gradient(circle at 35% 28%,#ba68c8,#6a1b9a 70%);border:4px solid #ffd740;border-radius:18px 18px 42px 42px;color:#fff;font-family:'Arial Black',Arial,sans-serif;text-align:center;padding-top:10px;box-shadow:0 8px 16px #000a}
+.seasonBadge small{display:block;background:#e040fb;font-size:11px;margin:0 -6px;padding:2px 0}
+.seasonBadge b{font-size:30px;color:#ffd740;text-shadow:0 2px 0 #7a3b00}
+.claim{flex:1;margin:0;font-family:'Arial Black',Arial,sans-serif;letter-spacing:1px}
+.homeBottom{display:flex;justify-content:space-between;align-items:flex-end;margin:10px 2px 0;min-height:96px}
+.bottomNav button{position:relative;font-family:'Arial Black',Arial,sans-serif;font-size:11px;padding:7px 2px 9px}
+.bottomNav span{font-size:27px;filter:drop-shadow(0 4px 5px #000a)}
+.bottomNav button.on{background:linear-gradient(#4da3ff,#1565d8);box-shadow:inset 0 2px 5px #ffffff88}
+.newTag{position:absolute;top:2px;left:6px;background:#e53935;color:#fff;font-size:9px;padding:2px 5px;border-radius:4px;transform:rotate(-6deg)}
+.themeTitle{color:#ffd740;font-family:'Arial Black',Arial,sans-serif;text-shadow:0 3px 0 #7a3b00,0 7px 14px #000a}
+.panelScreen{background:linear-gradient(180deg,#2b7de0,#0d47a1 45%,#06265f);border-radius:6px}
+.gameBtn{border-radius:20px}
+.gameBtn.sel:before{background:radial-gradient(circle at 35% 28%,#fff8d6,#ffc107);border:3px solid #ffd740}
+#boardBox{border-radius:8px}
+.yard .inner{border-radius:6%}
+.diceBox .diceSq{width:74px;height:74px}
 </style></head><body><div class="wrap">
-<div class="topbar"><div class="avatar">👤</div><button class="iconbtn" onclick="show('settings')" aria-label="Settings">⚙️</button><button class="iconbtn" onclick="toast('No new mail')" aria-label="Mail">✉️</button><div class="pillbar">💎 50 <span class="plus">+</span></div><div class="pillbar">🪙 3,750 <span class="plus">+</span></div></div>
+<div class="topbar"><div class="avatar">👤</div><button class="iconbtn" onclick="show('settings')" aria-label="Settings">⚙️</button><button class="iconbtn" onclick="toast('No new mail')" aria-label="Mail">✉️</button><div class="pillbar">💎 50 <span class="plus">+</span></div><div class="pillbar">🪙 3,750 <span class="plus">+</span></div><div class="cartIco" onclick="toast('Shop coming soon')">🛒</div></div><div class="levelBar"><i></i></div>
 
 <div id="menu">
+ <div class="sideRail L">
+  <div class="sideIco" onclick="toast('Offer coming soon')"><span class="big">₹25</span><span class="sm">Only</span></div>
+  <div class="sideIco kingFree" onclick="toast('Free dice coming soon')">KING<small>Free Dice</small></div>
+  <div class="sideIco kBadge" onclick="toast('King pass coming soon')">K</div>
+  <div class="sideIco liveBadge" onclick="toast('Live coming soon')">KING LUDO<b>▶ LIVE</b></div>
+ </div>
+ <div class="sideRail R">
+  <div class="sideIco kBadge" onclick="toast('King pass coming soon')">K</div>
+  <div class="sideIco freeBadge" onclick="toast('Free reward coming soon')">🎁<span class="sm">FREE</span></div>
+  <div class="sideIco targetIco" onclick="toast('Target coming soon')"></div>
+  <div class="sideIco" style="font-size:38px" onclick="toast('Help coming soon')">🎲</div>
+  <div class="sideIco helpBadge" onclick="toast('Help: PASS N PLAY se khelo')">?</div>
+ </div>
  <div class="logo"><div class="crown"><svg viewBox="0 0 100 62"><path d="M8 52 L4 16 L30 34 L50 8 L70 34 L96 16 L92 52 Z" fill="#ffc107" stroke="#ff8f00" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#e53935" stroke="#fff" stroke-width="2"/><circle cx="24" cy="44" r="5" fill="#1e88e5"/><circle cx="76" cy="44" r="5" fill="#43a047"/><rect x="8" y="52" width="84" height="7" rx="3" fill="#ff8f00"/></svg></div><div class="kingWord">KING</div>
   <div class="logoText"><span style="color:#1e88e5;border-color:#1e88e5">L</span><span style="color:#e53935;border-color:#e53935">U</span><span style="color:#43a047;border-color:#43a047">D</span><span style="color:#f9a825;border-color:#f9a825">O</span></div>
   <div class="kingWord">KING 2</div>
   <div class="miniBoard"><i style="background:#e53935"></i><i style="background:#fff"></i><i style="background:#43a047"></i><i style="background:#fff"></i><i style="background:#fff"></i><i style="background:#fdd835"></i><i style="background:#fff"></i><i style="background:#1e88e5"></i></div>
-  <div class="pawns"><svg viewBox="0 0 60 76"><defs><linearGradient id="g29b6f6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#29b6f6"/><stop offset="1" stop-color="#0277bd"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#g29b6f6)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="gef5350" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ef5350"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#gef5350)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="g66bb6a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#66bb6a"/><stop offset="1" stop-color="#2e7d32"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#g66bb6a)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="gffee58" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffee58"/><stop offset="1" stop-color="#f9a825"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#gffee58)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg></div>
+  <div class="santaRow"><span>🎅</span><span>🎅</span><span>🎅</span><span>🎅</span></div><div class="pawns"><svg viewBox="0 0 60 76"><defs><linearGradient id="g29b6f6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#29b6f6"/><stop offset="1" stop-color="#0277bd"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#g29b6f6)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="gef5350" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ef5350"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#gef5350)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="g66bb6a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#66bb6a"/><stop offset="1" stop-color="#2e7d32"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#g66bb6a)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg><svg viewBox="0 0 60 76"><defs><linearGradient id="gffee58" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffee58"/><stop offset="1" stop-color="#f9a825"/></linearGradient></defs><ellipse cx="30" cy="70" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M30 6 a13 13 0 1 1 0 26 a13 13 0 1 1 0-26 M22 30 h16 l7 34 a4 4 0 0 1-4 5 H19 a4 4 0 0 1-4-5 z" fill="url(#gffee58)" stroke="#fff" stroke-width="2.5"/><ellipse cx="24" cy="14" rx="5" ry="8" fill="#fff" opacity=".65"/></svg></div>
   <div class="diceArt"><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i></div>
  </div>
  <div class="cards">
@@ -192,12 +264,17 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b00,0 5px 10px #0
   <button class="modeCard" onclick="chooseMode('duo')"><div class="art"><svg viewBox="0 0 80 80"><path d="M40 6 l6 10 v26 l-6 8 -6-8 V16z" fill="#cfd8dc" stroke="#78909c" stroke-width="2"/><rect x="26" y="48" width="28" height="7" rx="3" fill="#ffb300"/><rect x="36" y="55" width="8" height="14" rx="3" fill="#8d5a2b"/><circle cx="18" cy="30" r="10" fill="#43a047" stroke="#fff" stroke-width="3"/><circle cx="62" cy="30" r="10" fill="#e53935" stroke="#fff" stroke-width="3"/></svg></div><b>TEAM UP</b></button>
   <button class="modeCard" onclick="toast('Friends coming soon')"><div class="art"><svg viewBox="0 0 80 80"><path d="M40 66 C14 48 12 28 24 19 c8-6 16 0 16 7 c0-7 8-13 16-7 c12 9 10 29-16 47z" fill="#e53935" stroke="#fff" stroke-width="3"/><ellipse cx="29" cy="29" rx="6" ry="9" fill="#fff" opacity=".55" transform="rotate(-20 29 29)"/></svg></div><b>FRIENDS</b></button>
  </div>
- <div class="cards two">
+ <div class="playerCounts"><div><i>●</i> Players: 229,915</div><div><i>●</i> Players: 4,160</div><div><i>●</i> Players: 22,655</div></div>
+ <div style="position:relative"><div class="sideIco catHouse" style="position:absolute;left:-2px;top:34px" onclick="toast('Pets coming soon')">🏠🐱</div></div><div class="cards two">
   <button class="modeCard" onclick="chooseMode('computer')"><div class="art"><svg viewBox="0 0 80 80"><rect x="18" y="24" width="44" height="38" rx="10" fill="#90caf9" stroke="#fff" stroke-width="3"/><circle cx="31" cy="41" r="5" fill="#0d47a1"/><circle cx="49" cy="41" r="5" fill="#0d47a1"/><rect x="30" y="52" width="20" height="5" rx="2" fill="#0d47a1"/><path d="M40 24 V12" stroke="#fff" stroke-width="4"/><circle cx="40" cy="10" r="5" fill="#ffd740"/></svg></div><b>COMPUTER</b></button>
   <button class="modeCard" onclick="chooseMode('single')"><div class="art"><svg viewBox="0 0 80 80"><circle cx="24" cy="26" r="10" fill="#ffd54f" stroke="#fff" stroke-width="3"/><circle cx="56" cy="26" r="10" fill="#ffd54f" stroke="#fff" stroke-width="3"/><path d="M10 66 q4-22 14-22 q10 0 12 22z M44 66 q2-22 12-22 q10 0 14 22z" fill="#ffb300" stroke="#fff" stroke-width="3"/><rect x="34" y="48" width="14" height="14" rx="3" fill="#fff" transform="rotate(14 41 55)"/></svg></div><b>PASS N PLAY</b></button>
  </div>
- <div class="tourney">👑 TOURNAMENT</div>
- <button class="claim" onclick="toast('Season reward coming soon')">SEASON 29&nbsp; CLAIM</button>
+ <div class="tourneyRow"><div class="tSide" onclick="toast('Tournament coming soon')">🎲</div><div><div style="text-align:center;font-size:30px">👑</div><div class="tourney">TOURNAMENT</div></div><div class="tSide" onclick="toast('Tournament coming soon')">🐍🎲</div></div>
+ <div class="claimWrap"><div class="seasonBadge"><small>SEASON</small><b>29</b></div><button class="claim" onclick="toast('Season reward coming soon')">CLAIM</button></div>
+ <div class="homeBottom">
+  <div class="sideIco" onclick="toast('Free reward coming soon')"><span class="sm" style="color:#ffd740;font-size:14px">FREE</span><div class="freeAd">🎬 AD <b>x5</b><br>🪙 1000</div><div class="coinsPile">🪙🪙🪙</div></div>
+  <div class="sideIco" onclick="toast('Spin coming soon')"><div class="spinWheel"><i>SPIN</i></div><div class="coinsPile">🪙🪙🪙</div></div>
+ </div>
  <div class="hidden"><select id="mode"><option value="single">4 Players (Single)</option><option value="duo">Duo 2 vs 2</option></select><div id="players"></div></div>
 </div>
 
@@ -267,7 +344,7 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #8a4b00,0 5px 10px #0
 </div>
 </div>
 <div id="toast"></div>
-<nav class="bottomNav"><button class="on" onclick="show('menu')"><span>🏠</span>HOME</button><button onclick="toast('Event coming soon')"><span>📅</span>EVENT</button><button onclick="toast('Adda coming soon')"><span>🎙️</span>ADDA</button><button onclick="toast('Inventory coming soon')"><span>🎲</span>INVENTORY</button><button onclick="toast('Social coming soon')"><span>💬</span>SOCIAL</button></nav>
+<nav class="bottomNav"><button class="on" onclick="show('menu')"><span>🏡</span>HOME</button><button onclick="toast('Event coming soon')"><span>📅⭐</span>EVENT</button><button onclick="toast('Adda coming soon')"><span class="newTag">NEW</span><span>🎙️</span>ADDA</button><button onclick="toast('Inventory coming soon')"><span>🎲♟️</span>INVENTORY</button><button onclick="toast('Social coming soon')"><span>💬💬</span>SOCIAL</button></nav>
 <script>
 const $=id=>document.getElementById(id);
 const COLORS=['red','green','yellow','blue'];
