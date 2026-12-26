@@ -59,7 +59,7 @@ button.alt{background:#ffffff22;color:#fff}
 <div id="settings" class="card hidden">
  <h2>Settings</h2>
  <p>Generate a code and enter it in the Ludo King 2 Controller app on another phone to connect.</p>
- <button style="width:100%" onclick="genCode()">GENERATE CODE</button>
+ <button id="genBtn" style="width:100%" onclick="genCode()">GENERATE CODE</button>
  <div id="code">------</div>
  <p class="small" id="pairStatus">Not connected</p>
  <button class="alt" style="width:100%" onclick="show('menu')">BACK</button>
@@ -102,10 +102,11 @@ function setPending(v){v=+v;if(v>=1&&v<=6){pendingDice=v;}}
 function show(id){['login','menu','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function doLogin(){const n=$('name').value.trim()||'Player';localStorage.setItem('lk2-name',n);$('hello').textContent='Hello, '+n;show('menu');}
 $('name').value=localStorage.getItem('lk2-name')||'';
+if(localStorage.getItem('lk2-code')){window.addEventListener('load',()=>setTimeout(genCode,300));}
 COLORS.forEach((c,i)=>{const d=document.createElement('div');d.className='playerRow';
  d.innerHTML='<div class="dot" style="background:'+HEX[c]+'"></div><b style="flex:1;text-transform:capitalize">'+c+'</b><select id="pt-'+c+'"><option value="human">Human</option><option value="bot"'+(i>0?' selected':'')+'>Bot</option></select>';
  $('players').appendChild(d);});
-function genCode(){pairCode=String(Math.floor(100000+Math.random()*900000));$('code').textContent=pairCode;
+function genCode(){const saved=localStorage.getItem('lk2-code');if(saved){pairCode=saved;}else{pairCode=String(Math.floor(100000+Math.random()*900000));localStorage.setItem('lk2-code',pairCode);}$('code').textContent=pairCode;const gb=$('genBtn');if(gb)gb.style.display='none';
  $('pairStatus').textContent='Waiting for controller...';
  if(window.mqtt){try{if(mqttClient)mqttClient.end(true);
   mqttClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:8000});
