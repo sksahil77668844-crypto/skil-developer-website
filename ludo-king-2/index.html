@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ludo King 2</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#1b2a6b,#4a148c 60%,#7b1fa2);color:#fff;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+h1{text-align:center;margin:8px 0;font-size:34px;letter-spacing:1px;text-shadow:0 3px 0 #0006}
+h1 .c1{color:#ff5252}h1 .c2{color:#69f0ae}h1 .c3{color:#ffd740}h1 .c4{color:#40c4ff}
+.card{background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:16px;margin:12px 0;backdrop-filter:blur(4px)}
+input,select{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;margin:6px 0}
+button{border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(145deg,#ffd740,#ff9100);color:#331f00;box-shadow:0 4px 0 #0006}
+button:active{transform:translateY(2px);box-shadow:none}
+button.alt{background:#ffffff22;color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hidden{display:none!important}
+#boardBox{position:relative;width:100%;aspect-ratio:1;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0009}
+#grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
+.cell{border:.5px solid #9e9e9e;background:#fff;position:relative}
+.cell.safe::after{content:'★';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#757575;font-size:clamp(8px,2.4vw,15px)}
+.yard{position:absolute;width:40%;height:40%;display:flex;align-items:center;justify-content:center}
+.yard .inner{background:#fff;width:68%;height:68%;border-radius:14%;position:relative}
+#centerHome{position:absolute;left:40%;top:40%;width:20%;height:20%;background:conic-gradient(from 45deg,#43a047 0 25%,#fdd835 0 50%,#1e88e5 0 75%,#e53935 0);border:1px solid #9e9e9e}
+.token{position:absolute;width:5.6%;height:5.6%;border-radius:50% 50% 50% 4px;transform:translate(-50%,-60%) rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 5px #0009;z-index:5;transition:left .18s,top .18s;cursor:pointer}
+.token::after{content:'';position:absolute;inset:26%;background:#fff;border-radius:50%}
+.token.movable{animation:bounce .45s infinite alternate;z-index:9}
+@keyframes bounce{from{margin-top:0}to{margin-top:-8px}}
+#hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+#turn{font-size:18px;font-weight:900}
+#dice{width:64px;height:64px;background:#fff;border-radius:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;box-shadow:0 5px 0 #0007;cursor:pointer}
+.pip{border-radius:50%;align-self:center;justify-self:center;width:13px;height:13px}
+.pip.on{background:#212121}
+#msg{min-height:22px;text-align:center;font-weight:700}
+#code{font-size:38px;font-weight:900;letter-spacing:8px;text-align:center;color:#ffd740}
+.small{font-size:13px;opacity:.9;text-align:center}
+.playerRow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid #fff;flex:none}
+.playerRow select{margin:0;padding:8px}
+</style></head><body><div class="wrap">
+<h1><span class="c1">L</span><span class="c2">U</span><span class="c3">D</span><span class="c4">O</span> KING 2</h1>
+
+<div id="login" class="card">
+ <h2>Login</h2>
+ <input id="name" placeholder="Enter your name" maxlength="20">
+ <button style="width:100%" onclick="doLogin()">PLAY</button>
+ <p class="small">Your name is saved on this phone only.</p>
+</div>
+
+<div id="menu" class="card hidden">
+ <h2 id="hello"></h2>
+ <label>Game Mode</label>
+ <select id="mode"><option value="single">4 Players (Single)</option><option value="duo">Duo 2 vs 2</option></select>
+ <div id="players"></div>
+ <div class="row"><button onclick="startGame()">START GAME</button><button class="alt" onclick="show('settings')">SETTINGS</button></div>
+</div>
+
+<div id="settings" class="card hidden">
+ <h2>Settings</h2>
+ <p>Generate a code and enter it in the Ludo King 2 Controller app on another phone to connect.</p>
+ <button style="width:100%" onclick="genCode()">GENERATE CODE</button>
+ <div id="code">------</div>
+ <p class="small" id="pairStatus">Not connected</p>
+ <button class="alt" style="width:100%" onclick="show('menu')">BACK</button>
+</div>
+
+<div id="game" class="hidden">
+ <div id="hud"><div id="turn"></div><div id="dice" onclick="rollDice()"></div></div>
+ <div id="boardBox"><div id="grid"></div><div id="centerHome"></div><div id="tokens"></div></div>
+ <p id="msg">Tap the dice to roll</p>
+ <div class="row"><button onclick="rollDice()">ROLL DICE</button><button class="alt" onclick="show('menu')">EXIT</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const COLORS=['red','green','yellow','blue'];
+const HEX={red:'#e53935',green:'#43a047',yellow:'#fdd835',blue:'#1e88e5'};
+const OFFSET={red:0,green:13,yellow:26,blue:39};
+const SAFE=new Set([0,8,13,21,26,34,39,47]);
+const PATH=[];
+(function(){const add=(x,y)=>PATH.push([x,y]);
+ for(let x=1;x<=5;x++)add(x,6);
+ for(let y=5;y>=0;y--)add(6,y);
+ add(7,0);add(8,0);
+ for(let y=1;y<=5;y++)add(8,y);
+ for(let x=9;x<=14;x++)add(x,6);
+ add(14,7);add(14,8);
+ for(let x=13;x>=9;x--)add(x,8);
+ for(let y=9;y<=14;y++)add(8,y);
+ add(7,14);add(6,14);
+ for(let y=13;y>=9;y--)add(6,y);
+ for(let x=5;x>=0;x--)add(x,8);
+ add(0,7);add(0,6);
+})();
+const HOME={red:[[1,7],[2,7],[3,7],[4,7],[5,7]],green:[[7,1],[7,2],[7,3],[7,4],[7,5]],yellow:[[13,7],[12,7],[11,7],[10,7],[9,7]],blue:[[7,13],[7,12],[7,11],[7,10],[7,9]]};
+const BASE={red:[[1.7,1.7],[3.7,1.7],[1.7,3.7],[3.7,3.7]],green:[[10.7,1.7],[12.7,1.7],[10.7,3.7],[12.7,3.7]],yellow:[[10.7,10.7],[12.7,10.7],[10.7,12.7],[12.7,12.7]],blue:[[1.7,10.7],[3.7,10.7],[1.7,12.7],[3.7,12.7]]};
+let state=null,pendingDice=null,pairCode=null,mqttClient=null,bc=null;
+try{bc=new BroadcastChannel('ludo-king-2');bc.onmessage=e=>{const d=e.data||{};if(d.code===pairCode&&d.type==='dice')setPending(d.value);if(d.code===pairCode&&d.type==='hello'){$('pairStatus').textContent='Controller connected (same device)';bc.postMessage({code:pairCode,type:'ack'});}}}catch(e){}
+addEventListener('storage',e=>{if(e.key==='lk2-dice'){try{const d=JSON.parse(e.newValue);if(d.code===pairCode)setPending(d.value);}catch(err){}}});
+function setPending(v){v=+v;if(v>=1&&v<=6){pendingDice=v;}}
+function show(id){['login','menu','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function doLogin(){const n=$('name').value.trim()||'Player';localStorage.setItem('lk2-name',n);$('hello').textContent='Hello, '+n;show('menu');}
+$('name').value=localStorage.getItem('lk2-name')||'';
+COLORS.forEach((c,i)=>{const d=document.createElement('div');d.className='playerRow';
+ d.innerHTML='<div class="dot" style="background:'+HEX[c]+'"></div><b style="flex:1;text-transform:capitalize">'+c+'</b><select id="pt-'+c+'"><option value="human">Human</option><option value="bot"'+(i>0?' selected':'')+'>Bot</option></select>';
+ $('players').appendChild(d);});
+function genCode(){pairCode=String(Math.floor(100000+Math.random()*900000));$('code').textContent=pairCode;
+ $('pairStatus').textContent='Waiting for controller...';
+ if(window.mqtt){try{if(mqttClient)mqttClient.end(true);
+  mqttClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:8000});
+  mqttClient.on('connect',()=>{mqttClient.subscribe('ludoking2/'+pairCode+'/dice');mqttClient.subscribe('ludoking2/'+pairCode+'/hello');$('pairStatus').textContent='Code ready. Enter it in the controller.';});
+  mqttClient.on('message',(t,m)=>{const s=m.toString();if(t.endsWith('/dice'))setPending(s);if(t.endsWith('/hello')){$('pairStatus').textContent='Controller connected';mqttClient.publish('ludoking2/'+pairCode+'/ack','ok');}});
+  mqttClient.on('error',()=>{$('pairStatus').textContent='Online relay unavailable. Same-device controller still works.';});
+ }catch(e){$('pairStatus').textContent='Online relay unavailable. Same-device controller still works.';}}
+ else $('pairStatus').textContent='Online relay unavailable. Same-device controller still works.';
+}
+function buildBoard(){const g=$('grid');g.innerHTML='';
+ const homeSet={};COLORS.forEach(c=>HOME[c].forEach(p=>homeSet[p[0]+','+p[1]]=c));
+ const startSet={};COLORS.forEach(c=>{const p=PATH[OFFSET[c]];startSet[p[0]+','+p[1]]=c;});
+ for(let y=0;y<15;y++)for(let x=0;x<15;x++){const d=document.createElement('div');d.className='cell';
+  const k=x+','+y;const pi=PATH.findIndex(p=>p[0]===x&&p[1]===y);
+  if(x<6&&y<6)d.style.background=HEX.red;else if(x>8&&y<6)d.style.background=HEX.green;
+  else if(x>8&&y>8)d.style.background=HEX.yellow;else if(x<6&&y>8)d.style.background=HEX.blue;
+  if(homeSet[k])d.style.background=HEX[homeSet[k]];
+  if(startSet[k])d.style.background=HEX[startSet[k]];
+  if(pi>=0&&SAFE.has(pi))d.classList.add('safe');
+  g.appendChild(d);}
+ COLORS.forEach(c=>{const y=document.createElement('div');y.className='yard';
+  y.style.left=(c==='green'||c==='yellow'?'60%':'0');y.style.top=(c==='yellow'||c==='blue'?'60%':'0');
+  y.innerHTML='<div class="inner"></div>';$('boardBox').insertBefore(y,$('centerHome'));});
+}
+buildBoard();
+function startGame(){state={mode:$('mode').value,turn:0,dice:null,moving:false,over:false,
+ players:COLORS.map(c=>({color:c,type:$('pt-'+c).value,tokens:[-1,-1,-1,-1]}))};
+ show('game');drawDice(6);render();msg('Tap the dice to roll');maybeBot();}
+function cur(){return state.players[state.turn];}
+function teamOf(c){return (c==='red'||c==='yellow')?0:1;}
+function msg(t){$('msg').textContent=t;}
+function drawDice(v){const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+ $('dice').innerHTML=Array.from({length:9},(_,i)=>'<div class="pip'+(map[v].includes(i)?' on':'')+'"></div>').join('');}
+function posOf(p,ti){const t=p.tokens[ti];
+ if(t<0)return BASE[p.color][ti];
+ if(t>=56)return [7,7];
+ if(t>=51)return HOME[p.color][t-51];
+ return PATH[(OFFSET[p.color]+t)%52];}
+function render(movable=[]){const box=$('tokens');box.innerHTML='';
+ const counts={};
+ state.players.forEach(p=>p.tokens.forEach((t,ti)=>{const pos=posOf(p,ti);const k=pos[0]+','+pos[1];counts[k]=(counts[k]||0)+1;}));
+ const seen={};
+ state.players.forEach((p,pi)=>p.tokens.forEach((t,ti)=>{const pos=posOf(p,ti);const k=pos[0]+','+pos[1];
+  const idx=seen[k]=(seen[k]||0)+1;const total=counts[k];
+  const off=total>1?((idx-1)-(total-1)/2)*0.32:0;
+  const d=document.createElement('div');d.className='token'+(movable.includes(ti)&&pi===state.turn?' movable':'');
+  d.style.background=HEX[p.color];
+  d.style.left=((pos[0]+.5+off)/15*100)+'%';d.style.top=((pos[1]+.5)/15*100)+'%';
+  if(total>1){d.style.width='4.2%';d.style.height='4.2%';}
+  d.onclick=()=>{if(movable.includes(ti)&&pi===state.turn)moveToken(ti);};
+  box.appendChild(d);}));
+ $('turn').innerHTML='<span style="color:'+HEX[cur().color]+'">●</span> '+cur().color.toUpperCase()+' turn'+(state.mode==='duo'?' (Team '+(teamOf(cur().color)+1)+')':'');
+}
+function legalMoves(p,dice){const out=[];
+ p.tokens.forEach((t,ti)=>{if(t<0){if(dice===6)out.push(ti);}else if(t+dice<=56)out.push(ti);});
+ return out;}
+function rollDice(){if(!state||state.moving||state.over||state.dice!==null)return;
+ if(cur().type==='bot')return;
+ doRoll();}
+function doRoll(){let n=0;const iv=setInterval(()=>{drawDice(1+Math.floor(Math.random()*6));if(++n>7){clearInterval(iv);
+  const v=pendingDice||(1+Math.floor(Math.random()*6));pendingDice=null;state.dice=v;drawDice(v);
+  const moves=legalMoves(cur(),v);
+  if(!moves.length){msg(cur().color+' rolled '+v+' — no move');setTimeout(()=>endTurn(false),800);return;}
+  msg(cur().color+' rolled '+v+'. Tap a glowing token.');
+  render(moves);
+  if(cur().type==='bot')setTimeout(()=>moveToken(botPick(moves)),600);
+ }},70);}
+function botPick(moves){const p=cur(),dice=state.dice;let best=moves[0],bs=-1;
+ moves.forEach(ti=>{let s=Math.random();const t=p.tokens[ti];
+  if(t<0)s+=5;const nt=t<0?0:t+dice;
+  if(nt===56)s+=8;if(nt>=51)s+=3;
+  if(nt<=50){const g=(OFFSET[p.color]+nt)%52;if(SAFE.has(g))s+=2;
+   state.players.forEach(op=>{if(op!==p&&!(state.mode==='duo'&&teamOf(op.color)===teamOf(p.color)))
+    op.tokens.forEach(ot=>{if(ot>=0&&ot<=50&&(OFFSET[op.color]+ot)%52===g)s+=10;});});}
+  if(s>bs){bs=s;best=ti;}});
+ return best;}
+function moveToken(ti){if(state.moving||state.dice===null)return;state.moving=true;
+ const p=cur(),dice=state.dice;let t=p.tokens[ti];
+ const finish=()=>{let captured=false,reachedHome=false;
+  if(t>=0&&t<=50){const g=(OFFSET[p.color]+t)%52;
+   if(!SAFE.has(g))state.players.forEach(op=>{if(op!==p&&!(state.mode==='duo'&&teamOf(op.color)===teamOf(p.color)))
+    op.tokens.forEach((ot,oi)=>{if(ot>=0&&ot<=50&&(OFFSET[op.color]+ot)%52===g){op.tokens[oi]=-1;captured=true;}});});}
+  if(t===56)reachedHome=true;
+  state.dice=null;state.moving=false;render();
+  if(checkWin())return;
+  const extra=dice===6||captured||reachedHome;
+  msg(captured?'Captured! '+p.color+' gets another turn':extra?p.color+' gets another turn':'');
+  if(extra){if(cur().type==='bot')setTimeout(doRoll,700);}
+  else endTurn(true);};
+ if(t<0){p.tokens[ti]=0;t=0;render();setTimeout(finish,250);return;}
+ let steps=dice;const iv=setInterval(()=>{t++;p.tokens[ti]=t;render();
+  if(--steps<=0){clearInterval(iv);setTimeout(finish,150);}},190);}
+function endTurn(){state.dice=null;state.turn=(state.turn+1)%4;render();msg(cur().color+' turn — tap the dice');maybeBot();}
+function maybeBot(){if(state&&!state.over&&cur().type==='bot')setTimeout(()=>{if(state.dice===null&&!state.moving)doRoll();},800);}
+function checkWin(){if(state.mode==='duo'){for(let team=0;team<2;team++){
+   const done=state.players.filter(p=>teamOf(p.color)===team).every(p=>p.tokens.every(t=>t===56));
+   if(done){state.over=true;msg('🏆 Team '+(team+1)+' wins!');return true;}}}
+ else{const p=state.players.find(p=>p.tokens.every(t=>t===56));
+  if(p){state.over=true;msg('🏆 '+p.color.toUpperCase()+' wins!');return true;}}
+ return false;}
+drawDice(6);
+</script></body></html>
