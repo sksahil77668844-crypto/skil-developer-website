@@ -41,15 +41,8 @@ button.alt{background:#ffffff22;color:#fff}
 </style></head><body><div class="wrap">
 <h1><span class="c1">L</span><span class="c2">U</span><span class="c3">D</span><span class="c4">O</span> KING 2</h1>
 
-<div id="login" class="card">
- <h2>Login</h2>
- <input id="name" placeholder="Enter your name" maxlength="20">
- <button style="width:100%" onclick="doLogin()">PLAY</button>
- <p class="small">Your name is saved on this phone only.</p>
-</div>
-
-<div id="menu" class="card hidden">
- <h2 id="hello"></h2>
+<div id="menu" class="card">
+ <h2>Play Ludo</h2>
  <label>Game Mode</label>
  <select id="mode"><option value="single">4 Players (Single)</option><option value="duo">Duo 2 vs 2</option></select>
  <div id="players"></div>
@@ -99,9 +92,7 @@ let state=null,pendingByColor={},pairCode=null,mqttClient=null,bc=null;
 try{bc=new BroadcastChannel('ludo-king-2');bc.onmessage=e=>{const d=e.data||{};if(d.code===pairCode&&d.type==='dice')setPending(d.color,d.value);if(d.code===pairCode&&d.type==='hello'){$('pairStatus').textContent='Controller connected (same device)';bc.postMessage({code:pairCode,type:'ack'});}}}catch(e){}
 addEventListener('storage',e=>{if(e.key==='lk2-dice'){try{const d=JSON.parse(e.newValue);if(d.code===pairCode)setPending(d.color,d.value);}catch(err){}}});
 function setPending(color,v){if(!COLORS.includes(color))return;if(v==='auto'||+v===0){delete pendingByColor[color];return;}v=+v;if(v>=1&&v<=6)pendingByColor[color]=v;}
-function show(id){['login','menu','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
-function doLogin(){const n=$('name').value.trim()||'Player';localStorage.setItem('lk2-name',n);$('hello').textContent='Hello, '+n;show('menu');}
-$('name').value=localStorage.getItem('lk2-name')||'';
+function show(id){['menu','settings','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 if(localStorage.getItem('lk2-code')){window.addEventListener('load',()=>setTimeout(genCode,300));}
 COLORS.forEach((c,i)=>{const d=document.createElement('div');d.className='playerRow';
  d.innerHTML='<div class="dot" style="background:'+HEX[c]+'"></div><b style="flex:1;text-transform:capitalize">'+c+'</b><select id="pt-'+c+'"><option value="human">Human</option><option value="bot"'+(i>0?' selected':'')+'>Bot</option></select>';
