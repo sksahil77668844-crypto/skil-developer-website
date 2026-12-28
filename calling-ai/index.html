@@ -27,7 +27,13 @@ nav button.on{color:#25d366}nav i{display:block;font-size:20px;font-style:normal
 .screen h2{font-size:30px}.screen .num{color:#aebac1;margin-top:6px}
 #timer,#inSub{color:#25d366;margin-top:10px;font-size:16px;min-height:22px}
 #status{color:#8696a0;margin-top:6px;font-size:14px;min-height:20px}
-#transcript{width:100%;max-width:460px;flex:1;overflow-y:auto;margin:16px 0;text-align:left;padding:4px}
+#transcript{display:none}
+.spacer{flex:1}
+.bigav.speaking{animation:ring 1.2s infinite}
+@keyframes ring{50%{box-shadow:0 0 0 22px rgba(37,211,102,.08)}}
+#detail{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;z-index:20}
+#detailCard{background:#1c2b36;width:100%;border-radius:22px 22px 0 0;padding:24px;text-align:left;line-height:2}
+#detailCard button{width:100%;padding:13px;border:0;border-radius:14px;background:#25d366;font-weight:700;margin-top:14px}
 .msg{max-width:82%;padding:9px 13px;border-radius:14px;margin:6px 0;font-size:15px;line-height:1.45}
 .msg.them{background:#202c33;border-bottom-left-radius:4px}
 .msg.me{background:#005c4b;margin-left:auto;border-bottom-right-radius:4px}
@@ -78,7 +84,7 @@ nav button.on{color:#25d366}nav i{display:block;font-size:20px;font-style:normal
 <div style="color:#8696a0">Calling AI • Voice call</div>
 <div class="bigav" id="callAv">A</div><h2 id="callName"></h2><div class="num" id="callNum"></div>
 <div id="timer">Calling…</div><div id="status"></div>
-<div id="transcript"></div>
+<div class="spacer"></div><div id="transcript"></div>
 <div id="typeRow"><input id="typeIn" placeholder="Type here if voice does not work…"><button onclick="sendTyped()">➤</button></div>
 <div class="controls">
 <div class="ctlwrap"><button class="ctl" id="muteBtn" onclick="toggleMute()">🎙️</button>Mute</div>
@@ -86,30 +92,34 @@ nav button.on{color:#25d366}nav i{display:block;font-size:20px;font-style:normal
 <div class="ctlwrap"><button class="ctl end" onclick="endCall()">📞</button>End</div>
 </div></div>
 
+<div id="detail" onclick="if(event.target===this)this.style.display='none'"><div id="detailCard"></div></div>
 <script>
 const CONTACTS=[
-{name:"Aarav",g:"m",num:"+91 98120 45671",city:"Delhi",mood:"dost jaisa, hamesha hasata hai",color:"#128c7e"},
-{name:"Priya",g:"f",num:"+91 98230 77124",city:"Lucknow",mood:"shaant, dil ki baat sunti hai",color:"#c2185b"},
-{name:"Rohan",g:"m",num:"+91 97310 88245",city:"Patna",mood:"bhai jaisa, seedhi baat karta hai",color:"#1565c0"},
-{name:"Sneha",g:"f",num:"+91 99031 66482",city:"Kolkata",mood:"pyari si dost, chai ki deewani",color:"#6a1b9a"},
-{name:"Arjun",g:"m",num:"+91 96504 21987",city:"Jaipur",mood:"cricket aur gaano ka shaukeen",color:"#ef6c00"},
-{name:"Kavya",g:"f",num:"+91 98187 33056",city:"Indore",mood:"kavita aur purane gaane pasand",color:"#00838f"},
-{name:"Vikram",g:"m",num:"+91 97420 55193",city:"Bhopal",mood:"samajhdar, bade bhai jaisa",color:"#4e342e"},
-{name:"Ananya",g:"f",num:"+91 98361 90824",city:"Pune",mood:"hasmukh, baatein khatm nahi hoti",color:"#ad1457"},
-{name:"Kabir",g:"m",num:"+91 99105 44736",city:"Chandigarh",mood:"raat ko jaagne wala, gehri baatein",color:"#283593"},
-{name:"Meera",g:"f",num:"+91 97690 12568",city:"Surat",mood:"maa jaisi mamta, sukoon deti hai",color:"#2e7d32"},
-{name:"Aditya",g:"m",num:"+91 98450 77312",city:"Hyderabad",mood:"tech wala dost, sapne bade",color:"#37474f"},
-{name:"Ishita",g:"f",num:"+91 98830 66419",city:"Guwahati",mood:"naram dil, sabki sunti hai",color:"#7b1fa2"}];
+{name:"Aarav",g:"m",num:"09812 04567",city:"Delhi",mood:"dost jaisa, hamesha hasata hai",color:"#128c7e"},
+{name:"Priya",g:"f",num:"09823 07712",city:"Lucknow",mood:"shaant, dil ki baat sunti hai",color:"#c2185b"},
+{name:"Rohan",g:"m",num:"09731 08824",city:"Patna",mood:"bhai jaisa, seedhi baat karta hai",color:"#1565c0"},
+{name:"Sneha",g:"f",num:"09903 16648",city:"Kolkata",mood:"pyari si dost, chai ki deewani",color:"#6a1b9a"},
+{name:"Arjun",g:"m",num:"09650 42198",city:"Jaipur",mood:"cricket aur gaano ka shaukeen",color:"#ef6c00"},
+{name:"Kavya",g:"f",num:"09818 73305",city:"Indore",mood:"kavita aur purane gaane pasand",color:"#00838f"},
+{name:"Vikram",g:"m",num:"09742 05519",city:"Bhopal",mood:"samajhdar, bade bhai jaisa",color:"#4e342e"},
+{name:"Ananya",g:"f",num:"09836 19082",city:"Pune",mood:"hasmukh, baatein khatm nahi hoti",color:"#ad1457"},
+{name:"Kabir",g:"m",num:"09910 54473",city:"Chandigarh",mood:"raat ko jaagne wala, gehri baatein",color:"#283593"},
+{name:"Meera",g:"f",num:"09769 01256",city:"Surat",mood:"maa jaisi mamta, sukoon deti hai",color:"#2e7d32"},
+{name:"Aditya",g:"m",num:"09845 07731",city:"Hyderabad",mood:"tech wala dost, sapne bade",color:"#37474f"},
+{name:"Ishita",g:"f",num:"09883 06641",city:"Guwahati",mood:"naram dil, sabki sunti hai",color:"#7b1fa2"}];
 let cur=null,sec=0,timerI=null,muted=false,rec=null,listening=false,ringOsc=null,audioCtx=null;
 let userName=localStorage.getItem('cai_name')||'',recents=JSON.parse(localStorage.getItem('cai_rec')||'[]');
-let state={stage:'new',turns:0,topic:''};
+let state={stage:'new',turns:0,topic:'',askedName:false};let callStart=null,callDir='Outgoing';
 const $=id=>document.getElementById(id);
 function render(filter=''){ $('list').innerHTML=CONTACTS.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase())).map((c,i)=>
 `<div class="contact" onclick="startCall(${CONTACTS.indexOf(c)},false)"><div class="av" style="background:${c.color}">${c.name[0]}</div>
 <div class="cinfo"><b>${c.name}</b><small>${c.num} • ${c.city}</small><br><small>${c.mood}</small></div>
 <button class="callbtn">📞</button></div>`).join('')||'<div class="empty">No contact found</div>';}
 render(); $('q').oninput=e=>render(e.target.value);
-function renderRecents(){ $('recents').innerHTML=recents.length?recents.map(r=>`<div class="contact"><div class="av" style="background:${r.color}">${r.name[0]}</div><div class="cinfo"><b>${r.name}</b><small>${r.dir} • ${r.when} • ${r.dur}</small></div></div>`).join(''):'<div class="empty">No recent calls yet.<br>Kisi ko call karo, baat shuru karo.</div>';}
+function fmtDur(sec){sec=Math.max(0,Math.round(sec||0));let m=Math.floor(sec/60),x=sec%60;return m?m+" min "+x+" sec":x+" sec"}
+function fmtDT(iso){if(!iso)return"—";let d=new Date(iso);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+", "+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit'})}
+function renderRecents(){ $('recents').innerHTML=recents.length?recents.map((r,i)=>`<div class="contact" onclick="showDetail(${i})"><div class="av" style="background:${r.color}">${r.name[0]}</div><div class="cinfo"><b>${r.name}</b><small>${r.dir} • ${r.start?fmtDT(r.start):(r.when||'')}</small><br><small>Duration: ${r.durationSec!=null?fmtDur(r.durationSec):(r.dur||'—')}</small></div><span style="color:#8696a0">›</span></div>`).join(''):'<div class="empty">No recent calls yet.<br>Kisi ko call karo, baat shuru karo.</div>';}
+function showDetail(i){let r=recents[i];$('detailCard').innerHTML=`<h2>${r.name}</h2><div>Number: ${r.num||'—'}</div><div>Type: ${r.dir}</div><div>Call started: ${fmtDT(r.start)}</div><div>Call ended: ${fmtDT(r.end)}</div><div>Talk time: ${r.durationSec!=null?fmtDur(r.durationSec):(r.dur||'—')}</div><button onclick="document.getElementById('detail').style.display='none'">Close</button>`;$('detail').style.display='flex'}
 renderRecents();
 function tab(t){['c','r','d'].forEach(x=>$('tab'+x.toUpperCase()).classList.toggle('on',x===t));
 $('list').style.display=t==='c'?'block':'none';$('searchBox').style.display=t==='c'?'block':'none';
@@ -128,28 +138,33 @@ function incoming(){cur=CONTACTS[Math.floor(Math.random()*CONTACTS.length)];
 $('inAv').textContent=cur.name[0];$('inAv').style.background=cur.color;
 $('inName').textContent=cur.name;$('inNum').textContent=cur.num+' • '+cur.city;
 $('inScreen').style.display='flex';beepRing();if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);}
-function reject(){stopRing();$('inScreen').style.display='none';addRecent('Missed call','0:00')}
+function reject(){stopRing();$('inScreen').style.display='none';callStart=new Date();addRecent('Missed call',0)}
 function accept(){stopRing();$('inScreen').style.display='none';beginCall(true)}
 function startCall(i,incomingCall){cur=CONTACTS[i];beginCall(false)}
-function beginCall(incomingCall){state={stage:userName?'known':'new',turns:0,topic:''};sec=0;
+function beginCall(incomingCall){state={stage:userName?'known':'new',turns:0,topic:'',askedName:false};sec=0;callDir=incomingCall?'Incoming':'Outgoing';callStart=null;
 $('callAv').textContent=cur.name[0];$('callAv').style.background=cur.color;
 $('callName').textContent=cur.name;$('callNum').textContent=cur.num+' • '+cur.city;
-$('transcript').innerHTML='';$('callScreen').style.display='flex';$('timer').textContent=incomingCall?'00:00':'Calling…';
-setTimeout(()=>{timerI=setInterval(()=>{sec++;$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000);
-speak(opening(incomingCall))},incomingCall?400:1600);}
+$('transcript').innerHTML='';$('typeRow').style.display='none';$('callScreen').style.display='flex';
+$('timer').textContent=incomingCall?'00:00':'Calling…';$('status').textContent=incomingCall?'':'Ringing…';
+setTimeout(()=>{callStart=new Date();timerI=setInterval(()=>{sec++;$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000);
+speak(opening(incomingCall))},incomingCall?400:1800);}
 function opening(inc){let f=cur.g==='f';
-if(inc)return userName?`Hello ${userName}, main ${cur.name}. Socha tumse baat kar lu, kaisa chal raha hai sab?`:`Hello, main ${cur.name} bol rahi hoon.`.replace('rahi',f?'rahi':'raha')+` Tumhara naam kya hai?`;
-return userName?`Hello ${userName}, kaise ho? Main ${cur.name}, ${cur.city} se. Batao, aaj ka din kaisa gaya?`
-:`Hello, main ${cur.name} bol ${f?'rahi':'raha'} hoon, ${cur.city} se. Tumhara naam kya hai?`;}
+if(userName)return inc?`Hello ${userName}, main ${cur.name}. Socha tumse baat kar lu, kaisa chal raha hai sab?`:`Hello ${userName}, kaise ho? Main ${cur.name}. Batao, aaj ka din kaisa gaya?`;
+if(inc)return `Hello? Main ${cur.name} bol ${f?'rahi':'raha'} hoon. Aap kaun? Aapka naam kya hai?`;
+return `Hello? Kaun?`;}
 function addMsg(txt,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=txt;
 $('transcript').appendChild(d);$('transcript').scrollTop=1e6;}
-function speak(txt){addMsg(txt,'them');$('status').textContent=cur.name+' bol '+(cur.g==='f'?'rahi':'raha')+' hai…';
-try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='hi-IN';u.rate=.95;
-u.pitch=cur.g==='f'?1.25:.85;let vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('hi'));
-if(vs.length)u.voice=vs[cur.g==='f'?Math.min(1,vs.length-1):0];
-u.onend=()=>{if($('callScreen').style.display==='flex')listen()};speechSynthesis.speak(u);
-setTimeout(()=>{if(!speechSynthesis.speaking&&$('callScreen').style.display==='flex')listen()},txt.length*130+2500);
-}catch(e){listen()}}
+function bestVoice(){let vs=speechSynthesis.getVoices();let hi=vs.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('hi'));
+let pool=hi.length?hi:vs.filter(v=>/india/i.test(v.name+v.lang));if(!pool.length)return null;
+let female=/swara|kalpana|heera|female|woman|zira|google हिन्दी/i,male=/hemant|ravi|male|man|david/i;
+let want=cur.g==='f'?female:male;return pool.find(v=>want.test(v.name))||pool.find(v=>/google/i.test(v.name))||pool[0]}
+function speak(txt){$('status').textContent='';$('callAv').classList.add('speaking');
+try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='hi-IN';
+u.rate=cur.g==='f'?0.94:0.92;u.pitch=cur.g==='f'?1.12:0.88;let v=bestVoice();if(v)u.voice=v;
+let done=false;let go=()=>{if(done)return;done=true;$('callAv').classList.remove('speaking');if($('callScreen').style.display==='flex')listen()};
+u.onend=go;u.onerror=go;speechSynthesis.speak(u);
+setTimeout(go,txt.length*140+3000);
+}catch(e){$('callAv').classList.remove('speaking');listen()}}
 function listen(){if(muted||$('callScreen').style.display!=='flex')return;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){$('status').textContent='Voice yahan nahi chal raha, Type dabakar likho';$('typeRow').style.display='flex';return}
@@ -164,16 +179,20 @@ $('typeIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendTyped()});
 function toggleType(){$('typeRow').style.display=$('typeRow').style.display==='flex'?'none':'flex'}
 function toggleMute(){muted=!muted;$('muteBtn').classList.toggle('on',muted);
 if(muted&&rec)try{rec.stop()}catch(e){} if(!muted)listen()}
-function handle(txt){addMsg(txt,'me');state.turns++;setTimeout(()=>speak(reply(txt.toLowerCase())),500+Math.random()*700)}
+function handle(txt){state.turns++;setTimeout(()=>speak(reply(txt.toLowerCase())),500+Math.random()*700)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function reply(t){let f=cur.g==='f',me=f?'rahi':'raha';
-if(state.stage==='new'&&state.turns<=2){let m=t.match(/(?:mera naam|main|i am|my name is)\s+([a-zA-Z\u0900-\u097F]+)/);
-let name=m?m[1]:t.split(' ').filter(w=>w.length>2).pop();
-if(name&&!/kaise|hello|hi|namaste/.test(name)){userName=name[0].toUpperCase()+name.slice(1);
+if(state.stage==='new'){let tclean=t.trim().replace(/[.!?,]/g,'');
+let greet=/^(hello|hi|hey|namaste|namaskar|haan|ha|yes|kaun|kon|bolo|suniye|aunty|bhaiya|didi)(\s+(hello|hi|ji|bhai|didi))*$/;
+if(greet.test(tclean)||tclean.length<2){state.askedName=true;
+return pick([`Hello... aap kaun? Aapka naam kya hai?`,`Haan, sun rahi hoon.`.replace('rahi',me)+` Aap kaun bol rahe hain? Naam bataiye apna.`])}
+let m=t.match(/(?:mera naam|main|i am|my name is|naam hai)\s+([a-zA-Z\u0900-\u097F]{2,})/);
+let cand=m?m[1]:(state.askedName?tclean.split(' ').filter(w=>w.length>2&&!/hello|kaun|mera|naam|main|hoon|hai/.test(w)).pop():null);
+if(cand&&!/hello|kaun|namaste|kaise|theek|haan/.test(cand)){userName=cand[0].toUpperCase()+cand.slice(1);
 localStorage.setItem('cai_name',userName);state.stage='known';
-return pick([`Achha, ${userName}! Naam sunke achha laga. Main ${cur.name}, ${cur.city} mein rehti hoon.`.replace('rehti',f?'rehti':'rehta')+` Tum kahan se ho, aur aaj kal kya chal raha hai zindagi mein?`,
-`${userName}, wah. Chalo aaj se dost hue hum. Batao, din kaisa gaya tumhara aaj? Kuch khaas hua ya bas aise hi?`])}
-return `Arre, pehle naam to batao apna. Main ${cur.name} hoon, tum kaun?`}
+return pick([`Achha, ${userName}. Main ${cur.name} hoon, ${cur.city} se. Batao, kaise yaad kiya aaj? Sab theek hai na?`,
+`${userName}, achha laga naam sunke. Main ${cur.name}. Chalo ab batao, din kaisa gaya tumhara?`])}
+state.askedName=true;return `Aap kaun? Pehle apna naam to bataiye, phir aaram se baat karte hain.`}
 if(/tum kaun|aap kaun|tumhara naam|your name/.test(t))
 return `Main ${cur.name}, ${cur.city} se. ${cur.mood[0].toUpperCase()+cur.mood.slice(1)}. Aur tum ${userName||'dost'}, tum apne baare mein kuch batao na.`;
 if(/kahan|kaha rehte|kaha rehti|address|ghar kahan/.test(t))
@@ -219,11 +238,11 @@ return pick([`Achha, phir kya hua? Poori baat batao, main sun rahi hoon.`.replac
 `Ye baat to dil ko chhu gayi. Tum aise hi khul ke bola karo, mujhe achha lagta hai sunna. Waise aaj khana khaya tumne?`,
 `Main soch rahi thi, zindagi mein chhoti chhoti khushiyan hi sabse badi hoti hain.`.replace('rahi',me)+` Tumhe sabse zyada khushi kis baat se milti hai?`,
 `${userName||'Dost'}, tumhari baatein sunke lagta hai tum dil ke bahut saaf ho. Aise hi raha karo. Aur batao, kal ka kya plan hai?`]);}
-function addRecent(dir,dur){recents.unshift({name:cur.name,color:cur.color,dir:dir,
-when:new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),dur:dur});
-recents=recents.slice(0,30);localStorage.setItem('cai_rec',JSON.stringify(recents))}
+function addRecent(dir,durSec){let end=new Date();recents.unshift({name:cur.name,num:cur.num,color:cur.color,dir:dir,
+start:(callStart||end).toISOString(),end:end.toISOString(),durationSec:durSec||0});
+recents=recents.slice(0,50);localStorage.setItem('cai_rec',JSON.stringify(recents))}
 function endCall(){clearInterval(timerI);speechSynthesis.cancel();if(rec)try{rec.stop()}catch(e){}
-addRecent('Outgoing',String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
+$('callAv').classList.remove('speaking');addRecent(callDir,sec);
 $('callScreen').style.display='none';}
 if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>{};
 setTimeout(()=>{if($('callScreen').style.display!=='flex'&&$('inScreen').style.display!=='flex')incoming()},90000);
