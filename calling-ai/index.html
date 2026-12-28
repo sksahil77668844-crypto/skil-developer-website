@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Calling AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0b141a;color:#e9edef;min-height:100vh}
+header{padding:18px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:24px}header h1 span{color:#25d366}
+header p{color:#8696a0;font-size:12px}
+.search{margin:6px 16px 12px;background:#202c33;border-radius:24px;padding:11px 16px;color:#8696a0;font-size:14px}
+.search input{background:none;border:0;outline:0;color:#e9edef;width:100%;font-size:15px}
+#list{padding-bottom:90px}
+.contact{display:flex;align-items:center;gap:14px;padding:12px 18px;cursor:pointer}
+.contact:active{background:#202c33}
+.av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex:none}
+.cinfo{flex:1;min-width:0}.cinfo b{font-size:16px;display:block}
+.cinfo small{color:#8696a0;font-size:13px}
+.callbtn{width:44px;height:44px;border-radius:50%;background:#25d366;border:0;color:#06281a;font-size:20px;cursor:pointer;flex:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111b21;display:flex;border-top:1px solid #202c33;z-index:5}
+nav button{flex:1;background:none;border:0;color:#8696a0;padding:10px 0 14px;font-size:12px;cursor:pointer}
+nav button.on{color:#25d366}nav i{display:block;font-size:20px;font-style:normal}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:10;padding:60px 24px 40px;text-align:center}
+#callScreen{background:linear-gradient(180deg,#123524,#0b141a 70%)}
+#inScreen{background:linear-gradient(180deg,#1c2b36,#0b141a 70%)}
+.bigav{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:#fff;margin:26px 0 18px;box-shadow:0 0 0 8px rgba(37,211,102,.15)}
+.screen h2{font-size:30px}.screen .num{color:#aebac1;margin-top:6px}
+#timer,#inSub{color:#25d366;margin-top:10px;font-size:16px;min-height:22px}
+#status{color:#8696a0;margin-top:6px;font-size:14px;min-height:20px}
+#transcript{width:100%;max-width:460px;flex:1;overflow-y:auto;margin:16px 0;text-align:left;padding:4px}
+.msg{max-width:82%;padding:9px 13px;border-radius:14px;margin:6px 0;font-size:15px;line-height:1.45}
+.msg.them{background:#202c33;border-bottom-left-radius:4px}
+.msg.me{background:#005c4b;margin-left:auto;border-bottom-right-radius:4px}
+.controls{display:flex;gap:22px;align-items:center;justify-content:center}
+.ctl{width:62px;height:62px;border-radius:50%;border:0;font-size:24px;cursor:pointer;background:#2a3942;color:#e9edef}
+.ctl.on{background:#e9edef;color:#111b21}
+.end{background:#ea0038!important;color:#fff;width:70px;height:70px;font-size:28px;transform:rotate(135deg)}
+.accept{background:#25d366!important;color:#06281a;width:70px;height:70px;font-size:28px;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.ctlwrap{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:11px;color:#aebac1}
+#typeRow{display:none;width:100%;max-width:460px;gap:8px;margin-bottom:14px}
+#typeRow input{flex:1;background:#202c33;border:0;border-radius:24px;padding:12px 16px;color:#e9edef;outline:0;font-size:15px}
+#typeRow button{background:#25d366;border:0;border-radius:50%;width:46px;height:46px;font-size:18px;cursor:pointer}
+#dialpad{display:none;padding:10px 30px 100px;text-align:center}
+#dialNum{font-size:32px;min-height:44px;letter-spacing:2px;margin:14px 0}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:300px;margin:auto}
+.key{height:66px;border-radius:50%;background:#202c33;border:0;color:#e9edef;font-size:26px;cursor:pointer}
+.key:active{background:#2a3942}
+#recents{padding-bottom:90px}.empty{color:#8696a0;text-align:center;padding:50px 20px}
+.fab{position:fixed;right:18px;bottom:92px;background:#25d366;color:#06281a;border:0;border-radius:28px;padding:13px 18px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:6}
+</style></head><body>
+<header><div><h1>Calling <span>AI</span></h1><p>Talk freely. Dil ki baatein, bina jhijhak.</p></div><div style="font-size:26px">📞</div></header>
+<div class="search" id="searchBox"><input id="q" placeholder="Search contacts"></div>
+<div id="list"></div>
+<div id="recents" style="display:none"></div>
+<div id="dialpad"><div id="dialNum"></div><div class="keys" id="keys"></div>
+<div style="margin-top:20px;display:flex;gap:26px;justify-content:center;align-items:center">
+<button class="ctl" onclick="dialBack()">⌫</button>
+<button class="accept ctl" onclick="dialCall()">📞</button></div>
+<p style="color:#8696a0;margin-top:14px;font-size:13px">Dial any saved number, or press call to talk to a random friend</p></div>
+<button class="fab" id="fab" onclick="incoming()">🔔 Receive a call</button>
+<nav>
+<button class="on" id="tabC" onclick="tab('c')"><i>👥</i>Contacts</button>
+<button id="tabR" onclick="tab('r')"><i>🕐</i>Recents</button>
+<button id="tabD" onclick="tab('d')"><i>⌨️</i>Keypad</button>
+</nav>
+
+<div class="screen" id="inScreen">
+<div style="color:#8696a0">Incoming call • Calling AI</div>
+<div class="bigav" id="inAv">A</div><h2 id="inName"></h2><div class="num" id="inNum"></div>
+<div id="inSub">Mobile</div><div style="flex:1"></div>
+<div class="controls">
+<div class="ctlwrap"><button class="ctl end" onclick="reject()">📞</button>Decline</div>
+<div class="ctlwrap"><button class="ctl accept" onclick="accept()">📞</button>Accept</div>
+</div></div>
+
+<div class="screen" id="callScreen">
+<div style="color:#8696a0">Calling AI • Voice call</div>
+<div class="bigav" id="callAv">A</div><h2 id="callName"></h2><div class="num" id="callNum"></div>
+<div id="timer">Calling…</div><div id="status"></div>
+<div id="transcript"></div>
+<div id="typeRow"><input id="typeIn" placeholder="Type here if voice does not work…"><button onclick="sendTyped()">➤</button></div>
+<div class="controls">
+<div class="ctlwrap"><button class="ctl" id="muteBtn" onclick="toggleMute()">🎙️</button>Mute</div>
+<div class="ctlwrap"><button class="ctl" id="spkBtn" onclick="toggleType()">⌨️</button>Type</div>
+<div class="ctlwrap"><button class="ctl end" onclick="endCall()">📞</button>End</div>
+</div></div>
+
+<script>
+const CONTACTS=[
+{name:"Aarav",g:"m",num:"+91 98120 45671",city:"Delhi",mood:"dost jaisa, hamesha hasata hai",color:"#128c7e"},
+{name:"Priya",g:"f",num:"+91 98230 77124",city:"Lucknow",mood:"shaant, dil ki baat sunti hai",color:"#c2185b"},
+{name:"Rohan",g:"m",num:"+91 97310 88245",city:"Patna",mood:"bhai jaisa, seedhi baat karta hai",color:"#1565c0"},
+{name:"Sneha",g:"f",num:"+91 99031 66482",city:"Kolkata",mood:"pyari si dost, chai ki deewani",color:"#6a1b9a"},
+{name:"Arjun",g:"m",num:"+91 96504 21987",city:"Jaipur",mood:"cricket aur gaano ka shaukeen",color:"#ef6c00"},
+{name:"Kavya",g:"f",num:"+91 98187 33056",city:"Indore",mood:"kavita aur purane gaane pasand",color:"#00838f"},
+{name:"Vikram",g:"m",num:"+91 97420 55193",city:"Bhopal",mood:"samajhdar, bade bhai jaisa",color:"#4e342e"},
+{name:"Ananya",g:"f",num:"+91 98361 90824",city:"Pune",mood:"hasmukh, baatein khatm nahi hoti",color:"#ad1457"},
+{name:"Kabir",g:"m",num:"+91 99105 44736",city:"Chandigarh",mood:"raat ko jaagne wala, gehri baatein",color:"#283593"},
+{name:"Meera",g:"f",num:"+91 97690 12568",city:"Surat",mood:"maa jaisi mamta, sukoon deti hai",color:"#2e7d32"},
+{name:"Aditya",g:"m",num:"+91 98450 77312",city:"Hyderabad",mood:"tech wala dost, sapne bade",color:"#37474f"},
+{name:"Ishita",g:"f",num:"+91 98830 66419",city:"Guwahati",mood:"naram dil, sabki sunti hai",color:"#7b1fa2"}];
+let cur=null,sec=0,timerI=null,muted=false,rec=null,listening=false,ringOsc=null,audioCtx=null;
+let userName=localStorage.getItem('cai_name')||'',recents=JSON.parse(localStorage.getItem('cai_rec')||'[]');
+let state={stage:'new',turns:0,topic:''};
+const $=id=>document.getElementById(id);
+function render(filter=''){ $('list').innerHTML=CONTACTS.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase())).map((c,i)=>
+`<div class="contact" onclick="startCall(${CONTACTS.indexOf(c)},false)"><div class="av" style="background:${c.color}">${c.name[0]}</div>
+<div class="cinfo"><b>${c.name}</b><small>${c.num} • ${c.city}</small><br><small>${c.mood}</small></div>
+<button class="callbtn">📞</button></div>`).join('')||'<div class="empty">No contact found</div>';}
+render(); $('q').oninput=e=>render(e.target.value);
+function renderRecents(){ $('recents').innerHTML=recents.length?recents.map(r=>`<div class="contact"><div class="av" style="background:${r.color}">${r.name[0]}</div><div class="cinfo"><b>${r.name}</b><small>${r.dir} • ${r.when} • ${r.dur}</small></div></div>`).join(''):'<div class="empty">No recent calls yet.<br>Kisi ko call karo, baat shuru karo.</div>';}
+renderRecents();
+function tab(t){['c','r','d'].forEach(x=>$('tab'+x.toUpperCase()).classList.toggle('on',x===t));
+$('list').style.display=t==='c'?'block':'none';$('searchBox').style.display=t==='c'?'block':'none';
+$('recents').style.display=t==='r'?'block':'none';$('dialpad').style.display=t==='d'?'block':'none';
+$('fab').style.display=t==='c'?'block':'none'; if(t==='r')renderRecents();}
+let dial=''; '123456789*0#'.split('').forEach(k=>{let b=document.createElement('button');b.className='key';b.textContent=k;b.onclick=()=>{dial+=k;$('dialNum').textContent=dial};$('keys').appendChild(b)});
+function dialBack(){dial=dial.slice(0,-1);$('dialNum').textContent=dial}
+function dialCall(){let d=dial.replace(/\D/g,'');let i=CONTACTS.findIndex(c=>c.num.replace(/\D/g,'').endsWith(d.slice(-10))&&d.length>=5);
+startCall(i>=0?i:Math.floor(Math.random()*CONTACTS.length),false)}
+function beepRing(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ringOsc=audioCtx.createOscillator();let g=audioCtx.createGain();ringOsc.frequency.value=440;g.gain.value=.04;
+ringOsc.connect(g);g.connect(audioCtx.destination);ringOsc.start();
+ringOsc._i=setInterval(()=>{g.gain.value=g.gain.value?0:.04},900);}catch(e){}}
+function stopRing(){if(ringOsc){clearInterval(ringOsc._i);try{ringOsc.stop()}catch(e){}ringOsc=null}}
+function incoming(){cur=CONTACTS[Math.floor(Math.random()*CONTACTS.length)];
+$('inAv').textContent=cur.name[0];$('inAv').style.background=cur.color;
+$('inName').textContent=cur.name;$('inNum').textContent=cur.num+' • '+cur.city;
+$('inScreen').style.display='flex';beepRing();if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);}
+function reject(){stopRing();$('inScreen').style.display='none';addRecent('Missed call','0:00')}
+function accept(){stopRing();$('inScreen').style.display='none';beginCall(true)}
+function startCall(i,incomingCall){cur=CONTACTS[i];beginCall(false)}
+function beginCall(incomingCall){state={stage:userName?'known':'new',turns:0,topic:''};sec=0;
+$('callAv').textContent=cur.name[0];$('callAv').style.background=cur.color;
+$('callName').textContent=cur.name;$('callNum').textContent=cur.num+' • '+cur.city;
+$('transcript').innerHTML='';$('callScreen').style.display='flex';$('timer').textContent=incomingCall?'00:00':'Calling…';
+setTimeout(()=>{timerI=setInterval(()=>{sec++;$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000);
+speak(opening(incomingCall))},incomingCall?400:1600);}
+function opening(inc){let f=cur.g==='f';
+if(inc)return userName?`Hello ${userName}, main ${cur.name}. Socha tumse baat kar lu, kaisa chal raha hai sab?`:`Hello, main ${cur.name} bol rahi hoon.`.replace('rahi',f?'rahi':'raha')+` Tumhara naam kya hai?`;
+return userName?`Hello ${userName}, kaise ho? Main ${cur.name}, ${cur.city} se. Batao, aaj ka din kaisa gaya?`
+:`Hello, main ${cur.name} bol ${f?'rahi':'raha'} hoon, ${cur.city} se. Tumhara naam kya hai?`;}
+function addMsg(txt,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=txt;
+$('transcript').appendChild(d);$('transcript').scrollTop=1e6;}
+function speak(txt){addMsg(txt,'them');$('status').textContent=cur.name+' bol '+(cur.g==='f'?'rahi':'raha')+' hai…';
+try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='hi-IN';u.rate=.95;
+u.pitch=cur.g==='f'?1.25:.85;let vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('hi'));
+if(vs.length)u.voice=vs[cur.g==='f'?Math.min(1,vs.length-1):0];
+u.onend=()=>{if($('callScreen').style.display==='flex')listen()};speechSynthesis.speak(u);
+setTimeout(()=>{if(!speechSynthesis.speaking&&$('callScreen').style.display==='flex')listen()},txt.length*130+2500);
+}catch(e){listen()}}
+function listen(){if(muted||$('callScreen').style.display!=='flex')return;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$('status').textContent='Voice yahan nahi chal raha, Type dabakar likho';$('typeRow').style.display='flex';return}
+if(listening)return;listening=true;$('status').textContent='Sun raha hoon… bolo 🎙️'.replace('raha',cur.g==='f'?'rahi':'raha');
+rec=new SR();rec.lang='hi-IN';rec.interimResults=false;
+rec.onresult=e=>{listening=false;handle(e.results[0][0].transcript)};
+rec.onerror=()=>{listening=false;$('status').textContent='Awaaz saaf nahi aayi, phir bolo ya Type karo';setTimeout(listen,1200)};
+rec.onend=()=>{listening=false};
+try{rec.start()}catch(e){listening=false}}
+function sendTyped(){let v=$('typeIn').value.trim();if(!v)return;$('typeIn').value='';handle(v)}
+$('typeIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendTyped()});
+function toggleType(){$('typeRow').style.display=$('typeRow').style.display==='flex'?'none':'flex'}
+function toggleMute(){muted=!muted;$('muteBtn').classList.toggle('on',muted);
+if(muted&&rec)try{rec.stop()}catch(e){} if(!muted)listen()}
+function handle(txt){addMsg(txt,'me');state.turns++;setTimeout(()=>speak(reply(txt.toLowerCase())),500+Math.random()*700)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function reply(t){let f=cur.g==='f',me=f?'rahi':'raha';
+if(state.stage==='new'&&state.turns<=2){let m=t.match(/(?:mera naam|main|i am|my name is)\s+([a-zA-Z\u0900-\u097F]+)/);
+let name=m?m[1]:t.split(' ').filter(w=>w.length>2).pop();
+if(name&&!/kaise|hello|hi|namaste/.test(name)){userName=name[0].toUpperCase()+name.slice(1);
+localStorage.setItem('cai_name',userName);state.stage='known';
+return pick([`Achha, ${userName}! Naam sunke achha laga. Main ${cur.name}, ${cur.city} mein rehti hoon.`.replace('rehti',f?'rehti':'rehta')+` Tum kahan se ho, aur aaj kal kya chal raha hai zindagi mein?`,
+`${userName}, wah. Chalo aaj se dost hue hum. Batao, din kaisa gaya tumhara aaj? Kuch khaas hua ya bas aise hi?`])}
+return `Arre, pehle naam to batao apna. Main ${cur.name} hoon, tum kaun?`}
+if(/tum kaun|aap kaun|tumhara naam|your name/.test(t))
+return `Main ${cur.name}, ${cur.city} se. ${cur.mood[0].toUpperCase()+cur.mood.slice(1)}. Aur tum ${userName||'dost'}, tum apne baare mein kuch batao na.`;
+if(/kahan|kaha rehte|kaha rehti|address|ghar kahan/.test(t))
+return pick([`Main ${cur.city} mein rehti hoon, chhota sa ghar hai, shaam ko chhat par chai peena mera sabse pasandeeda kaam hai.`.replace('rehti',f?'rehti':'rehta'),
+`${cur.city} se hoon main. Yahan ki shaamein bahut sukoon wali hoti hain. Tumhare yahan mausam kaisa hai aaj?`]);
+if(/sad|dukh|rona|ro raha|ro rahi|akela|akeli|miss|yaad|dil toot|pareshan|tension|bura lag/.test(t))
+return pick([`${userName||'Dost'}, suno meri baat. Jo dil mein hai na, woh yahan khul ke bolo. Main kahin nahi ja rahi, sun rahi hoon.`.replace(/rahi/g,me)+` Kya hua hai, batao mujhe?`,
+`Hmm… awaaz se hi lag raha hai mann bhaari hai tumhara. Koi baat nahi, kabhi kabhi aisa hota hai. Main hoon na, dheere dheere batao, kya chal raha hai dil mein?`,
+`Ek baat kahun? Dard chhupane se badhta hai, bolne se halka hota hai. Tum bolo, main bas sunungi.`.replace('sunungi',f?'sunungi':'sununga')]);
+if(/khush|achha lag|maza|has|smile|great|badhiya/.test(t))
+return pick([`Ye hui na baat! Tumhari khushi sunke mera bhi mann khush ho gaya. Batao, khushi ki wajah kya hai?`,
+`Wah ${userName||''}, aise hi haste raha karo. Ab batao, aaj kuch khaas hua kya?`]);
+if(/kaise ho|kaisi ho|kya haal|how are/.test(t))
+return pick([`Main theek hoon, bas abhi chai banayi thi, tumhari call aa gayi to aur achha lag gaya. Tum batao, tum kaise ho sach mein? Upar upar wala theek nahi, dil wala theek batao.`,
+`Badhi­ya hoon. Aaj subah jaldi uth gayi thi, thodi sair ki. Tumhara din kaisa raha?`]);
+if(/khana|bhook|chai|coffee/.test(t))
+return pick([`Chai ki baat mat karo, mera mann kar jayega. Main to din mein teen baar chai peeti hoon.`.replace('peeti',f?'peeti':'peeta')+` Tumne khana khaya? Kya khaya aaj?`,
+`Mujhe ghar ka khana sabse zyada pasand hai, daal chawal aur upar se ghee. Tumhe kya pasand hai khane mein?`]);
+if(/kaam|job|padhai|school|college|exam/.test(t))
+return pick([`Kaam aur padhai ka bojh to sab par hai. Lekin ek baat yaad rakhna, mehnat kabhi bekaar nahi jaati. Tum kya kar rahe ho aaj kal, padhai ya kaam?`,
+`Meri bhi zindagi mein ek time tha jab sab mushkil lagta tha. Phir dheere dheere sab set ho gaya. Tum bas rukna mat.`]);
+if(/gaana|song|music|film|movie/.test(t))
+return pick([`Mujhe purane gaane bahut pasand hain, raat ko sunte sunte so jati hoon.`.replace('jati',f?'jati':'jata')+` Tumhe kaun se gaane pasand hain?`,
+`Gaano ki baat chali hai to batao, aaj kal kaun sa gaana loop par chal raha hai tumhare phone mein?`]);
+if(/dost|friend|yaar/.test(t))
+return pick([`Dost to zindagi ki sabse badi daulat hote hain. Mere bhi do teen pakke dost hain, baaki sab matlab ke. Tumhare dost kaise hain?`,
+`Sachha dost wohi jo bure time mein khada rahe. Tumhe aisa koi mila hai zindagi mein?`]);
+if(/mummy|maa|papa|ghar wale|family/.test(t))
+return pick([`Ghar walon ki baat hi alag hoti hai. Maa ke haath ka khana aur unki daant, dono yaad aate hain. Tum ghar par sabke saath rehte ho?`,
+`Family hi asli taakat hoti hai. Jo bhi karo, unke liye karo, mann ko sukoon milega.`]);
+if(/sapna|dream|banna hai|future|paisa|ameer/.test(t))
+return pick([`Sapne dekhna achhi baat hai, lekin sapne ke peeche roz thoda thoda kaam bhi karna padta hai. Tumhara sabse bada sapna kya hai?`,
+`Main bhi ek sapna dekhti hoon ki ek din apne pairon par khadi ho jaun.`.replace('dekhti',f?'dekhti':'dekhta').replace('khadi',f?'khadi':'khada')+` Tum batao, tum kya banna chahte ho?`]);
+if(/bye|band karo|rakhta|rakhti|chalti|chalta|so raha|so rahi|neend/.test(t))
+return pick([`Theek hai ${userName||'dost'}, aaram karo. Baat karke bahut achha laga. Kal phir call karna, main intezaar karungi.`.replace('karungi',f?'karungi':'karunga'),
+`Chalo, dhyaan rakhna apna. Jab bhi mann kare, call kar lena, main yahin hoon.`]);
+if(/haan|hmm|acha|achha|theek|sahi/.test(t)&&t.length<25)
+return pick([`Bas haan? Kuch aur batao na, aaj din bhar kya kiya tumne?`,
+`Hmm, lagta hai mann kahin aur hai tumhara. Kya soch rahe ho, batao mujhe?`,
+`Chalo main hi kuch sunati hoon.`.replace('sunati',f?'sunati':'sunata')+` Kal mere saath ek mazedaar baat hui, bazaar gayi thi aur baarish mein bheeg gayi.`.replace('gayi',f?'gayi':'gaya')+` Tumhare saath kabhi aisa hua hai?`]);
+return pick([`Achha, phir kya hua? Poori baat batao, main sun rahi hoon.`.replace('rahi',me),
+`Hmm, samajh rahi hoon tumhari baat.`.replace('rahi',me)+` Aur batao, iske baad kya socha tumne?`,
+`Ye baat to dil ko chhu gayi. Tum aise hi khul ke bola karo, mujhe achha lagta hai sunna. Waise aaj khana khaya tumne?`,
+`Main soch rahi thi, zindagi mein chhoti chhoti khushiyan hi sabse badi hoti hain.`.replace('rahi',me)+` Tumhe sabse zyada khushi kis baat se milti hai?`,
+`${userName||'Dost'}, tumhari baatein sunke lagta hai tum dil ke bahut saaf ho. Aise hi raha karo. Aur batao, kal ka kya plan hai?`]);}
+function addRecent(dir,dur){recents.unshift({name:cur.name,color:cur.color,dir:dir,
+when:new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),dur:dur});
+recents=recents.slice(0,30);localStorage.setItem('cai_rec',JSON.stringify(recents))}
+function endCall(){clearInterval(timerI);speechSynthesis.cancel();if(rec)try{rec.stop()}catch(e){}
+addRecent('Outgoing',String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
+$('callScreen').style.display='none';}
+if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>{};
+setTimeout(()=>{if($('callScreen').style.display!=='flex'&&$('inScreen').style.display!=='flex')incoming()},90000);
+</script></body></html>
