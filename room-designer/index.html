@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Room Design AI — SKIL Developer</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f1220;color:#fff;overflow-x:hidden}
+header{padding:14px 16px;background:linear-gradient(90deg,#6d28d9,#db2777);display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0}header small{opacity:.85}
+#stageWrap{position:relative;width:100%;height:56vh;background:#1a1e33;overflow:hidden;touch-action:none}
+#photo,#beforeImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#beforeImg{clip-path:inset(0 50% 0 0);z-index:5;pointer-events:none}
+#tint,#lightFx,#floorFx{position:absolute;inset:0;pointer-events:none;display:none}
+#tint{z-index:2;mix-blend-mode:multiply;opacity:.35}
+#floorFx{z-index:2;top:auto;height:28%;background:repeating-linear-gradient(90deg,rgba(120,72,20,.55) 0 40px,rgba(90,50,10,.55) 40px 80px)}
+#lightFx{z-index:4}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:20px}
+.btn{background:#7c3aed;color:#fff;border:0;padding:13px 20px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
+.btn.alt{background:#fff;color:#222}
+.item{position:absolute;z-index:6;cursor:move;user-select:none;touch-action:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));line-height:1}
+.item.sel{outline:2px dashed #fff;outline-offset:4px;border-radius:8px}
+.panel{padding:12px}
+h3{margin:10px 4px 8px;font-size:15px;color:#c4b5fd}
+.row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.chip{flex:0 0 auto;background:#232847;border:2px solid transparent;color:#fff;padding:12px 16px;border-radius:16px;font-size:15px;font-weight:700;cursor:pointer}
+.chip.on{border-color:#f472b6;background:#3b2a63}
+.cat{flex:0 0 auto;width:74px;height:74px;background:#232847;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:0;color:#fff}
+.cat span{font-size:11px;margin-top:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls button{flex:1;min-width:90px;padding:12px;border-radius:12px;border:0;background:#2b3157;color:#fff;font-weight:700}
+input[type=range]{width:100%;accent-color:#ec4899}
+.note{font-size:12px;opacity:.7;padding:0 4px 18px;line-height:1.5}
+#sliderWrap{display:none;padding:4px}
+</style></head><body>
+<header><div><h1>🏠 Room Design AI</h1><small>Upload your room photo • Pick a style • Design it</small></div><div style="font-size:26px">✨</div></header>
+
+<div id="stageWrap">
+  <img id="photo" alt="Your room">
+  <div id="tint"></div><div id="floorFx"></div><div id="lightFx"></div>
+  <img id="beforeImg" alt="">
+  <div id="empty">
+    <div style="font-size:56px">🛋️</div>
+    <div style="font-size:18px;font-weight:700">Your empty room, fully designed</div>
+    <div style="opacity:.8;max-width:320px">Take or upload a photo of your room, then tap a style below. Furniture, lights and colours will appear on your photo.</div>
+    <label class="btn">📷 Upload Room Photo<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+    <button class="btn alt" id="demoBtn">Try Demo Room</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div id="sliderWrap"><h3>Before ⟷ After</h3><input id="baSlider" type="range" min="0" max="100" value="50"></div>
+
+  <h3>1. Choose a Style</h3>
+  <div class="row" id="styles"></div>
+
+  <h3>2. Wall Colour</h3>
+  <div class="row" id="walls"></div>
+
+  <h3>3. Lighting</h3>
+  <div class="row" id="lights"></div>
+
+  <h3>4. Add Furniture — tap to add, drag to move</h3>
+  <div class="row" id="catalogue"></div>
+
+  <h3>Selected Item</h3>
+  <div class="controls">
+    <button id="bigger">＋ Bigger</button><button id="smaller">－ Smaller</button>
+    <button id="flip">⇋ Flip</button><button id="del">🗑 Delete</button>
+  </div>
+  <div class="controls" style="margin-top:10px">
+    <button id="clearBtn">Clear Design</button>
+    <button id="downloadBtn" style="background:#db2777">⬇ Download Design</button>
+    <label class="btn" style="flex:1;text-align:center;padding:12px">📷 New Photo<input id="file2" type="file" accept="image/*" hidden></label>
+  </div>
+  <p class="note">Honest note: this is a free design-overlay tool (no paid AI generation). Styles place furniture, colours and lighting over your real photo so you can plan your room before buying anything. Drag items to the right place and resize them to match your room.</p>
+</div>
+
+<script>
+const stage=document.getElementById('stageWrap'),photo=document.getElementById('photo'),before=document.getElementById('beforeImg');
+let sel=null,photoURL=null;
+const CATALOGUE=[['🛏️','Bed'],['🛋️','Sofa'],['🪑','Chair'],['🪵','Table'],['💡','Lamp'],['📺','TV'],['🪴','Plant'],['🖼️','Frame'],['🪟','Curtain'],['🧸','Toy'],['🖥️','Desk'],['🎮','Gaming'],['🪞','Mirror'],['🕯️','Candle'],['📚','Shelf'],['🛁','Tub']];
+const STYLES={
+ Modern:{wall:'#93c5fd',light:'cool',items:[['🛋️',18,58,90],['📺',62,30,80],['🪴',84,62,60],['🖼️',30,18,60],['💡',8,48,55]]},
+ Luxury:{wall:'#f5d0a9',light:'warm',items:[['🛋️',20,56,100],['🕯️',72,55,55],['🪞',60,16,70],['🖼️',22,14,65],['🪴',86,60,60]]},
+ Gaming:{wall:'#312e81',light:'neon',items:[['🖥️',30,48,95],['🎮',68,60,70],['📺',60,18,85],['💡',10,40,55],['🪑',18,62,65]]},
+ Minimal:{wall:'#e5e7eb',light:'cool',items:[['🛏️',25,58,95],['🪴',82,60,55],['🖼️',45,16,55]]},
+ Traditional:{wall:'#fca5a5',light:'warm',items:[['🛋️',18,58,90],['🪵',58,62,70],['🖼️',30,15,60],['🪟',78,25,80],['🪴',88,62,55]]},
+ Kids:{wall:'#fbcfe8',light:'warm',items:[['🛏️',22,58,90],['🧸',70,62,70],['📚',82,40,60],['🖼️',35,15,60]]},
+ Office:{wall:'#a7f3d0',light:'cool',items:[['🖥️',30,50,90],['🪑',62,60,65],['📚',84,42,65],['🪴',10,60,55],['💡',74,35,50]]},
+ Bedroom:{wall:'#c4b5fd',light:'warm',items:[['🛏️',28,56,110],['💡',8,48,55],['🪟',80,22,85],['🖼️',42,14,60]]}
+};
+function loadPhoto(url){photoURL=url;photo.src=url;before.src=url;photo.style.display='block';document.getElementById('empty').style.display='none';document.getElementById('sliderWrap').style.display='block';applyStyle('Modern');}
+function handleFile(f){if(!f)return;loadPhoto(URL.createObjectURL(f));}
+document.getElementById('file').onchange=e=>handleFile(e.target.files[0]);
+document.getElementById('file2').onchange=e=>handleFile(e.target.files[0]);
+document.getElementById('demoBtn').onclick=()=>{const c=document.createElement('canvas');c.width=900;c.height=650;const x=c.getContext('2d');x.fillStyle='#d6c7b2';x.fillRect(0,0,900,430);x.fillStyle='#8a6a45';x.fillRect(0,430,900,220);x.fillStyle='#fff';x.fillRect(620,70,200,240);x.strokeStyle='#999';x.strokeRect(620,70,200,240);x.fillStyle='#b8a88f';x.fillRect(0,420,900,12);loadPhoto(c.toDataURL());};
+
+const stylesEl=document.getElementById('styles');
+Object.keys(STYLES).forEach(name=>{const b=document.createElement('button');b.className='chip';b.textContent=name;b.onclick=()=>{if(!photoURL){alert('Pehle room ki photo upload karo');return;}document.querySelectorAll('#styles .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');applyStyle(name);};stylesEl.appendChild(b);});
+function applyStyle(name){const s=STYLES[name];clearItems();setWall(s.wall);setLight(s.light);document.getElementById('floorFx').style.display='block';s.items.forEach(([e,x,y,sz])=>addItem(e,x,y,sz));}
+const wallsEl=document.getElementById('walls');
+[['None',''],['Sky Blue','#93c5fd'],['Warm Cream','#f5d0a9'],['Pink','#fbcfe8'],['Mint','#a7f3d0'],['Lavender','#c4b5fd'],['Peach','#fdba74'],['Grey','#d1d5db']].forEach(([n,c])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;if(c)b.style.background=c,b.style.color='#222';b.onclick=()=>setWall(c);wallsEl.appendChild(b);});
+function setWall(c){const t=document.getElementById('tint');if(!c){t.style.display='none';return;}t.style.background=c;t.style.display='block';}
+const lightsEl=document.getElementById('lights');
+[['Off','off'],['☀️ Warm','warm'],['❄️ Cool','cool'],['🌈 Neon','neon'],['🌙 Night','night']].forEach(([n,v])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.onclick=()=>setLight(v);lightsEl.appendChild(b);});
+function setLight(v){const f=document.getElementById('lightFx');const map={warm:'radial-gradient(circle at 50% 20%,rgba(255,180,80,.45),transparent 70%)',cool:'linear-gradient(rgba(160,210,255,.28),transparent)',neon:'linear-gradient(120deg,rgba(255,0,200,.35),rgba(0,220,255,.35))',night:'linear-gradient(rgba(10,10,60,.55),rgba(10,10,60,.35))'};if(v==='off'||!map[v]){f.style.display='none';return;}f.style.background=map[v];f.style.display='block';}
+
+const catEl=document.getElementById('catalogue');
+CATALOGUE.forEach(([e,n])=>{const b=document.createElement('button');b.className='cat';b.innerHTML=e+'<span>'+n+'</span>';b.onclick=()=>{if(!photoURL){alert('Pehle room ki photo upload karo');return;}addItem(e,40+Math.random()*20,50,80);};catEl.appendChild(b);});
+
+function addItem(emoji,xPct,yPct,size){const d=document.createElement('div');d.className='item';d.textContent=emoji;d.dataset.size=size;d.style.fontSize=size+'px';d.style.left=xPct+'%';d.style.top=yPct+'%';stage.appendChild(d);select(d);drag(d);return d;}
+function select(d){document.querySelectorAll('.item').forEach(i=>i.classList.remove('sel'));sel=d;if(d)d.classList.add('sel');}
+function clearItems(){document.querySelectorAll('.item').forEach(i=>i.remove());sel=null;}
+function drag(d){let sx,sy,ox,oy,moved=false;
+ d.addEventListener('pointerdown',e=>{select(d);sx=e.clientX;sy=e.clientY;const r=stage.getBoundingClientRect();ox=d.offsetLeft/r.width*100;oy=d.offsetTop/r.height*100;moved=true;d.setPointerCapture(e.pointerId);});
+ d.addEventListener('pointermove',e=>{if(!moved)return;const r=stage.getBoundingClientRect();d.style.left=Math.max(0,Math.min(92,ox+(e.clientX-sx)/r.width*100))+'%';d.style.top=Math.max(0,Math.min(88,oy+(e.clientY-sy)/r.height*100))+'%';});
+ d.addEventListener('pointerup',()=>moved=false);}
+stage.addEventListener('pointerdown',e=>{if(e.target===stage||e.target===photo)select(null);});
+function resize(f){if(!sel)return;let s=Math.max(28,Math.min(220,+sel.dataset.size*f));sel.dataset.size=s;sel.style.fontSize=s+'px';}
+document.getElementById('bigger').onclick=()=>resize(1.2);
+document.getElementById('smaller').onclick=()=>resize(0.83);
+document.getElementById('flip').onclick=()=>{if(sel)sel.style.transform=sel.style.transform==='scaleX(-1)'?'':'scaleX(-1)';};
+document.getElementById('del').onclick=()=>{if(sel){sel.remove();sel=null;}};
+document.getElementById('clearBtn').onclick=()=>{clearItems();setWall('');setLight('off');document.getElementById('floorFx').style.display='none';};
+document.getElementById('baSlider').oninput=e=>{before.style.display='block';before.style.clipPath='inset(0 '+(100-e.target.value)+'% 0 0)';};
+
+document.getElementById('downloadBtn').onclick=()=>{
+ if(!photoURL){alert('Pehle room ki photo upload karo');return;}
+ const img=new Image();img.onload=()=>{const W=1080,H=Math.round(1080*img.height/img.width)||810;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.drawImage(img,0,0,W,H);
+  const tint=document.getElementById('tint');if(tint.style.display!=='none'){x.globalAlpha=.3;x.fillStyle=tint.style.background;x.fillRect(0,0,W,H);x.globalAlpha=1;}
+  if(document.getElementById('floorFx').style.display!=='none'){x.globalAlpha=.45;x.fillStyle='#7a4a16';x.fillRect(0,H*.72,W,H*.28);x.globalAlpha=1;}
+  const r=stage.getBoundingClientRect();
+  document.querySelectorAll('.item').forEach(d=>{const px=parseFloat(d.style.left)/100*W,py=parseFloat(d.style.top)/100*H;const fs=+d.dataset.size/r.width*W;x.font=fs+'px serif';x.textBaseline='top';x.fillText(d.textContent,px,py);});
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-44,W,44);x.fillStyle='#fff';x.font='bold 24px Arial';x.fillText('Room Design AI • SKIL Developer',18,H-34);
+  const a=document.createElement('a');a.download='my-room-design.png';a.href=c.toDataURL('image/png');a.click();};
+ img.src=photoURL;};
+</script></body></html>
