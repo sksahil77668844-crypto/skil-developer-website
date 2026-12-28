@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Virtual Try-On — SKIL Developer</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,Arial;background:#0b0b10;color:#fff}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center}h1{font-size:20px;margin:0}h1 span{color:#ff3b57}.sub{font-size:12px;color:#aaa}
+#stage{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;background:#1a1a22;overflow:hidden;margin:0 auto}
+video,#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1)}#photo{display:none}
+#glasses,#dress{position:absolute;left:50%;top:32%;width:62%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#dress{top:auto;bottom:-4%;width:88%;transform:translateX(-50%);display:none}
+#hint{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:24px;color:#ddd;background:radial-gradient(circle at 50% 35%,#2a2a3a,#12121a)}
+.btn{background:#ff3b57;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:700;font-size:15px}
+.btn2{background:#262633;color:#fff;border:1px solid #3a3a4d;padding:10px 14px;border-radius:999px;font-weight:600}
+.row{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;padding:4px 12px}.tab{flex:1;padding:10px;border-radius:12px;background:#1c1c28;color:#ccc;border:1px solid #333;text-align:center;font-weight:700}.tab.on{background:#ff3b57;color:#fff}
+#filters{display:flex;gap:10px;overflow-x:auto;padding:12px;scrollbar-width:none}
+.card{min-width:76px;text-align:center;background:#1c1c28;border:2px solid #333;border-radius:16px;padding:8px 4px}.card.on{border-color:#ff3b57}.card svg{width:64px;height:34px}.card div{font-size:11px;color:#ddd;margin-top:4px}
+label{font-size:13px;color:#ccc}input[type=range]{flex:1;accent-color:#ff3b57}
+.note{font-size:12px;color:#999;padding:0 14px 18px;line-height:1.5}
+</style></head><body>
+<header><div><h1>Virtual <span>Try-On</span></h1><div class="sub">Glasses &amp; dress filters • SKIL Developer</div></div><button class="btn2" id="flip">Flip Camera</button></header>
+<div id="stage">
+<video id="cam" autoplay playsinline muted></video><img id="photo" alt="">
+<div id="hint"><div style="font-size:44px">🕶️</div><b>Try glasses on your face</b><span>Camera permission is needed for live try-on.<br>No photo is uploaded anywhere — everything stays on your phone.</span><button class="btn" id="startCam">Start Camera</button><label class="btn2">Upload Photo<input id="up" type="file" accept="image/*" hidden></label></div>
+<div id="glasses"></div><div id="dress"></div>
+</div>
+<div class="tabs"><div class="tab on" data-t="glasses">🕶️ Glasses</div><div class="tab" data-t="dress">👕 Dress</div></div>
+<div id="filters"></div>
+<div class="row"><label>Size</label><input id="size" type="range" min="30" max="110" value="62"><label>Tilt</label><input id="tilt" type="range" min="-25" max="25" value="0"></div>
+<div class="row"><button class="btn2" id="prev">◀ Prev</button><button class="btn2" id="next">Next ▶</button><button class="btn2" id="auto">Auto Fit Face</button><button class="btn" id="shot" style="flex:1">📸 Save Photo</button></div>
+<p class="note">Tip: Drag the glasses to move them. Use Size and Tilt sliders, or pinch with two fingers. Swipe left/right on the photo to change filter. If Auto Fit does not work on your phone, drag manually — it works on every phone.</p>
+<canvas id="cv" hidden></canvas>
+<script>
+const $=id=>document.getElementById(id);
+function glassesSVG(c){const lens=c.lens,frame=c.frame,shape=c.shape;let l,r;
+ if(shape==='round'){l='<circle cx="70" cy="45" r="34"/>';r='<circle cx="170" cy="45" r="34"/>';}
+ else if(shape==='aviator'){l='<path d="M35 25 h70 q5 45 -30 55 q-35 -8 -40 -55z"/>';r='<path d="M135 25 h70 q-5 47 -40 55 q-35 -10 -30 -55z"/>';}
+ else if(shape==='cat'){l='<path d="M30 22 q40 -14 76 4 q-4 42 -40 44 q-36 -4 -36 -48z"/>';r='<path d="M134 26 q36 -18 76 -4 q0 44 -36 48 q-36 -2 -40 -44z"/>';}
+ else if(shape==='retro'){l='<rect x="32" y="20" width="76" height="52" rx="10"/>';r='<rect x="132" y="20" width="76" height="52" rx="10"/>';}
+ else{l='<rect x="30" y="22" width="78" height="48" rx="8"/>';r='<rect x="132" y="22" width="78" height="48" rx="8"/>';}
+ return `<svg viewBox="0 0 240 95" xmlns="http://www.w3.org/2000/svg"><g fill="${lens}" fill-opacity="${c.op??.82}" stroke="${frame}" stroke-width="${c.w||7}">${l}${r}</g><path d="M108 34 q12 -10 24 0" fill="none" stroke="${frame}" stroke-width="${c.w||7}"/><path d="M30 30 L4 20 M210 30 L236 20" stroke="${frame}" stroke-width="${c.w||7}" stroke-linecap="round"/><path d="M48 30 l22 34 M148 30 l22 34" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/></svg>`}
+const GLASSES=[
+{name:'Black Rectangular',shape:'rect',frame:'#111',lens:'#111'},
+{name:'Wayfarer',shape:'retro',frame:'#1a1a1a',lens:'#20242c'},
+{name:'Round Metal',shape:'round',frame:'#c0c0c0',lens:'#222',w:4},
+{name:'Retro Square',shape:'retro',frame:'#3b2314',lens:'#2b1a10'},
+{name:'Aviator Gold',shape:'aviator',frame:'#d4af37',lens:'#24303a',w:4},
+{name:'Cat Eye',shape:'cat',frame:'#7a1030',lens:'#30101c'},
+{name:'Transparent',shape:'rect',frame:'#dfe8ee',lens:'#bcd6e4',op:.35,w:6},
+{name:'Blue Lens',shape:'rect',frame:'#123',lens:'#1e6fd9',op:.65},
+{name:'Red Lens',shape:'retro',frame:'#222',lens:'#d92038',op:.65},
+{name:'Green Lens',shape:'round',frame:'#222',lens:'#159947',op:.6,w:5},
+{name:'Purple Lens',shape:'cat',frame:'#2a1040',lens:'#7b2ff7',op:.6},
+{name:'No Glasses',none:true}];
+function dressSVG(c){return `<svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg"><path d="M105 25 q45 28 90 0 l55 45 -38 28 v105 H88 V98 L50 70z" fill="${c}"/><path d="M105 25 q45 28 90 0 q-8 34 -45 34 q-37 0 -45 -34z" fill="rgba(0,0,0,.25)"/><path d="M88 120 h124 M88 150 h124" stroke="rgba(255,255,255,.25)" stroke-width="5"/></svg>`}
+const DRESSES=[{name:'Black Tee',c:'#17171c'},{name:'White Shirt',c:'#f2f2f2'},{name:'Red Hoodie',c:'#c81e3a'},{name:'Blue Denim',c:'#2456a6'},{name:'Green Tee',c:'#178a4c'},{name:'Yellow Tee',c:'#f2b705'},{name:'Pink Tee',c:'#ef7fb1'},{name:'No Dress',none:true}];
+let mode='glasses',idx=0,stream=null,facing='user',usingPhoto=false;
+const G=$('glasses'),D=$('dress');
+let pos={x:50,y:32,size:62,tilt:0};
+function apply(){G.style.left=pos.x+'%';G.style.top=pos.y+'%';G.style.width=pos.size+'%';G.style.transform=`translate(-50%,-50%) rotate(${pos.tilt}deg)`;$('size').value=pos.size;$('tilt').value=pos.tilt}
+function renderFilters(){const list=mode==='glasses'?GLASSES:DRESSES;$('filters').innerHTML=list.map((f,i)=>`<div class="card ${i===idx?'on':''}" data-i="${i}">${f.none?'<div style="font-size:28px;height:34px">🚫</div>':mode==='glasses'?glassesSVG(f):dressSVG(f.c)}<div>${f.name}</div></div>`).join('');
+ document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{idx=+el.dataset.i;show()});show(false)}
+function show(scroll=true){const list=mode==='glasses'?GLASSES:DRESSES,f=list[idx];
+ if(mode==='glasses'){G.innerHTML=f.none?'':glassesSVG(f);G.style.display=f.none?'none':'block'}else{D.innerHTML=f.none?'':dressSVG(f.c);D.style.display=f.none?'none':'block'}
+ document.querySelectorAll('.card').forEach((el,i)=>el.classList.toggle('on',i===idx));
+ if(scroll)document.querySelectorAll('.card')[idx]?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');mode=t.dataset.t;idx=0;renderFilters()});
+$('next').onclick=()=>{idx=(idx+1)%(mode==='glasses'?GLASSES:DRESSES).length;show()};
+$('prev').onclick=()=>{const n=(mode==='glasses'?GLASSES:DRESSES).length;idx=(idx-1+n)%n;show()};
+$('size').oninput=e=>{pos.size=+e.target.value;apply()};$('tilt').oninput=e=>{pos.tilt=+e.target.value;apply()};
+// drag + pinch
+let drag=null,pinch=null;
+G.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:pos.x,py:pos.y};G.setPointerCapture(e.pointerId)});
+G.addEventListener('pointermove',e=>{if(!drag)return;const r=$('stage').getBoundingClientRect();pos.x=Math.min(95,Math.max(5,drag.px+(e.clientX-drag.x)/r.width*100));pos.y=Math.min(90,Math.max(5,drag.py+(e.clientY-drag.y)/r.height*100));apply()});
+G.addEventListener('pointerup',()=>drag=null);
+$('stage').addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)pos.size=Math.min(110,Math.max(25,pos.size*d/pinch));pinch=d;apply()}},{passive:false});
+$('stage').addEventListener('touchend',()=>pinch=null);
+let swipeX=null;$('stage').addEventListener('touchstart',e=>{if(e.touches.length===1)swipeX=e.touches[0].clientX},{passive:true});
+$('stage').addEventListener('touchend',e=>{if(swipeX==null)return;const dx=e.changedTouches[0].clientX-swipeX;if(Math.abs(dx)>70&&!drag){dx<0?$('next').click():$('prev').click()}swipeX=null});
+async function startCam(){try{stream?.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});$('cam').srcObject=stream;$('cam').style.display='block';$('photo').style.display='none';usingPhoto=false;$('hint').style.display='none';autoFit()}catch(e){alert('Camera permission needed. Please tap Allow, or upload a photo instead.')}}
+$('startCam').onclick=startCam;$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('cam').style.transform=facing==='user'?'scaleX(-1)':'none';startCam()};
+$('up').onchange=e=>{const f=e.target.files[0];if(!f)return;$('photo').src=URL.createObjectURL(f);$('photo').style.display='block';$('cam').style.display='none';usingPhoto=true;$('hint').style.display='none';$('photo').onload=autoFit};
+async function autoFit(){try{if(!('FaceDetector' in window))return;const src=usingPhoto?$('photo'):$('cam');const faces=await new FaceDetector({fastMode:true}).detect(src);if(!faces.length)return;const b=faces[0].boundingBox,r=$('stage').getBoundingClientRect();
+ const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight;if(!sw)return;
+ // cover-fit mapping approx
+ const scale=Math.max(r.width/sw,r.height/sh),ox=(r.width-sw*scale)/2,oy=(r.height-sh*scale)/2;
+ let cx=(ox+(b.x+b.width/2)*scale)/r.width*100;if(!usingPhoto&&facing==='user')cx=100-cx;
+ pos.x=cx;pos.y=(oy+(b.y+b.height*0.38)*scale)/r.height*100;pos.size=Math.min(100,b.width*scale/r.width*100*1.05);apply()}catch(e){}}
+$('auto').onclick=async()=>{await autoFit();if(!('FaceDetector' in window))alert('Auto Fit is not supported on this phone. Drag the glasses to your eyes — size slider se bada-chhota karo.')};
+$('shot').onclick=async()=>{const r=$('stage').getBoundingClientRect(),cv=$('cv');cv.width=r.width*2;cv.height=r.height*2;const x=cv.getContext('2d');x.scale(2,2);
+ const src=usingPhoto?$('photo'):$('cam');const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight;
+ if(!sw){alert('Pehle camera start karo ya photo upload karo.');return}
+ const scale=Math.max(r.width/sw,r.height/sh),dw=sw*scale,dh=sh*scale;
+ x.save();if(!usingPhoto&&facing==='user'){x.translate(r.width,0);x.scale(-1,1)}x.drawImage(src,(r.width-dw)/2,(r.height-dh)/2,dw,dh);x.restore();
+ async function drawSVG(el,cx,cy,w){if(el.style.display==='none'||!el.innerHTML)return;const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(el.innerHTML.replace('<svg','<svg width="480"'));await img.decode();const h=w*img.height/img.width;x.save();x.translate(cx,cy);x.rotate(pos.tilt*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);x.restore()}
+ await drawSVG(G,pos.x/100*r.width,pos.y/100*r.height,pos.size/100*r.width);
+ if(D.style.display!=='none'&&D.innerHTML){const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(D.innerHTML.replace('<svg','<svg width="600"'));await img.decode();const w=r.width*.88,h=w*img.height/img.width;x.drawImage(img,(r.width-w)/2,r.height-h+r.height*.04,w,h)}
+ const a=document.createElement('a');a.download='virtual-try-on.png';a.href=cv.toDataURL('image/png');a.click()};
+renderFilters();apply();
+</script></body></html>
