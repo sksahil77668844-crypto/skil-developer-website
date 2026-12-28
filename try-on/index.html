@@ -15,6 +15,7 @@ video{transform:scaleX(-1)}#photo{display:none}
 #filters{display:flex;gap:10px;overflow-x:auto;padding:12px;scrollbar-width:none}
 .card{min-width:76px;text-align:center;background:#1c1c28;border:2px solid #333;border-radius:16px;padding:8px 4px}.card.on{border-color:#ff3b57}.card svg{width:64px;height:34px}.card div{font-size:11px;color:#ddd;margin-top:4px}
 label{font-size:13px;color:#ccc}input[type=range]{flex:1;accent-color:#ff3b57}
+#search{width:calc(100% - 24px);margin:8px 12px 0;padding:12px 14px;border-radius:999px;border:1px solid #3a3a4d;background:#1c1c28;color:#fff;font-size:15px;outline:none}#search:focus{border-color:#ff3b57}
 .note{font-size:12px;color:#999;padding:0 14px 18px;line-height:1.5}
 </style></head><body>
 <header><div><h1>Virtual <span>Try-On</span></h1><div class="sub">Glasses &amp; dress filters • SKIL Developer</div></div><button class="btn2" id="flip">Flip Camera</button></header>
@@ -24,7 +25,7 @@ label{font-size:13px;color:#ccc}input[type=range]{flex:1;accent-color:#ff3b57}
 <div id="glasses"></div><div id="dress"></div>
 </div>
 <div class="tabs"><div class="tab on" data-t="glasses">🕶️ Glasses</div><div class="tab" data-t="dress">👕 Dress</div></div>
-<div id="filters"></div>
+<input id="search" type="search" placeholder="🔍 Search glasses — rectangular, wayfarer, round, aviator, black..."><div id="filters"></div>
 <div class="row"><label>Size</label><input id="size" type="range" min="30" max="110" value="62"><label>Tilt</label><input id="tilt" type="range" min="-25" max="25" value="0"></div>
 <div class="row"><button class="btn2" id="prev">◀ Prev</button><button class="btn2" id="next">Next ▶</button><button class="btn2" id="auto">Auto Fit Face</button><button class="btn" id="shot" style="flex:1">📸 Save Photo</button></div>
 <p class="note">Tip: Drag the glasses to move them. Use Size and Tilt sliders, or pinch with two fingers. Swipe left/right on the photo to change filter. If Auto Fit does not work on your phone, drag manually — it works on every phone.</p>
@@ -50,6 +51,22 @@ const GLASSES=[
 {name:'Red Lens',shape:'retro',frame:'#222',lens:'#d92038',op:.65},
 {name:'Green Lens',shape:'round',frame:'#222',lens:'#159947',op:.6,w:5},
 {name:'Purple Lens',shape:'cat',frame:'#2a1040',lens:'#7b2ff7',op:.6},
+{name:'Black Aviator',shape:'aviator',frame:'#111',lens:'#111'},
+{name:'Silver Aviator',shape:'aviator',frame:'#c0c0c0',lens:'#33424f',w:4},
+{name:'Gold Round',shape:'round',frame:'#d4af37',lens:'#2a2118',w:4},
+{name:'Black Round',shape:'round',frame:'#111',lens:'#181818',w:6},
+{name:'Clear Round',shape:'round',frame:'#e8eef2',lens:'#cfe4ee',op:.3,w:5},
+{name:'White Rectangular',shape:'rect',frame:'#f5f5f5',lens:'#222'},
+{name:'Brown Wayfarer',shape:'retro',frame:'#5a3418',lens:'#2e1c0e'},
+{name:'Tortoise Retro',shape:'retro',frame:'#7a4a1f',lens:'#33200f'},
+{name:'Pink Cat Eye',shape:'cat',frame:'#ef7fb1',lens:'#4a1830'},
+{name:'Black Cat Eye',shape:'cat',frame:'#111',lens:'#161616'},
+{name:'Yellow Lens',shape:'rect',frame:'#222',lens:'#f2c705',op:.6},
+{name:'Orange Lens',shape:'aviator',frame:'#333',lens:'#f27605',op:.6,w:4},
+{name:'Mirror Silver',shape:'rect',frame:'#222',lens:'#d7e3ea',op:.95},
+{name:'Gradient Grey',shape:'retro',frame:'#333',lens:'#6b7680',op:.7},
+{name:'Narrow Black',shape:'rect',frame:'#000',lens:'#000',w:5},
+{name:'Oversized Black',shape:'retro',frame:'#000',lens:'#101010',w:9},
 {name:'No Glasses',none:true}];
 function dressSVG(c){return `<svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg"><path d="M105 25 q45 28 90 0 l55 45 -38 28 v105 H88 V98 L50 70z" fill="${c}"/><path d="M105 25 q45 28 90 0 q-8 34 -45 34 q-37 0 -45 -34z" fill="rgba(0,0,0,.25)"/><path d="M88 120 h124 M88 150 h124" stroke="rgba(255,255,255,.25)" stroke-width="5"/></svg>`}
 const DRESSES=[{name:'Black Tee',c:'#17171c'},{name:'White Shirt',c:'#f2f2f2'},{name:'Red Hoodie',c:'#c81e3a'},{name:'Blue Denim',c:'#2456a6'},{name:'Green Tee',c:'#178a4c'},{name:'Yellow Tee',c:'#f2b705'},{name:'Pink Tee',c:'#ef7fb1'},{name:'No Dress',none:true}];
@@ -57,13 +74,17 @@ let mode='glasses',idx=0,stream=null,facing='user',usingPhoto=false;
 const G=$('glasses'),D=$('dress');
 let pos={x:50,y:32,size:62,tilt:0};
 function apply(){G.style.left=pos.x+'%';G.style.top=pos.y+'%';G.style.width=pos.size+'%';G.style.transform=`translate(-50%,-50%) rotate(${pos.tilt}deg)`;$('size').value=pos.size;$('tilt').value=pos.tilt}
-function renderFilters(){const list=mode==='glasses'?GLASSES:DRESSES;$('filters').innerHTML=list.map((f,i)=>`<div class="card ${i===idx?'on':''}" data-i="${i}">${f.none?'<div style="font-size:28px;height:34px">🚫</div>':mode==='glasses'?glassesSVG(f):dressSVG(f.c)}<div>${f.name}</div></div>`).join('');
+let query='';
+function renderFilters(){const list=mode==='glasses'?GLASSES:DRESSES;const q=query.trim().toLowerCase();
+ const items=list.map((f,i)=>({f,i})).filter(({f})=>!q||f.name.toLowerCase().includes(q)||(f.shape&&f.shape.includes(q)));
+ $('filters').innerHTML=items.length?items.map(({f,i})=>`<div class="card ${i===idx?'on':''}" data-i="${i}">${f.none?'<div style="font-size:28px;height:34px">🚫</div>':mode==='glasses'?glassesSVG(f):dressSVG(f.c)}<div>${f.name}</div></div>`).join(''):'<div style="color:#aaa;padding:10px">No style found. Try: black, round, aviator, wayfarer</div>';
  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>{idx=+el.dataset.i;show()});show(false)}
+$('search').addEventListener('input',e=>{query=e.target.value;renderFilters()});
 function show(scroll=true){const list=mode==='glasses'?GLASSES:DRESSES,f=list[idx];
  if(mode==='glasses'){G.innerHTML=f.none?'':glassesSVG(f);G.style.display=f.none?'none':'block'}else{D.innerHTML=f.none?'':dressSVG(f.c);D.style.display=f.none?'none':'block'}
  document.querySelectorAll('.card').forEach((el,i)=>el.classList.toggle('on',i===idx));
  if(scroll)document.querySelectorAll('.card')[idx]?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');mode=t.dataset.t;idx=0;renderFilters()});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');mode=t.dataset.t;idx=0;$('search').placeholder=mode==='glasses'?'🔍 Search glasses — rectangular, wayfarer, round, aviator, black...':'🔍 Search dress — black, white, hoodie, denim...';renderFilters()});
 $('next').onclick=()=>{idx=(idx+1)%(mode==='glasses'?GLASSES:DRESSES).length;show()};
 $('prev').onclick=()=>{const n=(mode==='glasses'?GLASSES:DRESSES).length;idx=(idx-1+n)%n;show()};
 $('size').oninput=e=>{pos.size=+e.target.value;apply()};$('tilt').oninput=e=>{pos.tilt=+e.target.value;apply()};
