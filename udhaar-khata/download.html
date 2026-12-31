@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Download Udhaar Khata</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{background:#f4f6f4;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;border-radius:24px;padding:36px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.10)}
+  .logo{width:110px;height:110px;border-radius:26px;margin:0 auto 18px;display:block}
+  h1{font-size:28px;color:#12241a;margin-bottom:6px}
+  p{color:#5a6b60;font-size:15px;line-height:1.5;margin-bottom:22px}
+  .btn{display:block;background:#0b6b3a;color:#fff;font-size:18px;font-weight:700;padding:16px;border-radius:16px;text-decoration:none;border:none;width:100%;cursor:pointer}
+  .btn:active{background:#095a30}
+  .meta{margin-top:16px;font-size:13px;color:#8a978e}
+  #status{margin-top:14px;font-size:14px;color:#0b6b3a;font-weight:600;min-height:20px}
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" id="logo" alt="Udhaar Khata">
+  <h1>Udhaar Khata</h1>
+  <p>Dukaan ke udhaar ka hisaab, bill ke saath.<br>Android app download karo.</p>
+  <button class="btn" id="dl">⬇ Download App</button>
+  <div id="status"></div>
+  <div class="meta">Version 2.2 • 0.3 MB • Android 7+</div>
+</div>
+<script>
+  // Logo from the app page icon if available; hide gracefully otherwise.
+  var logo=document.getElementById('logo');
+  logo.onerror=function(){logo.style.display='none';};
+  logo.src='data:image/webp;base64,'+''; // replaced below if empty
+
+  var downloading=false;
+  function downloadApk(){
+    if(downloading) return;
+    downloading=true;
+    var st=document.getElementById('status');
+    st.textContent='Download ho raha hai...';
+    fetch('udhaar-khata.apk.b64').then(function(r){
+      if(!r.ok) throw new Error('fetch');
+      return r.text();
+    }).then(function(b64){
+      var bin=atob(b64.trim());
+      var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download='udhaar-khata.apk';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      st.textContent='Download ho gaya. File khol kar Install karo.';
+      downloading=false;
+    }).catch(function(){
+      st.textContent='Download nahi hua. Dobara button dabao.';
+      downloading=false;
+    });
+  }
+  document.getElementById('dl').addEventListener('click',downloadApk);
+  // Auto-start download shortly after page opens.
+  setTimeout(downloadApk,600);
+</script>
+</body>
+</html>
