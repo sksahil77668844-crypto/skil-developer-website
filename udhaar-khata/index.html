@@ -68,6 +68,10 @@
   .billhist .brow.final{font-weight:800;color:#14201a;border-top:1px solid #e4ece6;margin-top:4px;padding-top:4px}
   .overlay{position:fixed;inset:0;background:rgba(8,25,16,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
   .overlay.open{display:flex}
+  /* Store name popup: centered card, not bottom sheet. margin:auto centers
+     both axes and still lets overlay scroll when phone keyboard shrinks viewport. */
+  #shopOverlay{padding:20px;overflow-y:auto}
+  #shopSheet{margin:auto;width:min(100%,440px);border-radius:22px;max-height:calc(100dvh - 40px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
   .sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 18px 26px;max-height:92vh;overflow-y:auto}
   .sheet h2{font-size:21px;margin-bottom:16px}
   .sheet label{display:block;font-size:13px;font-weight:700;color:#5c6f64;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.4px}
@@ -133,7 +137,7 @@
       <div>
         <h1 id="headerTitle">Udhaar Khata</h1>
         <div class="head-sub hidden" id="headerSub">Udhaar Khata</div>
-        <div class="ver">Version 1.9</div>
+        <div class="ver">Version 2.0</div>
       </div>
     </div>
   </header>
@@ -196,10 +200,10 @@
     <button class="set-row" id="setBackupRow"><span>Backup Data<span class="ssub">Save all khata data in a file</span></span><span class="chev">›</span></button>
     <button class="set-row" id="setRestoreRow"><span>Restore Data<span class="ssub">Bring back data from a backup file</span></span><span class="chev">›</span></button>
     <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
-    <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 1.9</span></span><span class="chev">›</span></button>
+    <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 2.0</span></span><span class="chev">›</span></button>
     <div class="support-card hidden" id="aboutBox">
       <h3>About Udhaar Khata</h3>
-      <p>Version 1.9</p>
+      <p>Version 2.0</p>
       <p>Khata for shop udhaar: date, time and rupees for every entry, payment entry when money comes, bill photo to share, and full history that never disappears.</p>
       <p>All data stays saved on this phone.</p>
     </div>
@@ -855,7 +859,7 @@ document.getElementById("setAboutRow").addEventListener("click",function(){
   document.getElementById("aboutBox").classList.toggle("hidden");
 });
 document.getElementById("setBackupRow").addEventListener("click",function(){
-  var data = {app:"Udhaar Khata", version:"1.9", exportedAt:new Date().toISOString(),
+  var data = {app:"Udhaar Khata", version:"2.0", exportedAt:new Date().toISOString(),
     shopName:getShopName(), customers:state.customers};
   var blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a = document.createElement("a");
