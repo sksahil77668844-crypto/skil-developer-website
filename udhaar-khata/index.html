@@ -105,7 +105,7 @@
       <div class="logo-mark" id="logoMark">U</div>
       <div>
         <h1>Udhaar Khata</h1>
-        <div class="ver">Version 1.4</div>
+        <div class="ver">Version 1.5</div>
       </div>
     </div>
   </header>
@@ -135,8 +135,6 @@
     <button class="btn bill" id="billBtn">🧾 View Bill</button>
     <h3 class="sec">History</h3>
     <div id="historyList"></div>
-    <h3 class="sec" style="margin-top:20px">Bill History</h3>
-    <div id="billHistoryList"></div>
   </div>
 </div>
 
@@ -223,7 +221,7 @@ function totals(c){
 /* Bill cycles: a cycle ends at a payment entry (inclusive). The next entry
    of any kind starts a fresh bill; remaining carries in as opening
    (Pichla Baaki), so payment is never cumulative across cycles.
-   Closed cycles (ending with a payment) form the Bill History. */
+   Closed cycles collapse into bill cards in the History feed. */
 function billCycles(c){
   var cycles=[], opening=0, taken=0, paid=0, rows=[], cycleClosed=false;
   var sorted=c.entries.map(function(e,i){return {e:e,i:i};})
@@ -323,16 +321,33 @@ function renderDetail(){
   var hist = document.getElementById("historyList");
   if(c.entries.length===0){
     hist.innerHTML = '<div class="empty"><p>No entries yet.<br>Add udhaar or payment above.</p></div>';
-    renderBillHistory(c);
     return;
   }
-  var sorted = c.entries.slice().sort(function(a,b){ return b.ts-a.ts; });
-  hist.innerHTML = sorted.map(function(e){
-    var isTaken = e.type==="taken";
-    return '<div class="entry"><div class="dot ' + e.type + '"></div><div class="mid">' +
+  /* One History feed, newest on top. A closed cycle (ending with a
+     payment) collapses into one bill card in place of its entries;
+     the payment never shows as its own row. The open cycle shows its
+     taken entries individually. */
+  var items = [];
+  billCycles(c).forEach(function(cy){
+    if(cy.closed) items.push({kind:"bill", cycle:cy});
+    else cy.entries.forEach(function(e){ items.push({kind:"entry", entry:e}); });
+  });
+  items.reverse();
+  var bills = [];
+  hist.innerHTML = items.map(function(it){
+    if(it.kind==="bill"){
+      var cy = it.cycle, idx = bills.length; bills.push(cy);
+      return '<div class="billhist" data-bill="' + idx + '">' +
+        '<div class="bdate2">🧾 Bill • ' + fmtWhen(cy.endTs) + '</div>' +
+        '<div class="brow"><span>Total Baaki</span><span class="amt-taken">' + money(cy.totalBaaki) + '</span></div>' +
+        '<div class="brow"><span>Total Payment</span><span class="amt-paid">' + money(cy.totalPayment) + '</span></div>' +
+        '<div class="brow final"><span>Baaki</span><span>' + money(cy.remaining) + '</span></div></div>';
+    }
+    var e = it.entry;
+    return '<div class="entry"><div class="dot taken"></div><div class="mid">' +
       '<div class="type">' + esc(c.name) + '</div>' +
       '<div class="when">' + fmtWhen(e.ts) + '</div></div>' +
-      '<div class="amt ' + e.type + '">' + (isTaken ? "+" : "−") + money(e.amount) + '</div>' +
+      '<div class="amt taken">+' + money(e.amount) + '</div>' +
       '<button class="del" data-del="' + e.id + '" aria-label="Delete entry">🗑</button></div>';
   }).join("");
   hist.querySelectorAll("[data-del]").forEach(function(el){
@@ -344,31 +359,14 @@ function renderDetail(){
       });
     });
   });
-  renderBillHistory(c);
-}
-function renderBillHistory(c){
-  var box = document.getElementById("billHistoryList");
-  var closed = billCycles(c).filter(function(cy){ return cy.closed; }).reverse();
-  if(closed.length===0){
-    box.innerHTML = '<div class="empty" style="padding:20px"><p>No bills yet.<br>A bill is saved here after a payment.</p></div>';
-    return;
-  }
-  box.innerHTML = closed.map(function(cy,i){
-    return '<div class="billhist" data-bill="' + i + '">' +
-      '<div class="bdate2">🧾 Bill • ' + fmtWhen(cy.endTs) + '</div>' +
-      '<div class="brow"><span>Total Baaki</span><span class="amt-taken">' + money(cy.totalBaaki) + '</span></div>' +
-      '<div class="brow"><span>Total Payment</span><span class="amt-paid">' + money(cy.totalPayment) + '</span></div>' +
-      '<div class="brow final"><span>Baaki</span><span>' + money(cy.remaining) + '</span></div></div>';
-  }).join("");
-  box.querySelectorAll("[data-bill]").forEach(function(el){
+  hist.querySelectorAll("[data-bill]").forEach(function(el){
     el.addEventListener("click",function(){
-      selectedBill = closed[parseInt(el.getAttribute("data-bill"),10)];
+      selectedBill = bills[parseInt(el.getAttribute("data-bill"),10)];
       renderBill();
       openSheet("billOverlay");
     });
   });
 }
-
 /* ---------- Sheets ---------- */
 function openSheet(id){ document.getElementById(id).classList.add("open"); }
 function closeSheet(id){ document.getElementById(id).classList.remove("open"); }
