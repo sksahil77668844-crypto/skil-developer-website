@@ -135,7 +135,7 @@ footer img{width:38px;height:38px;border-radius:10px;object-fit:cover;margin-bot
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-card{min-width:0;overflow:hidden}.chip{max-width:100%;white-space:normal;text-align:center}.search{padding:8px 10px}.search input{font-size:13px}.header-in{gap:8px;padding:10px}.app-card{max-width:none}.app-card .tag{min-height:0;font-size:13px}
 }
 
-/* Professional black theme (2026-12-31): deep black + blue/green gradient + halka golden premium touch + shine sweep har ~4s */
+/* Professional black theme (2026-12-31): deep black + blue/green gradient + halka golden premium touch + full-page shine sweep har ~5s */
 :root{--bg:#05070d;--surface:#0d1320;--surface2:#131c2e;--text:#f4f7fc;--muted:#9fb0c6;--accent:#2f9bff;--accent2:#00d4ff;--border:#22314d;--green:#18c964;--gold:#f5c451}
 body{background:radial-gradient(900px 480px at 15% -5%,rgba(47,155,255,.16),transparent 60%),radial-gradient(800px 460px at 90% 0%,rgba(24,201,100,.10),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(245,196,81,.06),transparent 60%),linear-gradient(180deg,#070b14,#05070d 40%,#04060b);background-attachment:fixed}
 header{background:rgba(5,7,13,.88);border-bottom:1px solid rgba(47,155,255,.22)}
@@ -148,24 +148,11 @@ header{background:rgba(5,7,13,.88);border-bottom:1px solid rgba(47,155,255,.22)}
 .get-btn{background:linear-gradient(90deg,var(--accent),var(--accent2) 60%,var(--green))}
 .dl-btn{background:linear-gradient(90deg,var(--accent),var(--accent2) 55%,var(--green));box-shadow:0 10px 30px rgba(47,155,255,.38),0 4px 18px rgba(24,201,100,.22)}
 .app-stats div{background:linear-gradient(165deg,rgba(47,155,255,.10),var(--surface2));border-color:rgba(90,150,230,.30)}
-/* Shine sweep: halki chamak har ~4 second, text padhne mein dikkat nahi */
-.app-card,.get-btn,.dl-btn{position:relative;overflow:hidden}
-.app-card::after,.get-btn::after,.dl-btn::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.16) 45%,rgba(255,255,255,.30) 50%,rgba(255,255,255,.16) 55%,transparent);transform:translateX(-220%) skewX(-18deg);animation:shineSweep 4s ease-in-out infinite}
-.app-card:nth-child(2)::after{animation-delay:1.3s}
-.get-btn::after{animation-delay:.7s}
-.dl-btn::after{animation-delay:.4s}
-@keyframes shineSweep{0%{transform:translateX(-220%) skewX(-18deg)}22%{transform:translateX(430%) skewX(-18deg)}100%{transform:translateX(430%) skewX(-18deg)}}
-/* Logo glow pulse, shine jaisi halki chamak */
-.brand img,.hero img,.detail-head img,.app-card .icon{animation:logoGlow 4s ease-in-out infinite}
-@keyframes logoGlow{0%,100%{box-shadow:0 0 14px rgba(47,155,255,.35)}18%{box-shadow:0 0 30px rgba(0,212,255,.55),0 0 12px rgba(245,196,81,.28)}40%{box-shadow:0 0 14px rgba(47,155,255,.35)}}
-@media (prefers-reduced-motion:reduce){.app-card::after,.get-btn::after,.dl-btn::after,.brand img,.hero img,.detail-head img,.app-card .icon{animation:none}}
-
-/* Golden shine line (Sahil ke golden account jaisi chamakti line) cards + header par */
-header{position:sticky;overflow:hidden}
-header::after{content:"";position:absolute;top:-80%;bottom:-80%;left:-12%;width:90px;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(245,196,81,.05) 35%,rgba(255,222,130,.34) 50%,rgba(245,196,81,.05) 65%,transparent);transform:translateX(-160%) skewX(-18deg);animation:goldLine 4.5s ease-in-out infinite}
-.app-card::after,.get-btn::after,.dl-btn::after{width:26%;background:linear-gradient(105deg,transparent,rgba(245,196,81,.06) 32%,rgba(255,226,140,.42) 50%,rgba(245,196,81,.06) 68%,transparent)}
-@keyframes goldLine{0%{transform:translateX(-160%) skewX(-18deg)}26%{transform:translateX(1400%) skewX(-18deg)}100%{transform:translateX(1400%) skewX(-18deg)}}
-@media (prefers-reduced-motion:reduce){header::after{animation:none}}
+/* Full-page golden shine: poori website ke upar se jaati hai, app cards par nahi.
+   Band viewport se poori bahar shuru aur poori bahar khatm hoti hai, corner par atakti nahi. */
+body::after{content:"";position:fixed;top:-25%;bottom:-25%;left:-240px;width:200px;z-index:9999;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(245,196,81,.04) 30%,rgba(255,226,140,.20) 48%,rgba(255,244,200,.30) 50%,rgba(255,226,140,.20) 52%,rgba(245,196,81,.04) 70%,transparent);transform:translateX(0) skewX(-18deg);animation:pageShine 5s ease-in-out infinite;will-change:transform}
+@keyframes pageShine{0%{transform:translateX(0) skewX(-18deg)}34%{transform:translateX(calc(100vw + 480px)) skewX(-18deg)}100%{transform:translateX(calc(100vw + 480px)) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none;display:none}}
 </style>
 </head>
 <body>
