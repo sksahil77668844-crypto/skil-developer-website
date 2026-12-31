@@ -182,6 +182,11 @@
       <div class="profile-sub">Udhaar Khata</div>
     </div>
     <button class="set-row" id="setShopRow"><span>Shop Name<span class="ssub" id="setShopSub">Tap to change</span></span><span class="chev">›</span></button>
+    <button class="set-row" id="setDeleteRow"><span>Delete Customer<span class="ssub">Remove completed customers from home list</span></span><span class="chev">›</span></button>
+    <div id="deleteSection" class="hidden">
+      <h3 class="sec">Delete Customer</h3>
+      <div id="deleteList"></div>
+    </div>
     <button class="set-row" id="setDeletedRow"><span>Deleted Customers<span class="ssub" id="setDeletedSub">No deleted customers</span></span><span class="chev">›</span></button>
     <div id="deletedSection" class="hidden">
       <h3 class="sec">Deleted Customers</h3>
@@ -430,7 +435,7 @@ function showView(v){
   window.scrollTo(0,0);
 }
 function openSettings(){
-  renderShopRow(); renderDeleted();
+  renderShopRow(); renderDeleted(); renderDeleteList();
   showView("settings");
   history.pushState({view:"settings"},"");
 }
@@ -802,7 +807,7 @@ function renderDeleted(){
   box.querySelectorAll("[data-restore]").forEach(function(el){
     el.addEventListener("click",function(){
       var c = findCustomer(el.getAttribute("data-restore")); if(!c) return;
-      c.deleted = false; save(); renderDeleted(); renderHome();
+      c.deleted = false; save(); renderDeleted(); renderDeleteList(); renderHome();
       toast(c.name + " restored");
     });
   });
@@ -812,6 +817,35 @@ document.getElementById("settingsBackBtn").addEventListener("click",function(){ 
 document.getElementById("supportBackBtn").addEventListener("click",function(){ history.back(); });
 document.getElementById("editShopPencil").addEventListener("click",function(){ openShopSheet(false); });
 document.getElementById("setShopRow").addEventListener("click",function(){ openShopSheet(false); });
+function renderDeleteList(){
+  var act = state.customers.filter(function(c){ return !c.deleted; });
+  var box = document.getElementById("deleteList");
+  if(!act.length){
+    box.innerHTML = '<div class="empty"><p>No customers on home list.</p></div>';
+    return;
+  }
+  box.innerHTML = act.map(function(c){
+    var t = totals(c);
+    return '<div class="del-card"><div style="flex:1"><div class="cname">' + esc(c.name) + '</div>' +
+      '<div class="csub">Total Baaki: ' + money(t.taken) + ' • Total Payment: ' + money(t.paid) +
+      ' • Remaining: ' + money(t.remaining) + '</div></div>' +
+      '<button class="restore-btn" style="background:#c62828" data-delete-customer="' + c.id + '">Delete</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-delete-customer]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var c = findCustomer(el.getAttribute("data-delete-customer")); if(!c) return;
+      askConfirm("Delete " + c.name + "? Khata will stay safe in Settings → Deleted Customers.", function(){
+        c.deleted = true; save();
+        renderDeleteList(); renderDeleted(); renderHome();
+        toast(c.name + " moved to Deleted Customers");
+      });
+    });
+  });
+}
+document.getElementById("setDeleteRow").addEventListener("click",function(){
+  renderDeleteList();
+  document.getElementById("deleteSection").classList.toggle("hidden");
+});
 document.getElementById("setDeletedRow").addEventListener("click",function(){
   renderDeleted();
   document.getElementById("deletedSection").classList.toggle("hidden");
@@ -854,14 +888,14 @@ document.getElementById("restoreFileInput").addEventListener("change",function(e
 document.getElementById("deleteCustomerBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
   askConfirm("Delete " + c.name + "? Khata will stay safe in Settings → Deleted Customers.", function(){
-    c.deleted = true; save();
+    c.deleted = true; save(); renderDeleteList(); renderDeleted();
     toast(c.name + " moved to Deleted Customers");
     history.back();
   });
 });
 document.getElementById("restoreCustomerBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
-  c.deleted = false; save(); renderDetail(); renderHome();
+  c.deleted = false; save(); renderDetail(); renderHome(); renderDeleteList(); renderDeleted();
   toast(c.name + " restored");
 });
 
