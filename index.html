@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#05070d">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SKIL Developer — SKIL Edits App Download</title>
 <meta name="description" content="SKIL Developer official website. Download the SKIL Edits app — hire video editors for reels, shorts, wedding and shop videos, with packages, chat, calls and safe Payment Receiver delivery.">
@@ -133,6 +134,38 @@ footer img{width:38px;height:38px;border-radius:10px;object-fit:cover;margin-bot
   .detail-head h2{font-size:25px}.dl-btn{width:100%;text-align:center}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-card{min-width:0;overflow:hidden}.chip{max-width:100%;white-space:normal;text-align:center}.search{padding:8px 10px}.search input{font-size:13px}.header-in{gap:8px;padding:10px}.app-card{max-width:none}.app-card .tag{min-height:0;font-size:13px}
 }
+
+/* Professional black theme (2026-12-31): deep black + blue/green gradient + halka golden premium touch + shine sweep har ~4s */
+:root{--bg:#05070d;--surface:#0d1320;--surface2:#131c2e;--text:#f4f7fc;--muted:#9fb0c6;--accent:#2f9bff;--accent2:#00d4ff;--border:#22314d;--green:#18c964;--gold:#f5c451}
+body{background:radial-gradient(900px 480px at 15% -5%,rgba(47,155,255,.16),transparent 60%),radial-gradient(800px 460px at 90% 0%,rgba(24,201,100,.10),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(245,196,81,.06),transparent 60%),linear-gradient(180deg,#070b14,#05070d 40%,#04060b);background-attachment:fixed}
+header{background:rgba(5,7,13,.88);border-bottom:1px solid rgba(47,155,255,.22)}
+.hero h2 span{background:linear-gradient(90deg,var(--accent),var(--accent2) 55%,var(--gold));-webkit-background-clip:text;background-clip:text}
+.section-title{position:relative;padding-bottom:8px}
+.section-title::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--green),var(--gold))}
+.app-card,.rate-box,.features li,.info div,.coming{background:linear-gradient(165deg,rgba(47,155,255,.09),rgba(13,19,32,.96) 42%,rgba(24,201,100,.06));border:1px solid rgba(90,150,230,.28);box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.app-card:hover{border-color:rgba(0,212,255,.65);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 24px rgba(47,155,255,.22)}
+.chip{border-color:rgba(245,196,81,.38);color:#e8cf93;background:rgba(245,196,81,.07)}
+.get-btn{background:linear-gradient(90deg,var(--accent),var(--accent2) 60%,var(--green))}
+.dl-btn{background:linear-gradient(90deg,var(--accent),var(--accent2) 55%,var(--green));box-shadow:0 10px 30px rgba(47,155,255,.38),0 4px 18px rgba(24,201,100,.22)}
+.app-stats div{background:linear-gradient(165deg,rgba(47,155,255,.10),var(--surface2));border-color:rgba(90,150,230,.30)}
+/* Shine sweep: halki chamak har ~4 second, text padhne mein dikkat nahi */
+.app-card,.get-btn,.dl-btn{position:relative;overflow:hidden}
+.app-card::after,.get-btn::after,.dl-btn::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.16) 45%,rgba(255,255,255,.30) 50%,rgba(255,255,255,.16) 55%,transparent);transform:translateX(-220%) skewX(-18deg);animation:shineSweep 4s ease-in-out infinite}
+.app-card:nth-child(2)::after{animation-delay:1.3s}
+.get-btn::after{animation-delay:.7s}
+.dl-btn::after{animation-delay:.4s}
+@keyframes shineSweep{0%{transform:translateX(-220%) skewX(-18deg)}22%{transform:translateX(430%) skewX(-18deg)}100%{transform:translateX(430%) skewX(-18deg)}}
+/* Logo glow pulse, shine jaisi halki chamak */
+.brand img,.hero img,.detail-head img,.app-card .icon{animation:logoGlow 4s ease-in-out infinite}
+@keyframes logoGlow{0%,100%{box-shadow:0 0 14px rgba(47,155,255,.35)}18%{box-shadow:0 0 30px rgba(0,212,255,.55),0 0 12px rgba(245,196,81,.28)}40%{box-shadow:0 0 14px rgba(47,155,255,.35)}}
+@media (prefers-reduced-motion:reduce){.app-card::after,.get-btn::after,.dl-btn::after,.brand img,.hero img,.detail-head img,.app-card .icon{animation:none}}
+
+/* Golden shine line (Sahil ke golden account jaisi chamakti line) cards + header par */
+header{position:sticky;overflow:hidden}
+header::after{content:"";position:absolute;top:-80%;bottom:-80%;left:-12%;width:90px;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(245,196,81,.05) 35%,rgba(255,222,130,.34) 50%,rgba(245,196,81,.05) 65%,transparent);transform:translateX(-160%) skewX(-18deg);animation:goldLine 4.5s ease-in-out infinite}
+.app-card::after,.get-btn::after,.dl-btn::after{width:26%;background:linear-gradient(105deg,transparent,rgba(245,196,81,.06) 32%,rgba(255,226,140,.42) 50%,rgba(245,196,81,.06) 68%,transparent)}
+@keyframes goldLine{0%{transform:translateX(-160%) skewX(-18deg)}26%{transform:translateX(1400%) skewX(-18deg)}100%{transform:translateX(1400%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){header::after{animation:none}}
 </style>
 </head>
 <body>
