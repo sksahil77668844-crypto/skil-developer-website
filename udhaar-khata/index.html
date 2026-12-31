@@ -58,6 +58,13 @@
   .entry .amt{font-weight:800;font-size:17px}
   .entry .amt.taken{color:#c62828}.entry .amt.paid{color:#0b6b3a}
   .del{background:none;border:none;font-size:18px;color:#9db3a6;cursor:pointer;padding:6px}
+  .billhist{background:#fff;border:1px solid #e4ece6;border-radius:14px;padding:13px 14px;margin-bottom:9px;cursor:pointer}
+  .billhist:active{transform:scale(.99)}
+  .billhist .bdate2{font-weight:700;font-size:15px;margin-bottom:6px}
+  .billhist .brow{display:flex;justify-content:space-between;font-size:14px;line-height:1.7;color:#33473c}
+  .billhist .brow .amt-taken{color:#c62828;font-weight:700}
+  .billhist .brow .amt-paid{color:#0b6b3a;font-weight:700}
+  .billhist .brow.final{font-weight:800;color:#14201a;border-top:1px solid #e4ece6;margin-top:4px;padding-top:4px}
   .overlay{position:fixed;inset:0;background:rgba(8,25,16,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
   .overlay.open{display:flex}
   .sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 18px 26px;max-height:92vh;overflow-y:auto}
@@ -128,6 +135,8 @@
     <button class="btn bill" id="billBtn">🧾 View Bill</button>
     <h3 class="sec">History</h3>
     <div id="historyList"></div>
+    <h3 class="sec" style="margin-top:20px">Bill History</h3>
+    <div id="billHistoryList"></div>
   </div>
 </div>
 
@@ -193,6 +202,7 @@ var currentId = null;
 var entryType = "taken";
 var editingCustomer = false;
 var confirmAction = null;
+var selectedBill = null; /* cycle shown in bill sheet; null = current bill */
 
 function load(){
   try{
@@ -210,16 +220,24 @@ function totals(c){
   c.entries.forEach(function(e){ if(e.type==="taken") taken+=e.amount; else paid+=e.amount; });
   return {taken:taken, paid:paid, remaining:taken-paid};
 }
-/* Bill cycle: a cycle ends at a payment entry (inclusive). The next entry
+/* Bill cycles: a cycle ends at a payment entry (inclusive). The next entry
    of any kind starts a fresh bill; remaining carries in as opening
-   (Pichla Baaki), so payment is never cumulative across cycles. */
-function billCycle(c){
-  var opening=0, taken=0, paid=0, rows=[], cycleClosed=false;
+   (Pichla Baaki), so payment is never cumulative across cycles.
+   Closed cycles (ending with a payment) form the Bill History. */
+function billCycles(c){
+  var cycles=[], opening=0, taken=0, paid=0, rows=[], cycleClosed=false;
   var sorted=c.entries.map(function(e,i){return {e:e,i:i};})
     .sort(function(a,b){ return (a.e.ts-b.e.ts)||(a.i-b.i); })
     .map(function(x){return x.e;});
+  function snapshot(closed){
+    return {opening:opening, taken:taken, paid:paid,
+      totalBaaki:opening+taken, totalPayment:paid,
+      remaining:opening+taken-paid, entries:rows.slice(),
+      closed:closed, endTs:rows.length?rows[rows.length-1].ts:null};
+  }
   sorted.forEach(function(e){
     if(cycleClosed){
+      cycles.push(snapshot(true));
       opening = opening + taken - paid;
       taken = 0; paid = 0; rows = [];
       cycleClosed = false;
@@ -228,9 +246,14 @@ function billCycle(c){
     if(e.type==="taken") taken += e.amount;
     else { paid += e.amount; cycleClosed = true; }
   });
-  return {opening:opening, taken:taken, paid:paid,
-    totalBaaki:opening+taken, totalPayment:paid,
-    remaining:opening+taken-paid, entries:rows};
+  if(rows.length) cycles.push(snapshot(cycleClosed));
+  return cycles;
+}
+function billCycle(c){
+  var cycles=billCycles(c);
+  if(cycles.length) return cycles[cycles.length-1];
+  return {opening:0, taken:0, paid:0, totalBaaki:0, totalPayment:0,
+    remaining:0, entries:[], closed:false, endTs:null};
 }
 function fmtWhen(ts){
   var d = new Date(ts);
@@ -300,6 +323,7 @@ function renderDetail(){
   var hist = document.getElementById("historyList");
   if(c.entries.length===0){
     hist.innerHTML = '<div class="empty"><p>No entries yet.<br>Add udhaar or payment above.</p></div>';
+    renderBillHistory(c);
     return;
   }
   var sorted = c.entries.slice().sort(function(a,b){ return b.ts-a.ts; });
@@ -318,6 +342,29 @@ function renderDetail(){
         c.entries = c.entries.filter(function(e){ return e.id!==entryId; });
         save(); renderDetail(); toast("Entry deleted");
       });
+    });
+  });
+  renderBillHistory(c);
+}
+function renderBillHistory(c){
+  var box = document.getElementById("billHistoryList");
+  var closed = billCycles(c).filter(function(cy){ return cy.closed; }).reverse();
+  if(closed.length===0){
+    box.innerHTML = '<div class="empty" style="padding:20px"><p>No bills yet.<br>A bill is saved here after a payment.</p></div>';
+    return;
+  }
+  box.innerHTML = closed.map(function(cy,i){
+    return '<div class="billhist" data-bill="' + i + '">' +
+      '<div class="bdate2">🧾 Bill • ' + fmtWhen(cy.endTs) + '</div>' +
+      '<div class="brow"><span>Total Baaki</span><span class="amt-taken">' + money(cy.totalBaaki) + '</span></div>' +
+      '<div class="brow"><span>Total Payment</span><span class="amt-paid">' + money(cy.totalPayment) + '</span></div>' +
+      '<div class="brow final"><span>Baaki</span><span>' + money(cy.remaining) + '</span></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-bill]").forEach(function(el){
+    el.addEventListener("click",function(){
+      selectedBill = closed[parseInt(el.getAttribute("data-bill"),10)];
+      renderBill();
+      openSheet("billOverlay");
     });
   });
 }
@@ -412,12 +459,12 @@ document.getElementById("saveEntryBtn").addEventListener("click",function(){
 /* SHOP NAME SWAP POINT: Sahil will give the shop name later.
    Change this one value and the bill heading (screen + photo) updates. */
 var BILL_HEADING = "Udhaar Khata";
-function billText(c){
-  var t = billCycle(c);
+function billText(c, t){
+  t = t || billCycle(c);
   var lines = [];
   lines.push("UDHAAR KHATA — BILL");
   lines.push("Customer: " + c.name);
-  lines.push("Date: " + fmtWhen(Date.now()));
+  lines.push("Date: " + fmtWhen(t.closed && t.endTs ? t.endTs : Date.now()));
   lines.push("------------------------");
   if(t.opening>0) lines.push("—  Pichla Baaki  " + money(t.opening));
   t.entries.forEach(function(e){
@@ -431,7 +478,7 @@ function billText(c){
 }
 function renderBill(){
   var c = findCustomer(currentId); if(!c) return;
-  var t = billCycle(c);
+  var t = selectedBill || billCycle(c);
   var rows = (t.opening>0 ? '<tr><td>—</td><td>Pichla Baaki</td><td class="amt-taken">' + money(t.opening) + "</td></tr>" : "") +
     t.entries.map(function(e){
     var cls = e.type==="taken" ? "amt-taken" : "amt-paid";
@@ -441,7 +488,7 @@ function renderBill(){
   if(!rows) rows = '<tr><td colspan="3">No entries yet</td></tr>';
   document.getElementById("billBox").innerHTML =
     "<h2>" + esc(BILL_HEADING) + "</h2>" +
-    '<div class="bdate">Bill • ' + fmtWhen(Date.now()) + "</div>" +
+    '<div class="bdate">Bill • ' + fmtWhen(t.closed && t.endTs ? t.endTs : Date.now()) + "</div>" +
     '<div class="bname">' + esc(c.name) + "</div>" +
     "<table><tr><th>Date &amp; Time</th><th>Type</th><th>Amount</th></tr>" + rows + "</table>" +
     '<div class="btot">' +
@@ -450,10 +497,10 @@ function renderBill(){
     '<div class="row final"><span>Baaki</span><span>' + money(t.remaining) + "</span></div>" +
     "</div>";
 }
-document.getElementById("billBtn").addEventListener("click",function(){ renderBill(); openSheet("billOverlay"); });
+document.getElementById("billBtn").addEventListener("click",function(){ selectedBill = null; renderBill(); openSheet("billOverlay"); });
 document.getElementById("copyBillBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
-  var text = billText(c);
+  var text = billText(c, selectedBill);
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){ toast("Bill copied"); },function(){ toast("Copy failed"); });
   }else{ toast("Copy not supported on this phone"); }
@@ -461,8 +508,8 @@ document.getElementById("copyBillBtn").addEventListener("click",function(){
 /* Bill photo: draw the same bill card (dashed border, heading, name,
    Date & Time / Type / Amount rows, totals, Baaki) onto a canvas so the
    bill shares as a photo, not typed text. */
-function billCanvas(c){
-  var t = billCycle(c);
+function billCanvas(c, t){
+  t = t || billCycle(c);
   var entries = t.entries;
   var rowCount = entries.length + (t.opening>0 ? 1 : 0);
   var W = 720, pad = 44, rowH = 44;
@@ -488,7 +535,7 @@ function billCanvas(c){
   x.font = "800 44px Arial, sans-serif";
   x.fillText(BILL_HEADING, W/2, y); y += 42;
   x.fillStyle = "#5c6f64"; x.font = "26px Arial, sans-serif";
-  x.fillText("Bill • " + fmtWhen(Date.now()), W/2, y); y += 58;
+  x.fillText("Bill • " + fmtWhen(t.closed && t.endTs ? t.endTs : Date.now()), W/2, y); y += 58;
   x.fillStyle = "#14201a"; x.textAlign = "left";
   x.font = "800 36px Arial, sans-serif";
   x.fillText(c.name, left, y); y += 34;
@@ -560,7 +607,7 @@ function downloadBillPhoto(canvas, c){
 }
 document.getElementById("shareBillBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
-  var canvas = billCanvas(c);
+  var canvas = billCanvas(c, selectedBill);
   if(canvas.toBlob && navigator.share && window.File){
     canvas.toBlob(function(blob){
       if(!blob){ downloadBillPhoto(canvas,c); return; }
