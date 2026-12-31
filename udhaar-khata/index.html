@@ -192,9 +192,6 @@
       <div id="deletedList"></div>
     </div>
     <button class="set-row" id="setSupportRow"><span>Support<span class="ssub">How to use this app</span></span><span class="chev">›</span></button>
-    <button class="set-row" id="setBackupRow"><span>Backup Data<span class="ssub">Save all khata data in a file</span></span><span class="chev">›</span></button>
-    <button class="set-row" id="setRestoreRow"><span>Restore Data<span class="ssub">Bring back data from a backup file</span></span><span class="chev">›</span></button>
-    <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
     <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 2.1</span></span><span class="chev">›</span></button>
     <div class="support-card hidden" id="aboutBox">
       <h3>About Udhaar Khata</h3>
@@ -223,9 +220,8 @@
     <div class="support-card"><h3>Deleted customers</h3>
       <p>Deleting a customer only removes them from the home list. Their full khata stays safe in <b>Settings → Deleted Customers</b>, and Restore brings them back.</p>
     </div>
-    <div class="support-card"><h3>Shop name and backup</h3>
+    <div class="support-card"><h3>Shop name</h3>
       <p>Tap the logo on the home screen to open Settings. Tap the pencil beside the store name to change it — the new name comes on every bill.</p>
-      <p>Use <b>Backup Data</b> in Settings to save all khata data in a file, and <b>Restore Data</b> to bring it back.</p>
     </div>
   </div>
 </div>
@@ -823,37 +819,6 @@ document.getElementById("setDeletedRow").addEventListener("click",function(){
 document.getElementById("setSupportRow").addEventListener("click",openSupport);
 document.getElementById("setAboutRow").addEventListener("click",function(){
   document.getElementById("aboutBox").classList.toggle("hidden");
-});
-document.getElementById("setBackupRow").addEventListener("click",function(){
-  var data = {app:"Udhaar Khata", version:"2.1", exportedAt:new Date().toISOString(),
-    shopName:getShopName(), customers:state.customers};
-  var blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "Udhaar-Khata-Backup.json";
-  document.body.appendChild(a); a.click(); a.remove();
-  toast("Backup saved");
-});
-document.getElementById("setRestoreRow").addEventListener("click",function(){
-  document.getElementById("restoreFileInput").click();
-});
-document.getElementById("restoreFileInput").addEventListener("change",function(ev){
-  var f = ev.target.files && ev.target.files[0]; if(!f) return;
-  var reader = new FileReader();
-  reader.onload = function(){
-    try{
-      var d = JSON.parse(reader.result);
-      if(!d || !Array.isArray(d.customers)) throw new Error("bad");
-      askConfirm("Restore backup? Current data will be replaced.", function(){
-        state = {customers:d.customers};
-        if(typeof d.shopName==="string" && d.shopName.trim()) setShopName(d.shopName.trim());
-        save(); renderShopRow(); renderHome(); renderDeleted();
-        toast("Data restored");
-      }, "Yes, Restore");
-    }catch(e){ toast("This file is not a valid backup"); }
-    ev.target.value = "";
-  };
-  reader.readAsText(f);
 });
 document.getElementById("deleteCustomerBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
