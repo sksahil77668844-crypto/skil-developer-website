@@ -137,7 +137,7 @@
       <div>
         <h1 id="headerTitle">Udhaar Khata</h1>
         <div class="head-sub hidden" id="headerSub">Udhaar Khata</div>
-        <div class="ver">Version 2.0</div>
+        <div class="ver">Version 2.1</div>
       </div>
     </div>
   </header>
@@ -186,11 +186,6 @@
       <div class="profile-sub">Udhaar Khata</div>
     </div>
     <button class="set-row" id="setShopRow"><span>Shop Name<span class="ssub" id="setShopSub">Tap to change</span></span><span class="chev">›</span></button>
-    <button class="set-row" id="setDeleteRow"><span>Delete Customer<span class="ssub">Remove completed customers from home list</span></span><span class="chev">›</span></button>
-    <div id="deleteSection" class="hidden">
-      <h3 class="sec">Delete Customer</h3>
-      <div id="deleteList"></div>
-    </div>
     <button class="set-row" id="setDeletedRow"><span>Deleted Customers<span class="ssub" id="setDeletedSub">No deleted customers</span></span><span class="chev">›</span></button>
     <div id="deletedSection" class="hidden">
       <h3 class="sec">Deleted Customers</h3>
@@ -200,10 +195,10 @@
     <button class="set-row" id="setBackupRow"><span>Backup Data<span class="ssub">Save all khata data in a file</span></span><span class="chev">›</span></button>
     <button class="set-row" id="setRestoreRow"><span>Restore Data<span class="ssub">Bring back data from a backup file</span></span><span class="chev">›</span></button>
     <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
-    <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 2.0</span></span><span class="chev">›</span></button>
+    <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 2.1</span></span><span class="chev">›</span></button>
     <div class="support-card hidden" id="aboutBox">
       <h3>About Udhaar Khata</h3>
-      <p>Version 2.0</p>
+      <p>Version 2.1</p>
       <p>Khata for shop udhaar: date, time and rupees for every entry, payment entry when money comes, bill photo to share, and full history that never disappears.</p>
       <p>All data stays saved on this phone.</p>
     </div>
@@ -439,7 +434,7 @@ function showView(v){
   window.scrollTo(0,0);
 }
 function openSettings(){
-  renderShopRow(); renderDeleted(); renderDeleteList();
+  renderShopRow(); renderDeleted(); 
   showView("settings");
   history.pushState({view:"settings"},"");
 }
@@ -811,7 +806,7 @@ function renderDeleted(){
   box.querySelectorAll("[data-restore]").forEach(function(el){
     el.addEventListener("click",function(){
       var c = findCustomer(el.getAttribute("data-restore")); if(!c) return;
-      c.deleted = false; save(); renderDeleted(); renderDeleteList(); renderHome();
+      c.deleted = false; save(); renderDeleted(); renderHome();
       toast(c.name + " restored");
     });
   });
@@ -821,35 +816,6 @@ document.getElementById("settingsBackBtn").addEventListener("click",function(){ 
 document.getElementById("supportBackBtn").addEventListener("click",function(){ history.back(); });
 document.getElementById("editShopPencil").addEventListener("click",function(){ openShopSheet(false); });
 document.getElementById("setShopRow").addEventListener("click",function(){ openShopSheet(false); });
-function renderDeleteList(){
-  var act = state.customers.filter(function(c){ return !c.deleted; });
-  var box = document.getElementById("deleteList");
-  if(!act.length){
-    box.innerHTML = '<div class="empty"><p>No customers on home list.</p></div>';
-    return;
-  }
-  box.innerHTML = act.map(function(c){
-    var t = totals(c);
-    return '<div class="del-card"><div style="flex:1"><div class="cname">' + esc(c.name) + '</div>' +
-      '<div class="csub">Total Baaki: ' + money(t.taken) + ' • Total Payment: ' + money(t.paid) +
-      ' • Remaining: ' + money(t.remaining) + '</div></div>' +
-      '<button class="restore-btn" style="background:#c62828" data-delete-customer="' + c.id + '">Delete</button></div>';
-  }).join("");
-  box.querySelectorAll("[data-delete-customer]").forEach(function(el){
-    el.addEventListener("click",function(){
-      var c = findCustomer(el.getAttribute("data-delete-customer")); if(!c) return;
-      askConfirm("Delete " + c.name + "? Khata will stay safe in Settings → Deleted Customers.", function(){
-        c.deleted = true; save();
-        renderDeleteList(); renderDeleted(); renderHome();
-        toast(c.name + " moved to Deleted Customers");
-      });
-    });
-  });
-}
-document.getElementById("setDeleteRow").addEventListener("click",function(){
-  renderDeleteList();
-  document.getElementById("deleteSection").classList.toggle("hidden");
-});
 document.getElementById("setDeletedRow").addEventListener("click",function(){
   renderDeleted();
   document.getElementById("deletedSection").classList.toggle("hidden");
@@ -859,7 +825,7 @@ document.getElementById("setAboutRow").addEventListener("click",function(){
   document.getElementById("aboutBox").classList.toggle("hidden");
 });
 document.getElementById("setBackupRow").addEventListener("click",function(){
-  var data = {app:"Udhaar Khata", version:"2.0", exportedAt:new Date().toISOString(),
+  var data = {app:"Udhaar Khata", version:"2.1", exportedAt:new Date().toISOString(),
     shopName:getShopName(), customers:state.customers};
   var blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a = document.createElement("a");
@@ -892,14 +858,14 @@ document.getElementById("restoreFileInput").addEventListener("change",function(e
 document.getElementById("deleteCustomerBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
   askConfirm("Delete " + c.name + "? Khata will stay safe in Settings → Deleted Customers.", function(){
-    c.deleted = true; save(); renderDeleteList(); renderDeleted();
+    c.deleted = true; save(); renderDeleted();
     toast(c.name + " moved to Deleted Customers");
     history.back();
   });
 });
 document.getElementById("restoreCustomerBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
-  c.deleted = false; save(); renderDetail(); renderHome(); renderDeleteList(); renderDeleted();
+  c.deleted = false; save(); renderDetail(); renderHome(); renderDeleted();
   toast(c.name + " restored");
 });
 
