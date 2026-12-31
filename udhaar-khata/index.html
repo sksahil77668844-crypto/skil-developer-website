@@ -121,6 +121,8 @@
   .set-row .chev{color:#9db3a6;font-size:20px;flex:0 0 auto}
   .del-card{background:#fff;border:1px solid #e4ece6;border-radius:16px;padding:15px 16px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .restore-btn{background:#0b6b3a;color:#fff;border:none;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:800;cursor:pointer;flex:0 0 auto}
+  .del-actions{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+  .perm-del-btn{background:#fff;color:#c62828;border:2px solid #c62828;border-radius:12px;padding:9px 16px;font-size:15px;font-weight:800;cursor:pointer;flex:0 0 auto}
   .danger-btn{width:100%;background:#fff;border:2px solid #c62828;color:#c62828;border-radius:16px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px}
   .deleted-banner{background:#fdecea;border:1px solid #f2c1bd;color:#8e1f1f;border-radius:14px;padding:13px 15px;font-weight:700;margin-bottom:14px}
   .support-card{background:#fff;border:1px solid #e4ece6;border-radius:16px;padding:18px;margin-bottom:12px;line-height:1.65;font-size:16px}
@@ -137,7 +139,7 @@
       <div>
         <h1 id="headerTitle">Udhaar Khata</h1>
         <div class="head-sub hidden" id="headerSub">Udhaar Khata</div>
-        <div class="ver">Version 2.1</div>
+        <div class="ver">Version 2.2</div>
       </div>
     </div>
   </header>
@@ -192,10 +194,10 @@
       <div id="deletedList"></div>
     </div>
     <button class="set-row" id="setSupportRow"><span>Support<span class="ssub">How to use this app</span></span><span class="chev">›</span></button>
-    <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 2.1</span></span><span class="chev">›</span></button>
+    <button class="set-row" id="setAboutRow"><span>About<span class="ssub">Udhaar Khata • Version 2.2</span></span><span class="chev">›</span></button>
     <div class="support-card hidden" id="aboutBox">
       <h3>About Udhaar Khata</h3>
-      <p>Version 2.1</p>
+      <p>Version 2.2</p>
       <p>Khata for shop udhaar: date, time and rupees for every entry, payment entry when money comes, bill photo to share, and full history that never disappears.</p>
       <p>All data stays saved on this phone.</p>
     </div>
@@ -218,7 +220,7 @@
       <p>Old bills stay in History under <b>Bill History</b>. Tap any old bill to open and share it again.</p>
     </div>
     <div class="support-card"><h3>Deleted customers</h3>
-      <p>Deleting a customer only removes them from the home list. Their full khata stays safe in <b>Settings → Deleted Customers</b>, and Restore brings them back.</p>
+      <p>Deleting a customer only removes them from the home list. Their full khata stays safe in <b>Settings → Deleted Customers</b>. Restore brings them back, and Delete there erases the khata forever.</p>
     </div>
     <div class="support-card"><h3>Shop name</h3>
       <p>Tap the logo on the home screen to open Settings. Tap the pencil beside the store name to change it — the new name comes on every bill.</p>
@@ -794,7 +796,8 @@ function renderDeleted(){
     return '<div class="del-card"><div data-open-deleted="' + c.id + '" style="flex:1;cursor:pointer">' +
       '<div class="cname">' + esc(c.name) + '</div>' +
       '<div class="csub">Remaining: ' + money(t.remaining) + ' • Tap to open full khata</div></div>' +
-      '<button class="restore-btn" data-restore="' + c.id + '">Restore</button></div>';
+      '<div class="del-actions"><button class="restore-btn" data-restore="' + c.id + '">Restore</button>' +
+      '<button class="perm-del-btn" data-perm-delete="' + c.id + '">Delete</button></div></div>';
   }).join("");
   box.querySelectorAll("[data-open-deleted]").forEach(function(el){
     el.addEventListener("click",function(){ openDetail(el.getAttribute("data-open-deleted"), "settings"); });
@@ -804,6 +807,16 @@ function renderDeleted(){
       var c = findCustomer(el.getAttribute("data-restore")); if(!c) return;
       c.deleted = false; save(); renderDeleted(); renderHome();
       toast(c.name + " restored");
+    });
+  });
+  box.querySelectorAll("[data-perm-delete]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var c = findCustomer(el.getAttribute("data-perm-delete")); if(!c) return;
+      askConfirm("Permanently delete " + c.name + "? The full khata will be erased forever and cannot come back.", function(){
+        state.customers = state.customers.filter(function(x){ return x.id !== c.id; });
+        save(); renderDeleted(); renderHome();
+        toast(c.name + " permanently deleted");
+      }, "Yes, Delete Forever");
     });
   });
 }
