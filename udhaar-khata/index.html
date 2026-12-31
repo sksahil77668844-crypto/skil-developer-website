@@ -99,7 +99,7 @@
       <div class="logo-mark" id="logoMark">U</div>
       <div>
         <h1>Udhaar Khata</h1>
-        <div class="ver">Version 1.1</div>
+        <div class="ver">Version 1.2</div>
       </div>
     </div>
     <div class="total-box">
@@ -214,6 +214,26 @@ function totals(c){
   var taken=0, paid=0;
   c.entries.forEach(function(e){ if(e.type==="taken") taken+=e.amount; else paid+=e.amount; });
   return {taken:taken, paid:paid, remaining:taken-paid};
+}
+/* Bill cycle: paid-off part resets. A taken entry after a payment closes the
+   previous cycle; remaining carries in as opening (Pichla Baaki). */
+function billCycle(c){
+  var opening=0, taken=0, paid=0, rows=[], prevType=null;
+  var sorted=c.entries.map(function(e,i){return {e:e,i:i};})
+    .sort(function(a,b){ return (a.e.ts-b.e.ts)||(a.i-b.i); })
+    .map(function(x){return x.e;});
+  sorted.forEach(function(e){
+    if(e.type==="taken" && prevType==="paid" && paid>0){
+      opening = opening + taken - paid;
+      taken = 0; paid = 0; rows = [];
+    }
+    rows.push(e);
+    if(e.type==="taken") taken += e.amount; else paid += e.amount;
+    prevType = e.type;
+  });
+  return {opening:opening, taken:taken, paid:paid,
+    totalBaaki:opening+taken, totalPayment:paid,
+    remaining:opening+taken-paid, entries:rows};
 }
 function fmtWhen(ts){
   var d = new Date(ts);
@@ -399,25 +419,27 @@ document.getElementById("saveEntryBtn").addEventListener("click",function(){
    Change this one value and the bill heading (screen + photo) updates. */
 var BILL_HEADING = "Udhaar Khata";
 function billText(c){
-  var t = totals(c);
+  var t = billCycle(c);
   var lines = [];
   lines.push("UDHAAR KHATA — BILL");
   lines.push("Customer: " + c.name);
   lines.push("Date: " + fmtWhen(Date.now()));
   lines.push("------------------------");
-  c.entries.slice().sort(function(a,b){return a.ts-b.ts;}).forEach(function(e){
+  if(t.opening>0) lines.push("—  Pichla Baaki  " + money(t.opening));
+  t.entries.forEach(function(e){
     lines.push(fmtWhen(e.ts) + "  " + (e.type==="taken" ? "Liya" : "Diya") + "  " + money(e.amount));
   });
   lines.push("------------------------");
-  lines.push("Total Baaki: " + money(t.taken));
-  lines.push("Total Payment: " + money(t.paid));
+  lines.push("Total Baaki: " + money(t.totalBaaki));
+  lines.push("Total Payment: " + money(t.totalPayment));
   lines.push("Baaki (Remaining): " + money(t.remaining));
   return lines.join("\n");
 }
 function renderBill(){
   var c = findCustomer(currentId); if(!c) return;
-  var t = totals(c);
-  var rows = c.entries.slice().sort(function(a,b){return a.ts-b.ts;}).map(function(e){
+  var t = billCycle(c);
+  var rows = (t.opening>0 ? "<tr><td>—</td><td>Pichla Baaki</td><td>" + money(t.opening) + "</td></tr>" : "") +
+    t.entries.map(function(e){
     return "<tr><td>" + fmtWhen(e.ts) + "</td><td>" + (e.type==="taken" ? "Liya" : "Diya") +
       "</td><td>" + money(e.amount) + "</td></tr>";
   }).join("");
@@ -428,8 +450,8 @@ function renderBill(){
     '<div class="bname">' + esc(c.name) + "</div>" +
     "<table><tr><th>Date &amp; Time</th><th>Type</th><th>Amount</th></tr>" + rows + "</table>" +
     '<div class="btot">' +
-    '<div class="row"><span>Total Baaki</span><span>' + money(t.taken) + "</span></div>" +
-    '<div class="row"><span>Total Payment</span><span>' + money(t.paid) + "</span></div>" +
+    '<div class="row"><span>Total Baaki</span><span>' + money(t.totalBaaki) + "</span></div>" +
+    '<div class="row"><span>Total Payment</span><span>' + money(t.totalPayment) + "</span></div>" +
     '<div class="row final"><span>Baaki</span><span>' + money(t.remaining) + "</span></div>" +
     "</div>";
 }
@@ -445,11 +467,12 @@ document.getElementById("copyBillBtn").addEventListener("click",function(){
    Date & Time / Type / Amount rows, totals, Baaki) onto a canvas so the
    bill shares as a photo, not typed text. */
 function billCanvas(c){
-  var t = totals(c);
-  var entries = c.entries.slice().sort(function(a,b){return a.ts-b.ts;});
+  var t = billCycle(c);
+  var entries = t.entries;
+  var rowCount = entries.length + (t.opening>0 ? 1 : 0);
   var W = 720, pad = 44, rowH = 44;
   var headH = 236, tableHeadH = 46;
-  var rowsH = Math.max(entries.length,1) * rowH;
+  var rowsH = Math.max(rowCount,1) * rowH;
   var totH = 210;
   var H = headH + tableHeadH + rowsH + totH + pad;
   var canvas = document.createElement("canvas");
@@ -485,9 +508,19 @@ function billCanvas(c){
   x.beginPath(); x.moveTo(left,y); x.lineTo(right,y); x.stroke();
   y += rowH - 8;
   x.font = "27px Arial, sans-serif"; x.fillStyle = "#14201a";
-  if(entries.length===0){
+  if(rowCount===0){
     x.fillText("No entries yet", left, y); y += rowH;
   }else{
+    if(t.opening>0){
+      x.fillStyle = "#14201a";
+      x.fillText("—", left, y);
+      x.fillText("Pichla Baaki", colType, y);
+      x.textAlign = "right"; x.fillText(money(t.opening), right, y); x.textAlign = "left";
+      y += 14;
+      x.strokeStyle = "#e4ece6"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(left,y); x.lineTo(right,y); x.stroke();
+      y += rowH - 14;
+    }
     entries.forEach(function(e){
       x.fillStyle = "#14201a";
       x.fillText(fmtWhen(e.ts), left, y);
@@ -510,8 +543,8 @@ function billCanvas(c){
     x.textAlign = "right"; x.fillText(val, right, y); x.textAlign = "left";
     y += bold ? 52 : 56;
   }
-  totRow("Total Baaki", money(t.taken), false);
-  totRow("Total Payment", money(t.paid), false);
+  totRow("Total Baaki", money(t.totalBaaki), false);
+  totRow("Total Payment", money(t.totalPayment), false);
   x.strokeStyle = "#14201a"; x.lineWidth = 4;
   x.beginPath(); x.moveTo(left,y-34); x.lineTo(right,y-34); x.stroke();
   totRow("Baaki", money(t.remaining), true);
