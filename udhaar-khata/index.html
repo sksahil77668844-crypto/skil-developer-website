@@ -18,9 +18,6 @@
   .logo-mark img{width:100%;height:100%;object-fit:cover}
   h1{font-size:26px;letter-spacing:.2px}
   .ver{font-size:12px;opacity:.85;margin-top:2px}
-  .total-box{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-  .total-box .lbl{font-size:13px;opacity:.9}
-  .total-box .amt{font-size:28px;font-weight:800}
   .search{margin:16px 0 12px}
   .search input{width:100%;padding:15px 16px;font-size:17px;border:2px solid #d7e2da;border-radius:14px;background:#fff;outline:none}
   .search input:focus{border-color:#0b6b3a}
@@ -104,10 +101,6 @@
         <div class="ver">Version 1.3</div>
       </div>
     </div>
-    <div class="total-box">
-      <div class="lbl">Total Remaining<br>(All Customers)</div>
-      <div class="amt" id="grandTotal">₹0</div>
-    </div>
   </header>
   <div class="wrap">
     <div class="search"><input id="searchInput" type="text" placeholder="Search customer by name" autocomplete="off"></div>
@@ -129,8 +122,8 @@
       <div class="stat rem"><div class="lbl">Remaining</div><div class="amt" id="statRem">₹0</div></div>
     </div>
     <div class="actions">
-      <button class="btn taken" id="addTakenBtn">+ Udhaar Liya</button>
-      <button class="btn paid" id="addPaidBtn">+ Paisa Diya</button>
+      <button class="btn taken" id="addTakenBtn">+ Baaki</button>
+      <button class="btn paid" id="addPaidBtn">+ Payment</button>
     </div>
     <button class="btn bill" id="billBtn">🧾 View Bill</button>
     <h3 class="sec">History</h3>
@@ -252,9 +245,6 @@ function findCustomer(id){ return state.customers.find(function(c){return c.id==
 /* ---------- Home ---------- */
 function renderHome(){
   var q = document.getElementById("searchInput").value.trim().toLowerCase();
-  var grand = 0;
-  state.customers.forEach(function(c){ grand += totals(c).remaining; });
-  document.getElementById("grandTotal").textContent = money(grand);
   var list = document.getElementById("customerList");
   var rows = state.customers.filter(function(c){ return !q || c.name.toLowerCase().indexOf(q)>-1; });
   if(state.customers.length===0){
@@ -392,7 +382,7 @@ var chipsBox = document.getElementById("amountChips");
 });
 function openEntry(type){
   entryType = type;
-  document.getElementById("entrySheetTitle").textContent = type==="taken" ? "Udhaar Liya" : "Paisa Diya";
+  document.getElementById("entrySheetTitle").textContent = type==="taken" ? "Baaki" : "Payment";
   var saveBtn = document.getElementById("saveEntryBtn");
   saveBtn.className = "save" + (type==="taken" ? " red" : "");
   document.getElementById("entryAmountInput").value = "";
@@ -429,7 +419,7 @@ function billText(c){
   lines.push("------------------------");
   if(t.opening>0) lines.push("—  Pichla Baaki  " + money(t.opening));
   t.entries.forEach(function(e){
-    lines.push(fmtWhen(e.ts) + "  " + (e.type==="taken" ? "Liya" : "Diya") + "  " + money(e.amount));
+    lines.push(fmtWhen(e.ts) + "  " + (e.type==="taken" ? "Baaki" : "Payment") + "  " + money(e.amount));
   });
   lines.push("------------------------");
   lines.push("Total Baaki: " + money(t.totalBaaki));
@@ -443,7 +433,7 @@ function renderBill(){
   var rows = (t.opening>0 ? '<tr><td>—</td><td>Pichla Baaki</td><td class="amt-taken">' + money(t.opening) + "</td></tr>" : "") +
     t.entries.map(function(e){
     var cls = e.type==="taken" ? "amt-taken" : "amt-paid";
-    return "<tr><td>" + fmtWhen(e.ts) + '</td><td class="' + cls + '">' + (e.type==="taken" ? "Liya" : "Diya") +
+    return "<tr><td>" + fmtWhen(e.ts) + '</td><td class="' + cls + '">' + (e.type==="taken" ? "Baaki" : "Payment") +
       '</td><td class="' + cls + '">' + money(e.amount) + "</td></tr>";
   }).join("");
   if(!rows) rows = '<tr><td colspan="3">No entries yet</td></tr>';
@@ -530,7 +520,7 @@ function billCanvas(c){
       x.fillStyle = "#14201a";
       x.fillText(fmtWhen(e.ts), left, y);
       x.fillStyle = e.type==="taken" ? "#c62828" : "#0b6b3a";
-      x.fillText(e.type==="taken" ? "Liya" : "Diya", colType, y);
+      x.fillText(e.type==="taken" ? "Baaki" : "Payment", colType, y);
       x.fillStyle = e.type==="taken" ? "#c62828" : "#0b6b3a";
       x.textAlign = "right";
       x.fillText(money(e.amount), right, y);
