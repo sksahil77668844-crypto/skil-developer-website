@@ -99,7 +99,7 @@
       <div class="logo-mark" id="logoMark">U</div>
       <div>
         <h1>Udhaar Khata</h1>
-        <div class="ver">Version 1.0</div>
+        <div class="ver">Version 1.1</div>
       </div>
     </div>
     <div class="total-box">
@@ -292,7 +292,7 @@ function renderDetail(){
   hist.innerHTML = sorted.map(function(e){
     var isTaken = e.type==="taken";
     return '<div class="entry"><div class="dot ' + e.type + '"></div><div class="mid">' +
-      '<div class="type">' + (isTaken ? "Udhaar Liya" : "Paisa Diya") + '</div>' +
+      '<div class="type">' + esc(c.name) + '</div>' +
       '<div class="when">' + fmtWhen(e.ts) + '</div></div>' +
       '<div class="amt ' + e.type + '">' + (isTaken ? "+" : "−") + money(e.amount) + '</div>' +
       '<button class="del" data-del="' + e.id + '" aria-label="Delete entry">🗑</button></div>';
