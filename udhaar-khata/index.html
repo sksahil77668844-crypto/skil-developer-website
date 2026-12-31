@@ -58,6 +58,7 @@
   .entry .amt{font-weight:800;font-size:17px}
   .entry .amt.taken{color:#c62828}.entry .amt.paid{color:#0b6b3a}
   .del{background:none;border:none;font-size:18px;color:#9db3a6;cursor:pointer;padding:6px}
+  .billhist-label{font-size:14px;font-weight:700;color:#33473c;margin:14px 0 8px}
   .billhist{background:#fff;border:1px solid #e4ece6;border-radius:14px;padding:13px 14px;margin-bottom:9px;cursor:pointer}
   .billhist:active{transform:scale(.99)}
   .billhist .bdate2{font-weight:700;font-size:15px;margin-bottom:6px}
@@ -105,7 +106,7 @@
       <div class="logo-mark" id="logoMark">U</div>
       <div>
         <h1>Udhaar Khata</h1>
-        <div class="ver">Version 1.5</div>
+        <div class="ver">Version 1.6</div>
       </div>
     </div>
   </header>
@@ -337,7 +338,8 @@ function renderDetail(){
   hist.innerHTML = items.map(function(it){
     if(it.kind==="bill"){
       var cy = it.cycle, idx = bills.length; bills.push(cy);
-      return '<div class="billhist" data-bill="' + idx + '">' +
+      return '<div class="billhist-label">Bill History</div>' +
+        '<div class="billhist" data-bill="' + idx + '">' +
         '<div class="bdate2">🧾 Bill • ' + fmtWhen(cy.endTs) + '</div>' +
         '<div class="brow"><span>Total Baaki</span><span class="amt-taken">' + money(cy.totalBaaki) + '</span></div>' +
         '<div class="brow"><span>Total Payment</span><span class="amt-paid">' + money(cy.totalPayment) + '</span></div>' +
