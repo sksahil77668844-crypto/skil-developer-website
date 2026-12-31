@@ -888,7 +888,7 @@ renderHome();
      website detail page khulta hai, wahan se download. Data safe rehta hai. -->
 <div id="updateOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,40,24,.96);align-items:center;justify-content:center;padding:24px">
   <div style="background:#fff;border-radius:24px;padding:32px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">
-    <div style="font-size:44px;line-height:1">⬆️</div>
+    <img id="updateLogo" alt="Udhaar Khata logo" style="display:block;width:84px;height:84px;margin:0 auto;border-radius:20px;object-fit:cover;box-shadow:0 8px 24px rgba(10,122,66,.35)">
     <h2 style="margin:14px 0 8px;font-size:22px;color:#0b3d24">Update Available</h2>
     <p style="margin:0 0 6px;color:#444;font-size:15px">A new version of Udhaar Khata is ready. Please update to continue.</p>
     <p id="updateVersionText" style="margin:0 0 20px;color:#888;font-size:13px"></p>
@@ -908,6 +908,7 @@ renderHome();
     return false;
   }
   window.__udhaarNewer = newer;
+  document.getElementById("updateLogo").src = document.querySelector("#logoMark img").src;
   fetch("../udhaar-version.json?t=" + Date.now(), {cache:"no-store"})
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
