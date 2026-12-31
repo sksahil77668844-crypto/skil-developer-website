@@ -88,8 +88,8 @@
   .bill table{width:100%;border-collapse:collapse;font-size:14px}
   .bill th,.bill td{padding:7px 4px;border-bottom:1px solid #e4ece6;text-align:left}
   .bill th:last-child,.bill td:last-child{text-align:right}
-  .bill .amt-taken{color:#c62828;font-weight:700}
-  .bill .amt-paid{color:#0b6b3a;font-weight:700}
+  .bill .amt-taken{color:#14201a;font-weight:700}
+  .bill .amt-paid{color:#14201a;font-weight:700}
   .bill .btot{margin-top:14px;font-size:16px;line-height:1.9}
   .bill .btot .row{display:flex;justify-content:space-between}
   .bill .btot .final{font-size:20px;font-weight:800;border-top:2px solid #14201a;padding-top:8px;margin-top:6px}
@@ -555,7 +555,7 @@ function billCanvas(c, t){
       x.fillStyle = "#14201a";
       x.fillText("—", left, y);
       x.fillText("Pichla Baaki", colType, y);
-      x.fillStyle = "#c62828";
+      x.fillStyle = "#14201a";
       x.textAlign = "right"; x.fillText(money(t.opening), right, y); x.textAlign = "left";
       x.fillStyle = "#14201a";
       y += 14;
@@ -566,9 +566,9 @@ function billCanvas(c, t){
     entries.forEach(function(e){
       x.fillStyle = "#14201a";
       x.fillText(fmtWhen(e.ts), left, y);
-      x.fillStyle = e.type==="taken" ? "#c62828" : "#0b6b3a";
+      x.fillStyle = "#14201a";
       x.fillText(e.type==="taken" ? "Baaki" : "Payment", colType, y);
-      x.fillStyle = e.type==="taken" ? "#c62828" : "#0b6b3a";
+      x.fillStyle = "#14201a";
       x.textAlign = "right";
       x.fillText(money(e.amount), right, y);
       x.textAlign = "left";
@@ -589,8 +589,8 @@ function billCanvas(c, t){
     x.fillStyle = "#14201a";
     y += bold ? 52 : 56;
   }
-  totRow("Total Baaki", money(t.totalBaaki), false, "#c62828");
-  totRow("Total Payment", money(t.totalPayment), false, "#0b6b3a");
+  totRow("Total Baaki", money(t.totalBaaki), false);
+  totRow("Total Payment", money(t.totalPayment), false);
   x.strokeStyle = "#14201a"; x.lineWidth = 4;
   x.beginPath(); x.moveTo(left,y-34); x.lineTo(right,y-34); x.stroke();
   totRow("Baaki", money(t.remaining), true);
