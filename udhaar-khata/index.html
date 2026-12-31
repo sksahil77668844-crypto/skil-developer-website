@@ -106,7 +106,7 @@
       <div class="logo-mark" id="logoMark">U</div>
       <div>
         <h1>Udhaar Khata</h1>
-        <div class="ver">Version 1.6</div>
+        <div class="ver">Version 1.7</div>
       </div>
     </div>
   </header>
@@ -324,33 +324,36 @@ function renderDetail(){
     hist.innerHTML = '<div class="empty"><p>No entries yet.<br>Add udhaar or payment above.</p></div>';
     return;
   }
-  /* One History feed, newest on top. A closed cycle (ending with a
-     payment) collapses into one bill card in place of its entries;
-     the payment never shows as its own row. The open cycle shows its
-     taken entries individually. */
-  var items = [];
-  billCycles(c).forEach(function(cy){
-    if(cy.closed) items.push({kind:"bill", cycle:cy});
-    else cy.entries.forEach(function(e){ items.push({kind:"entry", entry:e}); });
-  });
-  items.reverse();
-  var bills = [];
-  hist.innerHTML = items.map(function(it){
-    if(it.kind==="bill"){
-      var cy = it.cycle, idx = bills.length; bills.push(cy);
-      return '<div class="billhist-label">Bill History</div>' +
-        '<div class="billhist" data-bill="' + idx + '">' +
-        '<div class="bdate2">🧾 Bill • ' + fmtWhen(cy.endTs) + '</div>' +
-        '<div class="brow"><span>Total Baaki</span><span class="amt-taken">' + money(cy.totalBaaki) + '</span></div>' +
-        '<div class="brow"><span>Total Payment</span><span class="amt-paid">' + money(cy.totalPayment) + '</span></div>' +
-        '<div class="brow final"><span>Baaki</span><span>' + money(cy.remaining) + '</span></div></div>';
-    }
-    var e = it.entry;
+  /* One History feed. Open cycle taken entries on top, newest first,
+     with delete. A closed cycle keeps BOTH: "Bill History" label +
+     bill card first, then that cycle's taken entries below the card
+     (display only, no delete) - history never disappears when a bill
+     forms. The payment never shows as its own row. Closed groups
+     newest first. */
+  function entryRow(e, deletable){
     return '<div class="entry"><div class="dot taken"></div><div class="mid">' +
       '<div class="type">' + esc(c.name) + '</div>' +
       '<div class="when">' + fmtWhen(e.ts) + '</div></div>' +
       '<div class="amt taken">+' + money(e.amount) + '</div>' +
-      '<button class="del" data-del="' + e.id + '" aria-label="Delete entry">🗑</button></div>';
+      (deletable ? '<button class="del" data-del="' + e.id + '" aria-label="Delete entry">🗑</button>' : '') +
+      '</div>';
+  }
+  var cycles = billCycles(c).slice().reverse();
+  var bills = [];
+  hist.innerHTML = cycles.map(function(cy){
+    var takenRows = cy.entries.filter(function(e){ return e.type==="taken"; })
+      .slice().reverse();
+    if(!cy.closed){
+      return takenRows.map(function(e){ return entryRow(e, true); }).join("");
+    }
+    var idx = bills.length; bills.push(cy);
+    return '<div class="billhist-label">Bill History</div>' +
+      '<div class="billhist" data-bill="' + idx + '">' +
+      '<div class="bdate2">🧾 Bill • ' + fmtWhen(cy.endTs) + '</div>' +
+      '<div class="brow"><span>Total Baaki</span><span class="amt-taken">' + money(cy.totalBaaki) + '</span></div>' +
+      '<div class="brow"><span>Total Payment</span><span class="amt-paid">' + money(cy.totalPayment) + '</span></div>' +
+      '<div class="brow final"><span>Baaki</span><span>' + money(cy.remaining) + '</span></div></div>' +
+      takenRows.map(function(e){ return entryRow(e, false); }).join("");
   }).join("");
   hist.querySelectorAll("[data-del]").forEach(function(el){
     el.addEventListener("click",function(){
