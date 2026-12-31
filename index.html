@@ -150,8 +150,8 @@ header{background:rgba(5,7,13,.88);border-bottom:1px solid rgba(47,155,255,.22)}
 .app-stats div{background:linear-gradient(165deg,rgba(47,155,255,.10),var(--surface2));border-color:rgba(90,150,230,.30)}
 /* Full-page golden shine: poori website ke upar se jaati hai, app cards par nahi.
    Band viewport se poori bahar shuru aur poori bahar khatm hoti hai, corner par atakti nahi. */
-body::after{content:"";position:fixed;top:-25%;bottom:-25%;left:-240px;width:200px;z-index:9999;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(245,196,81,.04) 30%,rgba(255,226,140,.20) 48%,rgba(255,244,200,.30) 50%,rgba(255,226,140,.20) 52%,rgba(245,196,81,.04) 70%,transparent);transform:translateX(0) skewX(-18deg);animation:pageShine 5s ease-in-out infinite;will-change:transform}
-@keyframes pageShine{0%{transform:translateX(0) skewX(-18deg)}34%{transform:translateX(calc(100vw + 480px)) skewX(-18deg)}100%{transform:translateX(calc(100vw + 480px)) skewX(-18deg)}}
+body::after{content:"";position:fixed;top:-25%;bottom:-25%;left:-90px;width:46px;z-index:9999;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(245,196,81,.05) 32%,rgba(255,226,140,.28) 47%,rgba(255,246,210,.42) 50%,rgba(255,226,140,.28) 53%,rgba(245,196,81,.05) 68%,transparent);transform:translateX(0) skewX(-18deg);animation:pageShine 5s ease-in-out infinite;will-change:transform}
+@keyframes pageShine{0%{transform:translateX(0) skewX(-18deg)}34%{transform:translateX(calc(100vw + 180px)) skewX(-18deg)}100%{transform:translateX(calc(100vw + 180px)) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){body::after{animation:none;display:none}}
 </style>
 </head>
