@@ -395,6 +395,9 @@ document.getElementById("saveEntryBtn").addEventListener("click",function(){
 });
 
 /* ---------- Bill ---------- */
+/* SHOP NAME SWAP POINT: Sahil will give the shop name later.
+   Change this one value and the bill heading (screen + photo) updates. */
+var BILL_HEADING = "Udhaar Khata";
 function billText(c){
   var t = totals(c);
   var lines = [];
@@ -406,8 +409,8 @@ function billText(c){
     lines.push(fmtWhen(e.ts) + "  " + (e.type==="taken" ? "Liya" : "Diya") + "  " + money(e.amount));
   });
   lines.push("------------------------");
-  lines.push("Total Liya: " + money(t.taken));
-  lines.push("Total Diya: " + money(t.paid));
+  lines.push("Total Baaki: " + money(t.taken));
+  lines.push("Total Payment: " + money(t.paid));
   lines.push("Baaki (Remaining): " + money(t.remaining));
   return lines.join("\n");
 }
@@ -420,13 +423,13 @@ function renderBill(){
   }).join("");
   if(!rows) rows = '<tr><td colspan="3">No entries yet</td></tr>';
   document.getElementById("billBox").innerHTML =
-    "<h2>Udhaar Khata</h2>" +
+    "<h2>" + esc(BILL_HEADING) + "</h2>" +
     '<div class="bdate">Bill • ' + fmtWhen(Date.now()) + "</div>" +
     '<div class="bname">' + esc(c.name) + "</div>" +
     "<table><tr><th>Date &amp; Time</th><th>Type</th><th>Amount</th></tr>" + rows + "</table>" +
     '<div class="btot">' +
-    '<div class="row"><span>Total Liya</span><span>' + money(t.taken) + "</span></div>" +
-    '<div class="row"><span>Total Diya</span><span>' + money(t.paid) + "</span></div>" +
+    '<div class="row"><span>Total Baaki</span><span>' + money(t.taken) + "</span></div>" +
+    '<div class="row"><span>Total Payment</span><span>' + money(t.paid) + "</span></div>" +
     '<div class="row final"><span>Baaki</span><span>' + money(t.remaining) + "</span></div>" +
     "</div>";
 }
@@ -438,14 +441,107 @@ document.getElementById("copyBillBtn").addEventListener("click",function(){
     navigator.clipboard.writeText(text).then(function(){ toast("Bill copied"); },function(){ toast("Copy failed"); });
   }else{ toast("Copy not supported on this phone"); }
 });
+/* Bill photo: draw the same bill card (dashed border, heading, name,
+   Date & Time / Type / Amount rows, totals, Baaki) onto a canvas so the
+   bill shares as a photo, not typed text. */
+function billCanvas(c){
+  var t = totals(c);
+  var entries = c.entries.slice().sort(function(a,b){return a.ts-b.ts;});
+  var W = 720, pad = 44, rowH = 44;
+  var headH = 236, tableHeadH = 46;
+  var rowsH = Math.max(entries.length,1) * rowH;
+  var totH = 210;
+  var H = headH + tableHeadH + rowsH + totH + pad;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var x = canvas.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0,0,W,H);
+  /* dashed border card, same look as on-screen bill */
+  x.strokeStyle = "#b9cabd"; x.lineWidth = 4; x.setLineDash([14,10]);
+  x.beginPath();
+  var r = 28, bx = 18, by = 18, bw = W-36, bh = H-36;
+  x.moveTo(bx+r,by); x.lineTo(bx+bw-r,by); x.arcTo(bx+bw,by,bx+bw,by+r,r);
+  x.lineTo(bx+bw,by+bh-r); x.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  x.lineTo(bx+r,by+bh); x.arcTo(bx,by+bh,bx,by+bh-r,r);
+  x.lineTo(bx,by+r); x.arcTo(bx,by,bx+r,by,r); x.closePath(); x.stroke();
+  x.setLineDash([]);
+  var left = pad+18, right = W-pad-18, y = pad+52;
+  x.fillStyle = "#14201a"; x.textAlign = "center";
+  x.font = "800 44px Arial, sans-serif";
+  x.fillText(BILL_HEADING, W/2, y); y += 42;
+  x.fillStyle = "#5c6f64"; x.font = "26px Arial, sans-serif";
+  x.fillText("Bill • " + fmtWhen(Date.now()), W/2, y); y += 58;
+  x.fillStyle = "#14201a"; x.textAlign = "left";
+  x.font = "800 36px Arial, sans-serif";
+  x.fillText(c.name, left, y); y += 34;
+  /* table header */
+  x.font = "700 25px Arial, sans-serif"; x.fillStyle = "#33473c";
+  var colType = left + 330;
+  x.fillText("Date & Time", left, y);
+  x.fillText("Type", colType, y);
+  x.textAlign = "right"; x.fillText("Amount", right, y); x.textAlign = "left";
+  y += 16;
+  x.strokeStyle = "#e4ece6"; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(left,y); x.lineTo(right,y); x.stroke();
+  y += rowH - 8;
+  x.font = "27px Arial, sans-serif"; x.fillStyle = "#14201a";
+  if(entries.length===0){
+    x.fillText("No entries yet", left, y); y += rowH;
+  }else{
+    entries.forEach(function(e){
+      x.fillStyle = "#14201a";
+      x.fillText(fmtWhen(e.ts), left, y);
+      x.fillStyle = e.type==="taken" ? "#c62828" : "#0b6b3a";
+      x.fillText(e.type==="taken" ? "Liya" : "Diya", colType, y);
+      x.textAlign = "right";
+      x.fillText(money(e.amount), right, y);
+      x.textAlign = "left";
+      y += 14;
+      x.strokeStyle = "#e4ece6"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(left,y); x.lineTo(right,y); x.stroke();
+      y += rowH - 14;
+    });
+  }
+  y += 26;
+  x.fillStyle = "#14201a"; x.font = "31px Arial, sans-serif";
+  function totRow(label, val, bold){
+    x.font = (bold ? "800 38px" : "31px") + " Arial, sans-serif";
+    x.textAlign = "left"; x.fillText(label, left, y);
+    x.textAlign = "right"; x.fillText(val, right, y); x.textAlign = "left";
+    y += bold ? 52 : 56;
+  }
+  totRow("Total Baaki", money(t.taken), false);
+  totRow("Total Payment", money(t.paid), false);
+  x.strokeStyle = "#14201a"; x.lineWidth = 4;
+  x.beginPath(); x.moveTo(left,y-34); x.lineTo(right,y-34); x.stroke();
+  totRow("Baaki", money(t.remaining), true);
+  return canvas;
+}
+function downloadBillPhoto(canvas, c){
+  var a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "Udhaar-Khata-Bill-" + c.name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") + ".png";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Bill photo saved — WhatsApp par photo bhej do");
+}
 document.getElementById("shareBillBtn").addEventListener("click",function(){
   var c = findCustomer(currentId); if(!c) return;
-  var text = billText(c);
-  if(navigator.share){
-    navigator.share({title:"Udhaar Khata Bill", text:text}).catch(function(){});
-  }else if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast("Bill copied — paste it anywhere"); });
-  }else{ toast("Share not supported on this phone"); }
+  var canvas = billCanvas(c);
+  if(canvas.toBlob && navigator.share && window.File){
+    canvas.toBlob(function(blob){
+      if(!blob){ downloadBillPhoto(canvas,c); return; }
+      var file = new File([blob], "Udhaar-Khata-Bill.png", {type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({title:"Udhaar Khata Bill", files:[file]}).catch(function(err){
+          if(err && err.name!=="AbortError") downloadBillPhoto(canvas,c);
+        });
+      }else{
+        downloadBillPhoto(canvas,c);
+      }
+    }, "image/png");
+  }else{
+    downloadBillPhoto(canvas,c);
+  }
 });
 
 /* ---------- Nav ---------- */
