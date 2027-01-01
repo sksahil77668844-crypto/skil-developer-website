@@ -163,7 +163,7 @@ h4{font-size:23px;margin:26px 0 12px;color:#bf360c}
 <div class="chips" id="chips"></div>
 <div class="count" id="count"></div>
 <main class="grid" id="grid"></main>
-<div class="ver">Food Recipe • Version 1.3</div>
+<div class="ver">Food Recipe • Version 1.4</div>
 <nav>
   <button id="tabHome" class="on" onclick="setTab('home')"><span class="ic">🏠</span>Home</button>
   <button id="tabFav" onclick="setTab('fav')"><span class="ic">❤️</span>Pasand</button>
@@ -494,7 +494,7 @@ render();
 
 /* Forced update: naya version aaye to popup, is app ke logo ke saath */
 (function(){
-  const MY = "1.3";
+  const MY = "1.4";
   fetch('../food-recipe-version.json?t=' + Date.now(), {cache:'no-store'})
     .then(r=>r.ok?r.json():null)
     .then(d=>{
