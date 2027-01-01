@@ -50,7 +50,16 @@ h4{font-size:23px;margin:26px 0 12px;color:#bf360c}
 .serv{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 2px 10px rgba(120,60,0,.1)}
 .serv b{font-size:19px;flex:1}
 .serv button{width:46px;height:46px;border-radius:50%;border:0;background:#e65100;color:#fff;font-size:26px;cursor:pointer}
-.serv .n{font-size:22px;font-weight:700;min-width:34px;text-align:center}
+.serv .n{font-size:26px;font-weight:800;min-width:44px;text-align:center}
+.serv button{width:56px;height:56px;font-size:30px;flex:0 0 auto}
+.servchips{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.servchip{flex:1 0 17%;border:2px solid #f0c9a8;background:#fff;color:#8d4a12;font:inherit;font-size:19px;font-weight:800;padding:13px 4px;border-radius:14px;cursor:pointer}
+.servchip.on{background:#e65100;border-color:#e65100;color:#fff}
+.servnote{font-size:16px;color:#8d6a55;margin-top:10px;line-height:1.45}
+.gserv{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px}
+.gserv b{font-size:21px;color:#6d2c00}
+.gserv button{width:54px;height:54px;border-radius:50%;border:0;background:#e65100;color:#fff;font-size:29px;font-weight:800;cursor:pointer}
+.gserv .n{font-size:27px;font-weight:800;min-width:42px;text-align:center;color:#bf360c}
 .ing{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(120,60,0,.1);overflow:hidden}
 .ing label{display:flex;gap:13px;align-items:center;padding:15px 16px;font-size:19px;border-bottom:1px solid #f7e8da;cursor:pointer}
 .ing label:last-child{border-bottom:0}
@@ -154,7 +163,7 @@ h4{font-size:23px;margin:26px 0 12px;color:#bf360c}
 <div class="chips" id="chips"></div>
 <div class="count" id="count"></div>
 <main class="grid" id="grid"></main>
-<div class="ver">Food Recipe • Version 1.1</div>
+<div class="ver">Food Recipe • Version 1.2</div>
 <nav>
   <button id="tabHome" class="on" onclick="setTab('home')"><span class="ic">🏠</span>Home</button>
   <button id="tabFav" onclick="setTab('fav')"><span class="ic">❤️</span>Pasand</button>
@@ -170,7 +179,9 @@ h4{font-size:23px;margin:26px 0 12px;color:#bf360c}
     <h2 id="dname"></h2>
     <div class="dmeta"><span class="pill" id="dcat"></span><span class="pill" id="dtime"></span><span class="pill" id="dserv"></span></div>
     <button class="guidebtn" onclick="openGuide()">▶ Animation mein dekho — Sun kar banao<small>Padhna nahi padega • Awaaz bolegi • Ek-ek step</small></button>
-    <div class="serv" style="margin-top:16px"><b>Kitne logo ke liye?</b><button onclick="chgServ(-1)">−</button><span class="n" id="servN"></span><button onclick="chgServ(1)">+</button></div>
+    <div class="serv" style="margin-top:16px"><b>👥 Kitne logo ke liye?</b><button onclick="chgServ(-1)" aria-label="Kam log">−</button><span class="n" id="servN"></span><button onclick="chgServ(1)" aria-label="Zyada log">+</button></div>
+    <div class="servchips" id="servChips"></div>
+    <div class="servnote">Jitne log choose karoge, samaan ki quantity utni hi ho jayegi — list, steps, animation aur awaaz sab mein. Pakane ka time aur aanch wahi rahegi.</div>
     <h4>🛒 Samaan (Ingredients)</h4>
     <div class="ing" id="ding"></div>
     <h4>👩‍🍳 Banane ka tareeka</h4>
@@ -183,6 +194,7 @@ h4{font-size:23px;margin:26px 0 12px;color:#bf360c}
   <div class="gtop"><button class="gclose" onclick="closeGuide()" aria-label="Band karo">✕</button><div class="gtitle" id="gtitle"></div></div>
   <div class="gprog"><i id="gbar"></i></div>
   <div class="gstepno" id="gstepno"></div>
+  <div class="gserv"><b>👥 Logo ke liye:</b><button onclick="chgServGuide(-1)" aria-label="Kam log">−</button><span class="n" id="gservN"></span><button onclick="chgServGuide(1)" aria-label="Zyada log">+</button></div>
   <div class="gmid">
     <div class="scene" id="gscene"></div>
     <div class="gq" id="gq"></div>
@@ -257,23 +269,70 @@ function render(){
 }
 document.getElementById('q').addEventListener('input', render);
 
-function scaleIng(text, factor){
-  return text.replace(/^(\d+(?:\.\d+)?(?:\/\d+)?)/, m=>{
-    let v = m.includes('/') ? m.split('/')[0]/m.split('/')[1] : parseFloat(m);
-    v = v * factor;
-    let s = (Math.round(v*4)/4).toString().replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1');
-    return s;
+/* ===== Quantity scaling: kitne logo ke liye ===== */
+const QTY_UNITS = ['chammach','cup','gram','litre','pyaz','pyaaz','tamatar','aloo','ande','nimbu','kali','ilaichi','kaju','kishmish','baraf','scoop','slice','baingan','puri','samose','bade','bada','chhote','chhota','hari','hara','hare','sukhi','tej','pake','shimla'];
+function parseQty(m){ return m.includes('/') ? m.split('/')[0]/m.split('/')[1] : parseFloat(m); }
+function roundQty(v, unit){
+  if(unit==='gram' || unit==='ml') return Math.max(5, Math.round(v/(v>=100?10:5))*(v>=100?10:5));
+  if(['chammach','cup','litre','bade','bada','chhote','chhota'].includes(unit)) return Math.max(0.25, Math.round(v*4)/4);
+  return Math.max(0.5, Math.round(v*2)/2); /* ginne wali cheez: pyaz, ande... aadha tak */
+}
+function fmtQty(v, unit, spoken){
+  v = roundQty(v, unit);
+  if(unit==='gram' || unit==='ml') return String(v);
+  const whole = Math.floor(v), frac = Math.round((v-whole)*4)/4;
+  const fracTxt = {0:'',0.25:'1/4',0.5:'1/2',0.75:'3/4'}[frac] || '';
+  if(spoken){
+    if(whole===0) return {0.25:'ek chauthai',0.5:'aadha',0.75:'pauna'}[frac] || String(v);
+    if(frac===0) return String(whole);
+    if(whole===1 && frac===0.5) return 'dedh';
+    if(whole===2 && frac===0.5) return 'dhai';
+    return whole + ' aur ' + ({0.25:'ek chauthai',0.5:'aadha',0.75:'pauna'}[frac]);
+  }
+  if(whole===0) return fracTxt;
+  return fracTxt ? whole + ' ' + fracTxt : String(whole);
+}
+/* Text ke andar sirf samaan ki quantity badlo — minute/seeti/ghanta kabhi nahi */
+function scaleText(text, factor, spoken){
+  if(!text) return text;
+  const re = new RegExp('(\\d+(?:\\.\\d+)?(?:/\\d+)?)\\s+(' + QTY_UNITS.join('|') + ')\\b','g');
+  return text.replace(re, (m,num,unit)=> fmtQty(parseQty(num)*factor, unit, spoken) + ' ' + unit);
+}
+function scaleIng(text, factor, spoken){
+  /* Samaan list: pehla number hamesha quantity hai */
+  return text.replace(/^(\d+(?:\.\d+)?(?:\/\d+)?)\s+(\S+)/, (m,num,unit)=>{
+    if(unit==='chutki') return m; /* chutki utni hi rehti hai */
+    return fmtQty(parseQty(num)*factor, unit, spoken) + ' ' + unit;
   });
 }
-function drawIng(){
-  const r = RECIPES[current], f = servNow / r.serv;
+function servFactor(){ return servNow / RECIPES[current].serv; }
+let servMemory = {};
+try { servMemory = JSON.parse(localStorage.getItem('food-recipe-servings') || '{}'); } catch(e){ servMemory = {}; }
+function saveServ(){
+  servMemory[RECIPES[current].name] = servNow;
+  try{ localStorage.setItem('food-recipe-servings', JSON.stringify(servMemory)); }catch(e){}
+}
+const SERV_CHIPS = [1,2,4,6,8,10,15,20];
+function drawServUI(){
   document.getElementById('servN').textContent = servNow;
+  document.getElementById('dserv').textContent = '👥 ' + servNow + ' log ke liye';
+  document.getElementById('servChips').innerHTML = SERV_CHIPS.map(n=>
+    `<button class="servchip${n===servNow?' on':''}" onclick="setServ(${n})">${n} log</button>`).join('');
+  const g = document.getElementById('gservN'); if(g) g.textContent = servNow;
+}
+function drawIng(){
+  const r = RECIPES[current], f = servFactor();
+  drawServUI();
   document.getElementById('ding').innerHTML = r.ing.map(t=>
     `<label><input type="checkbox" onchange="this.parentElement.classList.toggle('done',this.checked)"><span>${scaleIng(t,f)}</span></label>`).join('');
+  document.getElementById('dsteps').innerHTML = r.steps.map((s,n)=>
+    `<div class="step"><div class="no">${n+1}</div><div class="sbody"><p>${scaleText(s.t,f)}</p>${s.q?`<div class="sq">Samaan: ${scaleText(s.q,f)}</div>`:''}<div class="schips">${s.m?`<span class="schip">⏱ ${fmtMin(s.m)}</span>`:''}<span class="schip flame">🔥 ${s.f}</span></div></div></div>`).join('');
 }
-function chgServ(d){ servNow = Math.min(20, Math.max(1, servNow + d)); drawIng(); }
+function setServ(n){ servNow = Math.min(20, Math.max(1, n)); saveServ(); drawIng(); }
+function chgServ(d){ setServ(servNow + d); }
+function chgServGuide(d){ setServ(servNow + d); drawGuide(true); }
 function openDetail(i){
-  current = i; const r = RECIPES[i]; servNow = r.serv;
+  current = i; const r = RECIPES[i]; servNow = Math.min(20, Math.max(1, servMemory[r.name] || r.serv));
   document.getElementById('dimg').src = r.img;
   document.getElementById('dimg').alt = r.name;
   document.getElementById('dname').textContent = r.name;
@@ -282,8 +341,6 @@ function openDetail(i){
   document.getElementById('dserv').textContent = '👥 ' + r.serv + ' log';
   document.getElementById('dheart').textContent = isFav(r.name) ? '❤️' : '🤍';
   drawIng();
-  document.getElementById('dsteps').innerHTML = r.steps.map((s,n)=>
-    `<div class="step"><div class="no">${n+1}</div><div class="sbody"><p>${s.t}</p>${s.q?`<div class="sq">Samaan: ${s.q}</div>`:''}<div class="schips">${s.m?`<span class="schip">⏱ ${fmtMin(s.m)}</span>`:''}<span class="schip flame">🔥 ${s.f}</span></div></div></div>`).join('');
   const d = document.getElementById('detail');
   d.classList.add('open'); d.scrollTop = 0;
   history.pushState({fr:'detail'}, '', '#recipe/' + encodeURIComponent(r.name));
@@ -298,9 +355,10 @@ window.addEventListener('popstate', ()=>{
 });
 function shareRecipe(){
   const r = RECIPES[current];
-  const text = `🍽️ *${r.name}* (${r.time}, ${r.serv} log)\n\n🛒 Samaan:\n` +
-    r.ing.map(t=>'• '+t).join('\n') + `\n\n👩‍🍳 Tareeka:\n` +
-    r.steps.map((s,n)=>(n+1)+'. '+s.t+(s.m?' ('+fmtMin(s.m)+', '+s.f+')':' ('+s.f+')')).join('\n') + `\n\n— Food Recipe app se`;
+  const f = servFactor();
+  const text = `🍽️ *${r.name}* (${r.time}, ${servNow} logo ke liye)\n\n🛒 Samaan:\n` +
+    r.ing.map(t=>'• '+scaleIng(t,f)).join('\n') + `\n\n👩‍🍳 Tareeka:\n` +
+    r.steps.map((s,n)=>(n+1)+'. '+scaleText(s.t,f)+(s.q?' [Samaan: '+scaleText(s.q,f)+']':'')+(s.m?' ('+fmtMin(s.m)+', '+s.f+')':' ('+s.f+')')).join('\n') + `\n\n— Food Recipe app se`;
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
 
@@ -358,8 +416,9 @@ function drawGuide(speak){
   document.getElementById('gbar').style.width = ((gIdx+1)/total*100) + '%';
   document.getElementById('gstepno').textContent = 'Step ' + (gIdx+1) + ' / ' + total;
   document.getElementById('gscene').innerHTML = sceneHTML(s);
-  document.getElementById('gq').textContent = s.q ? 'Samaan: ' + s.q : '';
-  document.getElementById('gtext').textContent = s.t;
+  document.getElementById('gq').textContent = s.q ? 'Samaan: ' + scaleText(s.q, servFactor()) : '';
+  document.getElementById('gservN').textContent = servNow;
+  document.getElementById('gtext').textContent = scaleText(s.t, servFactor());
   document.getElementById('gchips').innerHTML =
     (s.m ? `<span class="gchip">⏱ ${fmtMin(s.m)}</span>` : '') +
     `<span class="gchip flame">🔥 ${s.f}</span>`;
@@ -382,8 +441,9 @@ function speakStep(){
     if(!('speechSynthesis' in window)) return;
     const r = RECIPES[current], s = r.steps[gIdx];
     speechSynthesis.cancel();
-    let txt = 'Step ' + (gIdx+1) + '. ' + s.t + ' ';
-    if(s.q) txt += 'Samaan hai: ' + s.q.split('•').join(', ') + '. ';
+    const f = servFactor();
+    let txt = (gIdx===0 ? servNow + ' logo ke liye bana rahe hain. ' : '') + 'Step ' + (gIdx+1) + '. ' + scaleText(s.t, f, true) + ' ';
+    if(s.q) txt += 'Samaan hai: ' + scaleText(s.q, f, true).split('•').join(', ') + '. ';
     if(s.m) txt += 'Time lagega ' + fmtMin(s.m) + '. ';
     txt += 'Aanch rakho: ' + s.f + '.';
     const u = new SpeechSynthesisUtterance(txt);
@@ -433,7 +493,7 @@ render();
 
 /* Forced update: naya version aaye to popup, is app ke logo ke saath */
 (function(){
-  const MY = "1.1";
+  const MY = "1.2";
   fetch('../food-recipe-version.json?t=' + Date.now(), {cache:'no-store'})
     .then(r=>r.ok?r.json():null)
     .then(d=>{
