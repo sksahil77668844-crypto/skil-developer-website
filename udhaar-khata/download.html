@@ -34,6 +34,13 @@
 
   var downloading=false;
   function downloadApk(){
+    if(/; wv\)/.test(navigator.userAgent)){
+      var target=location.href;
+      location.href='intent://'+target.replace(/^https:\/\//,'')+
+        '#Intent;scheme=https;package=com.android.chrome;'+
+        'S.browser_fallback_url='+encodeURIComponent(target)+';end';
+      return;
+    }
     if(downloading) return;
     downloading=true;
     var st=document.getElementById('status');

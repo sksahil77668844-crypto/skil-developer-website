@@ -640,6 +640,16 @@ async function downloadApp(ev, id){
   ev.preventDefault();
   const a = APPS.find(x => x.id === id);
   if(!a) return;
+  /* App ke andar wale WebView mein blob download nahi hota
+     ("Download nahi ho paya" toast aata hai). Wahan se Chrome
+     mein kholo, wahan Download dabane se APK download hoga. */
+  if(/; wv\)/.test(navigator.userAgent)){
+    const target = location.origin + location.pathname + '#app/' + a.id;
+    location.href = 'intent://' + target.replace(/^https:\/\//,'') +
+      '#Intent;scheme=https;package=com.android.chrome;' +
+      'S.browser_fallback_url=' + encodeURIComponent(target) + ';end';
+    return;
+  }
   const btn = ev.currentTarget;
   if(btn.dataset.busy) return;
   btn.dataset.busy = '1';
